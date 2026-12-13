@@ -30,8 +30,7 @@ inte drunknar och appen inte levereras med kända sårbara paket.
   inköpslista).
 
 ## Öppna frågor
-- Ska vi samtidigt införa ett sätt att få reda på sårbara paket automatiskt (t.ex. Dependabot
-  eller `dotnet list package --vulnerable` i CI)? I så fall som ett eget objekt.
+- Inga. Automatisk kontroll av sårbara paket görs i B-126.
 
 ## Tekniska noteringar
 - Paketversionerna står i `Raski/Raski/Raski.csproj`. Håll båda paketen på samma version.
