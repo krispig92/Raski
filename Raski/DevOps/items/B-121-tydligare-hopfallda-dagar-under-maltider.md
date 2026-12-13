@@ -1,9 +1,10 @@
 # B-121: Tydligare hopfällda dagar under Måltider
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
+- **Klar:** 2026-12-13
 
 ## Beskrivning
 När alla dagar är hopfällda på fliken Måltider syns det dåligt vad som är planerat på de olika
@@ -17,27 +18,26 @@ Som deltagare vill jag snabbt se vad som är planerat varje dag när dagarna är
 jag får överblick över resans måltider utan att fälla ut dagarna.
 
 ## Acceptanskriterier
-- [ ] I en hopfälld dag är måltiderna (typ, titel, ansvarig) det som syns tydligast; datumet är
-      visuellt underordnat.
-- [ ] Det är lätt att se skillnad på dagar som har planerade måltider och dagar som saknar dem.
-- [ ] Informationen från B-120 (ansvariga och taggen "Du lagar") finns kvar och är lika tydlig.
+- [x] I en hopfälld dag visas varje måltid på en egen rad, t.ex. "Lunch: Korv med bröd i backen
+      – Alexander S", med titeln i vanlig textfärg och typ och ansvariga dämpade.
+- [x] Det är lätt att se skillnad på dagar som har planerade måltider och dagar som saknar dem.
+- [x] Informationen från B-120 (ansvariga och taggen "Du lagar") finns kvar och är lika tydlig.
       Alla måltider visas med samma stil; mina måltider är inte längre i fetstil.
-- [ ] Fungerar bra på mobil och i mörkt tema, och använder designsystemets tokens och klasser.
-- [ ] Utfällda dagar och knappen "Fäll ihop alla/Fäll ut alla" fungerar som i dag.
-- [ ] Tillgängligheten är oförändrad eller bättre (rubriknivåer, `aria-expanded`, fokus).
+- [x] Knappen "+ Måltid" bryts inte på två rader på mobil; datumet bryts i stället.
+- [x] Fungerar bra på mobil och i mörkt tema, och använder designsystemets tokens och klasser.
+- [x] Utfällda dagar och knappen "Fäll ihop alla/Fäll ut alla" fungerar som i dag.
+- [x] Tillgängligheten är oförändrad eller bättre (rubriknivåer, `aria-expanded`, fokus).
 
 ## Öppna frågor
-- Hur ska måltiderna visas i hopfällt läge: en rad per måltid i stället för en lång
-  sammanfattningsrad med "·"?
-- Ska datumet visas kompaktare (t.ex. "Fre 12/12") och kanske bredvid måltiderna i stället för
-  som rubrik ovanför?
-- Hur visas en dag utan planerade måltider – kort text som "Inget planerat" eller ännu mer
-  nedtonat?
-- Ska samma grepp användas för förslagspanelen när den är hopfälld?
+- ~~Hur ska måltiderna visas i hopfällt läge?~~ En textrad per måltid (se Beslut).
+- ~~Ska datumet visas kompaktare?~~ Nej, datumrubriken lämnas som den är tills vidare.
+- ~~Hur visas en dag utan planerade måltider?~~ Som förut: "Inget planerat än."
+- ~~Ska samma grepp användas för förslagspanelen?~~ Inte i det här objektet.
 
 ## Tekniska noteringar
-- Berör `Features/Meals/MealList.razor` (dagrubriken `day-header` och `day-summary`, `Summarize`)
-  och `MealList.razor.css`.
+- Berör `Features/Meals/MealList.razor` (dagrubriken `day-header` och listan `day-summary`) och
+  `MealList.razor.css`. Korta namn kommer från `MealResponsible.ShortName` och
+  `Meal.ResponsibleShortSummary`.
 - Bygger vidare på B-108 (fäll ihop förslag och dagar) och B-120 (ansvarig när dagen är
   hopfälld).
 - Ingen ändring av datamodell eller Firestore-regler.
