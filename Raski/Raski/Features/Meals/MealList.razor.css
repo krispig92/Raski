@@ -27,7 +27,9 @@
     text-transform: capitalize;
 }
 
-.day-header .tag {
+/* The date may wrap on narrow screens, but the tag and "+ Måltid" stay on one line. */
+.day-header .tag,
+.day-header .btn {
     flex: 0 0 auto;
     white-space: nowrap;
 }
