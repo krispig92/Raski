@@ -52,9 +52,14 @@ legend {
     color: var(--text-muted);
 }
 
+/* On mobile the remove button sits next to the name, same as the meal form. */
 .ingredient-row {
     display: grid;
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+        "name name remove"
+        "amount unit ."
+        "scope scope .";
     gap: var(--space-2);
     align-items: start;
     margin-bottom: var(--space-3);
@@ -65,13 +70,24 @@ legend {
     min-width: 0;
 }
 
-.ingredient-row .name,
-.ingredient-row .scope {
-    grid-column: 1 / -1;
+.ingredient-row .name {
+    grid-area: name;
 }
 
-.remove {
-    align-self: start;
+.ingredient-row .amount {
+    grid-area: amount;
+}
+
+.ingredient-row .unit {
+    grid-area: unit;
+}
+
+.ingredient-row .scope {
+    grid-area: scope;
+}
+
+.ingredient-row .remove {
+    grid-area: remove;
 }
 
 .actions {
@@ -81,10 +97,6 @@ legend {
 @media (min-width: 40rem) {
     .ingredient-row {
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
-    }
-
-    .ingredient-row .name,
-    .ingredient-row .scope {
-        grid-column: auto;
+        grid-template-areas: "name amount unit scope remove";
     }
 }

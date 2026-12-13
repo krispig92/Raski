@@ -29,7 +29,7 @@
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
 | [B-114](items/B-114-dra-och-slapp-ingredienser-i-frukosten.md) | Dra och släpp ingredienser i frukosten | Patch | Idé | – | 2026-12-11 |
 | [B-121](items/B-121-tydligare-hopfallda-dagar-under-maltider.md) | Tydligare hopfällda dagar under Måltider | Patch | Idé | – | 2026-12-11 |
-| [B-122](items/B-122-kompaktare-ingrediensrader-pa-maltid.md) | Kompaktare ingrediensrader på måltid | Patch | Idé | – | 2026-12-13 |
+| [B-122](items/B-122-kompaktare-ingrediensrader-pa-maltid.md) | Kompaktare ingrediensrader på måltid | Patch | Pågår | – | 2026-12-13 |
 
 ## Klara
 

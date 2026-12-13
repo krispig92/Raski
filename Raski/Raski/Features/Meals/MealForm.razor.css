@@ -78,36 +78,49 @@ legend {
     color: var(--text-muted);
 }
 
+/* On mobile the remove button sits next to the name and amount/unit share the next line
+   equally, so no field gets the wide intrinsic width of the autocomplete input. */
 .ingredient-row {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+        "name name remove"
+        "amount unit .";
     gap: var(--space-2);
     align-items: start;
     margin-bottom: var(--space-3);
 }
 
+.ingredient-row.drink-row {
+    grid-template-areas:
+        "name name remove"
+        "amount unit ."
+        "url url .";
+}
+
 .ingredient-row .field {
     margin-bottom: 0;
-}
-
-.ingredient-row .name {
-    grid-column: 1 / -1;
-}
-
-.ingredient-row .amount {
     min-width: 0;
 }
 
-.drink-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+.ingredient-row .name {
+    grid-area: name;
 }
 
-.drink-row .url {
-    grid-column: 1 / -1;
+.ingredient-row .amount {
+    grid-area: amount;
 }
 
-.remove {
-    align-self: start;
+.ingredient-row .unit {
+    grid-area: unit;
+}
+
+.ingredient-row .url {
+    grid-area: url;
+}
+
+.ingredient-row .remove {
+    grid-area: remove;
 }
 
 .actions {
@@ -121,14 +134,13 @@ legend {
 
     .ingredient-row {
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+        grid-template-areas: "name amount unit remove";
     }
 
-    .ingredient-row .name {
-        grid-column: auto;
-    }
-
-    .drink-row .url {
-        grid-column: 1 / -1;
+    .ingredient-row.drink-row {
+        grid-template-areas:
+            "name amount unit remove"
+            "url url url .";
     }
 }
 

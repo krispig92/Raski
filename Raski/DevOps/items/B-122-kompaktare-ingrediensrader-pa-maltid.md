@@ -1,6 +1,6 @@
 # B-122: Kompaktare ingrediensrader på måltid
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
