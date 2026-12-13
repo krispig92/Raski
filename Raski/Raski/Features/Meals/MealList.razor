@@ -56,21 +56,26 @@
             <div id="@bodyId">
                 @if (collapsed)
                 {
-                    <p class="muted day-summary">
-                        @if (dayMeals.Count == 0)
-                        {
-                            @("Inget planerat än.")
-                        }
-                        @for (var i = 0; i < dayMeals.Count; i++)
-                        {
-                            var meal = dayMeals[i];
-                            @if (i > 0)
+                    @if (dayMeals.Count == 0)
+                    {
+                        <p class="muted day-summary">Inget planerat än.</p>
+                    }
+                    else
+                    {
+                        <ul class="day-summary">
+                            @foreach (var meal in dayMeals)
                             {
-                                @(" · ")
+                                <li class="@(IsMine(meal) ? "mine" : null)">
+                                    <span class="summary-type muted">@meal.Type.ToSwedish()</span>
+                                    <span class="summary-title">@meal.Title</span>
+                                    @if (meal.HasResponsible)
+                                    {
+                                        <span class="summary-responsible muted">@meal.ResponsibleSummary</span>
+                                    }
+                                </li>
                             }
-                            <span class="@(IsMine(meal) ? "mine" : null)">@SummarizeMeal(meal)</span>
-                        }
-                    </p>
+                        </ul>
+                    }
                 }
                 else
                 {
@@ -250,11 +255,6 @@
 
         await CollapseState.SaveAsync(CollapseScope, collapseChoices);
     }
-
-    private static string SummarizeMeal(Meal meal) =>
-        meal.HasResponsible
-            ? $"{meal.Type.ToSwedish()}: {meal.Title} ({meal.ResponsibleSummary})"
-            : $"{meal.Type.ToSwedish()}: {meal.Title}";
 
     private bool IsMine(Meal meal) => meal.ResponsibleKeys.Any(myKeys.Contains);
 

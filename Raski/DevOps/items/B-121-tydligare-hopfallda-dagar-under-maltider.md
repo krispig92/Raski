@@ -1,6 +1,6 @@
 # B-121: Tydligare hopfällda dagar under Måltider
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
@@ -45,3 +45,6 @@ jag får överblick över resans måltider utan att fälla ut dagarna.
 ## Beslut
 - 2026-12-11: Typ föreslagen som Patch (förbättring användaren märker). Inte bekräftad av
   användaren ännu.
+- 2026-12-13: Första steg att prova: en rad per måltid i hopfällt läge i stället för en
+  sammanfattningsrad där måltiderna skiljs med "·". Typ, titel och ansvariga står i egna
+  kolumner, och titeln har vanlig textfärg i stället för dämpad.
