@@ -16,6 +16,7 @@ public sealed class Ingredient
 public static class IngredientTags
 {
     public const string Uncategorized = "övrigt";
+    public const string Drinks = "drycker";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -24,7 +25,7 @@ public static class IngredientTags
         "torrvara",
         "frys",
         "kryddor",
-        "drycker",
+        Drinks,
         "bröd",
         Uncategorized
     ];

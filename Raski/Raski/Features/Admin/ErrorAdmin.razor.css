@@ -1,0 +1,88 @@
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0 var(--space-3);
+}
+
+.error-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.error-title {
+    margin: 0;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+}
+
+.error-meta {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.error-details summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.error-details[open] summary {
+    margin-bottom: var(--space-3);
+}
+
+.error-details p {
+    margin: 0;
+}
+
+.error-subtitle {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* Stack traces are long and unbroken; they scroll inside the card instead of widening the page. */
+.error-stack {
+    margin: 0;
+    max-height: 20rem;
+    overflow: auto;
+    padding: var(--space-3);
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    white-space: pre;
+}
+
+.occurrence-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+}
+
+/* The backdrop scrolls instead of the dialog so a tall dialog stays reachable on small screens. */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    padding: var(--space-3);
+    background: rgb(0 0 0 / 55%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.dialog {
+    width: min(28rem, 100%);
+    margin: auto;
+    overflow-wrap: anywhere;
+}
+
+.dialog h2,
+.dialog p {
+    margin: 0;
+}

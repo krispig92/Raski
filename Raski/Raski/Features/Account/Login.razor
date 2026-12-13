@@ -4,6 +4,7 @@
 @inject IAuthService AuthService
 @inject NavigationManager Navigation
 @inject FirebaseOptions FirebaseOptions
+@inject IErrorReportingService ErrorReporting
 
 <PageTitle>Logga in – Raski™</PageTitle>
 
@@ -72,8 +73,9 @@
         {
             await AuthService.RenderGoogleButtonAsync(googleButton, selfRef);
         }
-        catch (JSException)
+        catch (JSException ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte ladda Google-inloggningen. Ladda om sidan och försök igen.";
             StateHasChanged();
         }
@@ -126,8 +128,9 @@
         {
             await AuthService.SignInWithGoogleAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Inloggningen misslyckades. Försök igen.";
             isSigningIn = false;
         }

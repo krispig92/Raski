@@ -81,3 +81,22 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
 }
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-3);
+    background: rgb(0 0 0 / 55%);
+}
+
+.dialog {
+    width: min(28rem, 100%);
+}
+
+.dialog h2 {
+    margin-top: 0;
+}

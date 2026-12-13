@@ -3,6 +3,8 @@
 @inject ITripService TripService
 @inject IIngredientService IngredientService
 @inject ICollapseStateService CollapseState
+@inject IHouseholdService HouseholdService
+@inject IErrorReportingService ErrorReporting
 
 <Confetti @ref="confetti" />
 
@@ -43,6 +45,10 @@
                         @FormatDay(day)
                     </button>
                 </h3>
+                @if (dayMeals.Any(IsMine))
+                {
+                    <span class="tag tag-accent">Du lagar</span>
+                }
                 <button type="button" class="btn btn-secondary btn-sm" @onclick="() => StartCreateAsync(day)">
                     + Måltid
                 </button>
@@ -51,7 +57,27 @@
             <div id="@bodyId">
                 @if (collapsed)
                 {
-                    <p class="muted day-summary">@Summarize(dayMeals)</p>
+                    @if (dayMeals.Count == 0)
+                    {
+                        <p class="muted day-summary">Inget planerat än.</p>
+                    }
+                    else
+                    {
+                        <ul class="day-summary">
+                            @foreach (var meal in dayMeals)
+                            {
+                                <li title="@meal.ResponsibleNames">
+                                    <span class="muted">@meal.Type.ToSwedish():</span>
+                                    <span>@meal.Title</span>
+                                    @if (meal.HasResponsible)
+                                    {
+                                        @* The space is inside the span since Razor drops whitespace before an @if. *@
+                                        <span class="muted"> – @meal.ResponsibleShortSummary</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
                 }
                 else
                 {
@@ -169,9 +195,13 @@
 @code {
     [Parameter, EditorRequired] public Trip Trip { get; set; } = default!;
 
+    [CascadingParameter(Name = "CurrentUser")]
+    private UserProfile? CurrentUser { get; set; }
+
     private const string SuggestionsKey = "suggestions";
 
     private List<Meal> meals = [];
+    private HashSet<string> myKeys = [];
     private Dictionary<string, bool> collapseChoices = new();
     private int extrasVersion;
     private IReadOnlyList<TripMember> members = [];
@@ -196,7 +226,7 @@
         collapseChoices = new();
         var membersTask = TripService.GetMembersAsync(Trip.Id);
         var choicesTask = CollapseState.GetAsync(CollapseScope);
-        await Task.WhenAll(membersTask, choicesTask, IngredientService.GetUnitsAsync(), StartListeningAsync());
+        await Task.WhenAll(membersTask, choicesTask, IngredientService.GetUnitsAsync(), LoadMyKeysAsync(), StartListeningAsync());
         members = await membersTask;
         collapseChoices = new(await choicesTask);
     }
@@ -228,10 +258,28 @@
         await CollapseState.SaveAsync(CollapseScope, collapseChoices);
     }
 
-    private static string Summarize(IReadOnlyList<Meal> dayMeals) =>
-        dayMeals.Count == 0
-            ? "Inget planerat än."
-            : string.Join(" · ", dayMeals.Select(m => $"{m.Type.ToSwedish()}: {m.Title}"));
+    private bool IsMine(Meal meal) => meal.ResponsibleKeys.Any(myKeys.Contains);
+
+    private async Task LoadMyKeysAsync()
+    {
+        var uid = CurrentUser?.Uid;
+        if (string.IsNullOrEmpty(uid))
+        {
+            myKeys = [];
+            return;
+        }
+
+        try
+        {
+            myKeys = ResponsibleOptions.KeysFor(uid, await HouseholdService.GetMineAsync());
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            // Without the household only the user's own meals are marked.
+            myKeys = [uid];
+        }
+    }
 
     private async Task StartListeningAsync()
     {
@@ -254,8 +302,9 @@
             catch (OperationCanceledException)
             {
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ErrorReporting.Report(ex);
                 errorMessage = "Realtidsuppdateringen bröts.";
                 await InvokeAsync(StateHasChanged);
             }
@@ -330,8 +379,9 @@
             await MealService.DeleteAsync(Trip.Id, meal.Id);
             errorMessage = null;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte ta bort måltiden.";
         }
         finally

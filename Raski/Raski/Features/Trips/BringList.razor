@@ -2,6 +2,7 @@
 @inject IShoppingListService ShoppingListService
 @inject ITripService TripService
 @inject IHouseholdService HouseholdService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card bring-card" aria-labelledby="@HeadingId">
     <div class="bring-header">
@@ -90,7 +91,7 @@
                                         class="btn btn-danger btn-sm"
                                         aria-label="@($"Ta bort {item.Name}")"
                                         disabled="@isSaving"
-                                        @onclick="() => DeleteAsync(item)">
+                                        @onclick="() => deleting = item">
                                     Ta bort
                                 </button>
                             </span>
@@ -109,6 +110,25 @@
         </form>
     }
 </section>
+
+@if (deleting is not null)
+{
+    <div class="backdrop" @onclick="CancelDelete">
+        <div class="dialog card"
+             role="alertdialog"
+             aria-modal="true"
+             aria-labelledby="@($"delete-bring-{IdSuffix}-title")"
+             @onclick:stopPropagation="true"
+             @onkeydown="OnDeleteDialogKeyDown">
+            <h2 id="@($"delete-bring-{IdSuffix}-title")">Ta bort "@deleting.Name"?</h2>
+            <p class="muted">Saken tas bort från listan. Detta går inte att ångra.</p>
+            <div class="row-inline">
+                <button type="button" class="btn btn-danger" disabled="@isSaving" @onclick="ConfirmDeleteAsync">Ta bort</button>
+                <button type="button" class="btn btn-secondary" @ref="cancelDeleteButton" @onclick="CancelDelete">Avbryt</button>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
     private const string OtherOption = "__other";
@@ -152,6 +172,9 @@
     private IReadOnlyList<ResponsibleOption> responsibleOptions = [];
     private ItemForm draft = new();
     private ItemForm? editing;
+    private BringItem? deleting;
+    private BringItem? focusedDeleting;
+    private ElementReference cancelDeleteButton;
     private bool isLoading = true;
     private bool isSaving;
     private string? errorMessage;
@@ -178,8 +201,9 @@
             items = [.. (await itemsTask).Where(i => i.SectionId == SectionId)];
             responsibleOptions = await LoadResponsibleOptionsAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta listan.";
         }
         finally
@@ -256,8 +280,9 @@
             var households = await HouseholdService.GetForMembersAsync(members.Select(m => m.Uid));
             return ResponsibleOptions.Build(members, households);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Members alone are still useful if households can't be read.
             return ResponsibleOptions.Build(members, []);
         }
@@ -366,8 +391,9 @@
             items.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
             return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte spara.";
             return false;
         }
@@ -389,8 +415,9 @@
             items.Remove(item);
             await OnMovedToShoppingList.InvokeAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte lägga till på inköpslistan.";
         }
         finally
@@ -399,8 +426,36 @@
         }
     }
 
-    private async Task DeleteAsync(BringItem item)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (deleting is not null && focusedDeleting != deleting)
+        {
+            focusedDeleting = deleting;
+            await cancelDeleteButton.FocusAsync();
+        }
+        else if (deleting is null)
+        {
+            focusedDeleting = null;
+        }
+    }
+
+    private void CancelDelete() => deleting = null;
+
+    private void OnDeleteDialogKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            CancelDelete();
+        }
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (deleting is not { } item)
+        {
+            return;
+        }
+
         isSaving = true;
         errorMessage = null;
 
@@ -409,13 +464,15 @@
             await BringItemService.DeleteAsync(Trip.Id, item.Id);
             items.Remove(item);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte ta bort saken.";
         }
         finally
         {
             isSaving = false;
+            deleting = null;
         }
     }
 }

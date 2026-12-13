@@ -2,6 +2,7 @@
 @inject IIngredientService IngredientService
 @inject ITripService TripService
 @inject IShoppingListService ShoppingListService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card breakfast" aria-labelledby="trip-drinks-heading">
     <div class="breakfast-header">
@@ -28,63 +29,79 @@
         <fieldset class="ingredients">
             <legend>Drycker</legend>
 
-            @for (var index = 0; index < rows.Count; index++)
+            @if (rows.Count > 0)
             {
-                var drink = rows[index];
-                var drinkNumber = index + 1;
-
-                <div class="ingredient-row drink-row">
-                    <div class="field name">
-                        <AutoComplete TItem="Ingredient"
-                                      Value="@drink.Name"
-                                      ValueChanged="value => drink.Name = value"
-                                      SearchFunc="SearchIngredientsAsync"
-                                      DisplaySelector="i => i.Name"
-                                      OnItemSelected="item => OnDrinkSelected(drink, item)"
-                                      AriaLabel="@($"Dryck {drinkNumber}")"
-                                      Placeholder="Dryck" />
-                    </div>
-
-                    <div class="field amount">
-                        <input type="text"
-                               aria-label="@($"Mängd för dryck {drinkNumber}")"
-                               placeholder="Mängd"
-                               @bind="drink.Quantity"
-                               @bind:event="oninput"
-                               @bind:after="() => InflectUnit(drink)" />
-                    </div>
-
-                    <div class="field unit">
-                        <AutoComplete TItem="string"
-                                      Value="@drink.Unit"
-                                      ValueChanged="value => OnUnitTyped(drink, value)"
-                                      SearchFunc="term => UnitInflection.SuggestAsync(IngredientService, term, drink.Quantity)"
-                                      DisplaySelector="u => u"
-                                      OnItemSelected="_ => OnUnitSelected(drink)"
-                                      MinimumLength="1"
-                                      AriaLabel="@($"Enhet för dryck {drinkNumber}")"
-                                      Placeholder="Enhet" />
-                    </div>
-
-                    <button type="button"
-                            class="btn btn-icon remove"
-                            aria-label="@($"Ta bort dryck {drinkNumber}")"
-                            @onclick="() => rows.Remove(drink)">
-                        ✕
-                    </button>
-
-                    <div class="field url">
-                        <input type="url"
-                               inputmode="url"
-                               aria-label="@($"Länk för dryck {drinkNumber}")"
-                               placeholder="Länk, t.ex. till Systembolaget (valfritt)"
-                               @bind="drink.Url"
-                               @bind:event="oninput" />
-                    </div>
-                </div>
+                <ul class="item-list">
+                    @foreach (var drink in rows)
+                    {
+                        <li>
+                            <span class="item-text">
+                                <DrinkName Drink="drink" />
+                                <span class="muted">@FormatAmount(drink.Quantity, drink.Unit)</span>
+                            </span>
+                            <button type="button"
+                                    class="btn btn-icon btn-sm"
+                                    aria-label="@($"Redigera {drink.Name}")"
+                                    @onclick="() => StartEditDrink(drink)">✎</button>
+                            <button type="button"
+                                    class="btn btn-icon btn-sm"
+                                    aria-label="@($"Ta bort {drink.Name}")"
+                                    @onclick="() => RemoveDrink(drink)">✕</button>
+                        </li>
+                    }
+                </ul>
             }
 
-            <button type="button" class="btn btn-secondary btn-sm" @onclick="() => rows.Add(new MealDrink())">+ Lägg till dryck</button>
+            @* No <form>: Enter picks a suggestion in AutoComplete and must not add the row as well. *@
+            <div class="add-row">
+                <div class="field name">
+                    <AutoComplete TItem="Ingredient"
+                                  Value="@newDrink.Name"
+                                  ValueChanged="value => newDrink.Name = value"
+                                  SearchFunc="SearchIngredientsAsync"
+                                  DisplaySelector="i => i.Name"
+                                  OnItemSelected="item => OnDrinkSelected(newDrink, item)"
+                                  AriaLabel="Ny dryck"
+                                  Placeholder="Dryck" />
+                </div>
+
+                <div class="field amount">
+                    <input type="text"
+                           aria-label="Mängd för ny dryck"
+                           placeholder="Mängd"
+                           @bind="newDrink.Quantity"
+                           @bind:event="oninput"
+                           @bind:after="() => InflectUnit(newDrink)" />
+                </div>
+
+                <div class="field unit">
+                    <AutoComplete TItem="string"
+                                  Value="@newDrink.Unit"
+                                  ValueChanged="value => OnUnitTyped(newDrink, value)"
+                                  SearchFunc="term => UnitInflection.SuggestAsync(IngredientService, term, newDrink.Quantity)"
+                                  DisplaySelector="u => u"
+                                  OnItemSelected="_ => OnUnitSelected(newDrink)"
+                                  MinimumLength="1"
+                                  AriaLabel="Enhet för ny dryck"
+                                  Placeholder="Enhet" />
+                </div>
+
+                <div class="field url">
+                    <input type="url"
+                           inputmode="url"
+                           aria-label="Länk för ny dryck"
+                           placeholder="Länk, t.ex. till Systembolaget (valfritt)"
+                           @bind="newDrink.Url"
+                           @bind:event="oninput" />
+                </div>
+
+                <button type="button" class="btn btn-secondary add" @onclick="AddDrink">Lägg till</button>
+            </div>
+
+            @if (drinkError is not null)
+            {
+                <p class="validation-message">@drinkError</p>
+            }
         </fieldset>
 
         @if (errorMessage is not null)
@@ -96,7 +113,7 @@
             <button type="button" class="btn btn-primary" disabled="@isSaving" @onclick="SaveAsync">
                 @(isSaving ? "Sparar…" : "Spara dryck")
             </button>
-            <button type="button" class="btn btn-secondary" @onclick="CancelEditing">Avbryt</button>
+            <button type="button" class="btn btn-secondary" @onclick="RequestCancel">Avbryt</button>
         </div>
     }
     else
@@ -148,6 +165,81 @@
     }
 </section>
 
+@if (confirmDiscard)
+{
+    <UnsavedChangesDialog OnDiscard="CancelEditing" OnKeepEditing="() => confirmDiscard = false" />
+}
+
+@if (editingDrink is not null)
+{
+    <div class="backdrop" @onclick="CancelEditDrink">
+        <div class="dialog card stack"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="edit-trip-drink-heading"
+             tabindex="-1"
+             @ref="editDialog"
+             @onclick:stopPropagation="true"
+             @onkeydown="OnEditDialogKeyDown"
+             @onkeydown:stopPropagation="true">
+            <h3 id="edit-trip-drink-heading">Redigera @editingDrink.Name</h3>
+
+            <div>
+                <span class="field-label">Dryck</span>
+                <AutoComplete TItem="Ingredient"
+                              Value="@editDrink.Name"
+                              ValueChanged="value => editDrink.Name = value"
+                              SearchFunc="SearchIngredientsAsync"
+                              DisplaySelector="i => i.Name"
+                              OnItemSelected="item => OnDrinkSelected(editDrink, item)"
+                              AriaLabel="Dryck"
+                              Placeholder="Dryck" />
+            </div>
+
+            <div class="edit-amount">
+                <label class="edit-quantity">
+                    <span class="field-label">Mängd</span>
+                    <input type="text"
+                           @bind="editDrink.Quantity"
+                           @bind:event="oninput"
+                           @bind:after="() => InflectUnit(editDrink)" />
+                </label>
+                <div class="edit-unit">
+                    <span class="field-label">Enhet</span>
+                    <AutoComplete TItem="string"
+                                  Value="@editDrink.Unit"
+                                  ValueChanged="value => OnUnitTyped(editDrink, value)"
+                                  SearchFunc="term => UnitInflection.SuggestAsync(IngredientService, term, editDrink.Quantity)"
+                                  DisplaySelector="u => u"
+                                  OnItemSelected="_ => OnUnitSelected(editDrink)"
+                                  MinimumLength="1"
+                                  AriaLabel="Enhet"
+                                  Placeholder="Enhet" />
+                </div>
+            </div>
+
+            <label>
+                <span class="field-label">Länk (valfritt)</span>
+                <input type="url"
+                       inputmode="url"
+                       placeholder="T.ex. till Systembolaget"
+                       @bind="editDrink.Url"
+                       @bind:event="oninput" />
+            </label>
+
+            @if (editError is not null)
+            {
+                <div class="error-banner">@editError</div>
+            }
+
+            <div class="row-inline">
+                <button type="button" class="btn btn-primary" @onclick="SaveEditDrink">Spara</button>
+                <button type="button" class="btn btn-secondary" @onclick="CancelEditDrink">Avbryt</button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     [Parameter, EditorRequired] public Trip Trip { get; set; } = default!;
     [Parameter, EditorRequired] public IReadOnlyList<Meal> Meals { get; set; } = [];
@@ -164,6 +256,18 @@
         System.Globalization.CultureInfo.GetCultureInfo("sv-SE");
 
     private readonly List<MealDrink> rows = [];
+    private MealDrink newDrink = new();
+    private string? drinkError;
+
+    // The dialog edits a copy, so "Avbryt" leaves the listed row untouched.
+    private MealDrink? editingDrink;
+    private MealDrink editDrink = new();
+    private string? editError;
+    private ElementReference editDialog;
+    private bool focusEditDialog;
+    private string savedState = "";
+    private bool confirmDiscard;
+
     private List<MealDrink> drinks = [];
     private IReadOnlyList<TripMember> members = [];
     private string? loadedTripId;
@@ -191,8 +295,9 @@
         {
             drinks = await TripDrinkService.GetAsync(Trip.Id);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta dryck.";
             drinks = [];
         }
@@ -205,8 +310,9 @@
         {
             members = await membersTask;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // The summary is optional; the drinks list still works without it.
             members = [];
         }
@@ -225,8 +331,9 @@
         {
             extras = await ShoppingListService.GetExtrasAsync(Trip.Id);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Totals still work from drinks and meals alone.
             extras = [];
         }
@@ -255,18 +362,130 @@
             Url = d.Url
         }));
 
-        if (rows.Count == 0)
-        {
-            rows.Add(new MealDrink());
-        }
-
+        newDrink = new MealDrink();
+        drinkError = null;
+        savedState = EditState();
         isEditing = true;
+    }
+
+    private void RequestCancel()
+    {
+        if (EditState() == savedState)
+        {
+            CancelEditing();
+        }
+        else
+        {
+            confirmDiscard = true;
+        }
     }
 
     private void CancelEditing()
     {
+        confirmDiscard = false;
         errorMessage = null;
         isEditing = false;
+    }
+
+    // Text in the add fields counts as a change too, since "Avbryt" would lose it.
+    private string EditState() =>
+        string.Join('\n', rows.Select(d => $"{d.Name}|{d.Quantity}|{d.Unit}|{d.Url}"))
+        + $"\n+{newDrink.Name}|{newDrink.Quantity}|{newDrink.Unit}|{newDrink.Url}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Focus inside the dialog so Escape reaches it and screen readers start there.
+        if (focusEditDialog)
+        {
+            focusEditDialog = false;
+            await editDialog.FocusAsync();
+        }
+    }
+
+    private static string? DrinkError(MealDrink drink)
+    {
+        if (string.IsNullOrWhiteSpace(drink.Name))
+        {
+            return "Skriv vilken dryck det är.";
+        }
+
+        var url = drink.Url.Trim();
+
+        return url.Length > 0 && !IsHttpUrl(url)
+            ? "Länken måste börja med http:// eller https://."
+            : null;
+    }
+
+    private void AddDrink()
+    {
+        if (DrinkError(newDrink) is { } error)
+        {
+            drinkError = error;
+            return;
+        }
+
+        drinkError = null;
+        unitInflections.Remove(newDrink);
+        newDrink.Name = newDrink.Name.Trim();
+        rows.Add(newDrink);
+        newDrink = new MealDrink();
+    }
+
+    private void RemoveDrink(MealDrink drink)
+    {
+        rows.Remove(drink);
+        unitInflections.Remove(drink);
+    }
+
+    private void StartEditDrink(MealDrink drink)
+    {
+        editingDrink = drink;
+        editDrink = new MealDrink
+        {
+            IngredientId = drink.IngredientId,
+            Name = drink.Name,
+            Quantity = drink.Quantity,
+            Unit = drink.Unit,
+            Url = drink.Url
+        };
+        editError = null;
+        focusEditDialog = true;
+    }
+
+    private void SaveEditDrink()
+    {
+        if (editingDrink is not { } drink)
+        {
+            return;
+        }
+
+        if (DrinkError(editDrink) is { } error)
+        {
+            editError = error;
+            return;
+        }
+
+        drink.IngredientId = editDrink.IngredientId;
+        drink.Name = editDrink.Name.Trim();
+        drink.Quantity = editDrink.Quantity;
+        drink.Unit = editDrink.Unit;
+        drink.Url = editDrink.Url.Trim();
+        CancelEditDrink();
+    }
+
+    private void CancelEditDrink()
+    {
+        unitInflections.Remove(editDrink);
+        editingDrink = null;
+        editError = null;
+    }
+
+    private void OnEditDialogKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            CancelEditDrink();
+        }
     }
 
     private readonly Dictionary<MealDrink, UnitInflection> unitInflections = new(ReferenceEqualityComparer.Instance);
@@ -321,6 +540,18 @@
     {
         errorMessage = null;
 
+        // What is left in the add fields would otherwise be lost silently.
+        if (!string.IsNullOrWhiteSpace(newDrink.Name))
+        {
+            if (DrinkError(newDrink) is { } error)
+            {
+                errorMessage = error;
+                return;
+            }
+
+            AddDrink();
+        }
+
         var updated = rows
             .Where(d => !string.IsNullOrWhiteSpace(d.Name))
             .Select(d => new MealDrink
@@ -355,8 +586,9 @@
             drinks = updated;
             isEditing = false;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte spara dryck.";
         }
         finally

@@ -552,15 +552,25 @@
     text-align: left;
 }
 
-.confirm {
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    padding: var(--space-3);
+    background: rgb(0 0 0 / 55%);
 }
 
-.confirm p {
-    width: 100%;
-    margin: 0;
+/* The onboarding page sets white text, which is unreadable on a light card. */
+.dialog {
+    width: min(28rem, 100%);
+    color: var(--text);
+    text-align: left;
+}
+
+.dialog h2 {
+    margin-top: 0;
 }
 

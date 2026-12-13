@@ -1,4 +1,5 @@
 @inject IPollService PollService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card poll-card" aria-labelledby="@($"poll-{Poll.Id}-heading")">
     @if (draft is not null)
@@ -138,6 +139,29 @@
     </div>
 }
 
+@if (removal is not null)
+{
+    <div class="backdrop" @onclick="CancelRemoval">
+        <div class="dialog card"
+             role="alertdialog"
+             aria-modal="true"
+             aria-labelledby="@($"remove-options-{Poll.Id}-title")"
+             @onclick:stopPropagation="true"
+             @onkeydown="OnRemovalDialogKeyDown">
+            <h2 id="@($"remove-options-{Poll.Id}-title")">@(removal.VoteCount == 1 ? "En röst försvinner" : $"{removal.VoteCount} röster försvinner")</h2>
+            <p class="muted">
+                @(removal.OptionTexts.Count == 1 ? "Alternativet" : "Alternativen")
+                @string.Join(", ", removal.OptionTexts.Select(t => $"\"{t}\""))
+                tas bort, och rösterna på @(removal.OptionTexts.Count == 1 ? "det" : "dem") försvinner. Detta går inte att ångra.
+            </p>
+            <div class="row-inline">
+                <button type="button" class="btn btn-danger" disabled="@isSaving" @onclick="ConfirmRemovalAsync">Spara ändå</button>
+                <button type="button" class="btn btn-secondary" @ref="cancelRemovalButton" @onclick="CancelRemoval">Avbryt</button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     [Parameter, EditorRequired] public Poll Poll { get; set; } = default!;
     [Parameter] public IReadOnlyList<Household> Households { get; set; } = [];
@@ -155,6 +179,11 @@
     private bool isConfirmingDelete;
     private bool focusedDelete;
     private ElementReference cancelDeleteButton;
+    private OptionRemoval? removal;
+    private OptionRemoval? focusedRemoval;
+    private ElementReference cancelRemovalButton;
+
+    private sealed record OptionRemoval(IReadOnlyList<string> OptionTexts, int VoteCount);
     private string? errorMessage;
     private string? loadedPollId;
 
@@ -201,6 +230,16 @@
         else if (!isConfirmingDelete)
         {
             focusedDelete = false;
+        }
+
+        if (removal is not null && focusedRemoval != removal)
+        {
+            focusedRemoval = removal;
+            await cancelRemovalButton.FocusAsync();
+        }
+        else if (removal is null)
+        {
+            focusedRemoval = null;
         }
     }
 
@@ -312,6 +351,12 @@
         draft = PollDraft.FromPoll(Poll);
     }
 
+    private List<PollOption> RemovedOptions(PollDraft edit)
+    {
+        var keptIds = edit.FilledOptions.Where(o => o.IsSaved).Select(o => o.Id).ToHashSet();
+        return [.. Poll.Options.Where(o => !keptIds.Contains(o.Id))];
+    }
+
     private async Task SaveEditAsync()
     {
         if (draft is null)
@@ -319,7 +364,42 @@
             return;
         }
 
-        var edit = draft;
+        var removedIds = RemovedOptions(draft).Select(o => o.Id).ToHashSet();
+        var lostVotes = Poll.Votes.Count(v => v.OptionIds.Any(removedIds.Contains));
+
+        if (lostVotes > 0)
+        {
+            removal = new(
+                [.. Poll.Options.Where(o => removedIds.Contains(o.Id)).Select(o => o.Text)],
+                lostVotes);
+            return;
+        }
+
+        await SaveDraftAsync(draft);
+    }
+
+    private async Task ConfirmRemovalAsync()
+    {
+        removal = null;
+
+        if (draft is not null)
+        {
+            await SaveDraftAsync(draft);
+        }
+    }
+
+    private void CancelRemoval() => removal = null;
+
+    private void OnRemovalDialogKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            CancelRemoval();
+        }
+    }
+
+    private async Task SaveDraftAsync(PollDraft edit)
+    {
         var updated = new Poll
         {
             Id = Poll.Id,
@@ -348,9 +428,8 @@
             }
 
             var order = Poll.Options.Count == 0 ? 0 : Poll.Options.Max(o => o.Order) + 1;
-            var keptIds = edit.FilledOptions.Where(o => o.IsSaved).Select(o => o.Id).ToHashSet();
 
-            foreach (var removed in Poll.Options.Where(o => !keptIds.Contains(o.Id)).ToList())
+            foreach (var removed in RemovedOptions(edit))
             {
                 await PollService.DeleteOptionAsync(Poll.TripId, Poll.Id, removed.Id);
                 Poll.Options.Remove(removed);
@@ -445,8 +524,9 @@
             await action();
             return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = error;
             return false;
         }

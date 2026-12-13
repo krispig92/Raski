@@ -5,6 +5,7 @@
 @inject IIngredientService IngredientService
 @inject IAuthService AuthService
 @inject ICarService CarService
+@inject IErrorReportingService ErrorReporting
 
 <PageTitle>Inköpslista – Raski™</PageTitle>
 
@@ -114,6 +115,12 @@ else
                         }
                     }
 
+                    <span class="field-label">Visning</span>
+                    <label class="group-toggle">
+                        <input type="checkbox" @bind="groupByTag" />
+                        Gruppera efter avdelning
+                    </label>
+
                     <label class="field-label" for="filter-tag">Avdelning</label>
                     <select id="filter-tag" class="field" @bind="selectedTag">
                         <option value="">Alla</option>
@@ -136,117 +143,119 @@ else
         </div>
     }
 
-    @if (groups.Count == 0)
-    {
-        <p class="muted">Inga ingredienser från måltider än.</p>
-    }
-
     @if (IsFiltering && !items.Any(Matches))
     {
         <p class="muted">Inga varor matchar filtret.</p>
     }
 
-    @foreach (var group in groups.Where(g => g.Tag != IngredientTags.Uncategorized))
+    @if (groupByTag)
     {
-        var groupItems = group.Items.Where(Matches).ToList();
-        if (groupItems.Count == 0)
+        @if (groups.Count == 0)
         {
-            continue;
+            <p class="muted">Inga ingredienser från måltider än.</p>
         }
 
-        <section class="group">
-            <h2>@group.DisplayTag</h2>
+        @foreach (var group in groups.Where(g => g.Tag != IngredientTags.Uncategorized))
+        {
+            var groupItems = group.Items.Where(Matches).ToList();
+            if (groupItems.Count == 0)
+            {
+                continue;
+            }
 
-            <ul class="items">
-                @foreach (var item in groupItems)
+            <section class="group">
+                <h2>@group.DisplayTag</h2>
+
+                <ul class="items">
+                    @foreach (var item in groupItems)
+                    {
+                        @ItemRow(item)
+                    }
+                </ul>
+            </section>
+        }
+
+        @foreach (var category in new[] { ExtraCategories.Snacks, ExtraCategories.Other })
+        {
+            var categoryItems = (category == ExtraCategories.Other ? uncategorized : [])
+                .Concat(extras.Where(e => e.ExtraCategory == category))
+                .Where(Matches)
+                .ToList();
+
+            if (IsFiltering && categoryItems.Count == 0)
+            {
+                continue;
+            }
+
+            <section class="group">
+                <h2>@ExtraCategories.Display(category)</h2>
+
+                @if (categoryItems.Count > 0)
                 {
-                    <li class="item with-car @(item.Checked ? "is-checked" : "")">
-                        <label>
-                            <input type="checkbox"
-                                   checked="@item.Checked"
-                                   @onchange="e => ToggleAsync(item, e)" />
-
-                            <span class="item-body">
-                                <span class="item-name">@item.Name</span>
-                                <span class="item-amount">@FormatAmounts(item)</span>
-                            </span>
-                        </label>
-
-                        @CarPicker(item)
-                    </li>
+                    <ul class="items">
+                        @foreach (var item in categoryItems)
+                        {
+                            @ItemRow(item)
+                        }
+                    </ul>
                 }
-            </ul>
-        </section>
+                else
+                {
+                    <p class="muted">Inget tillagt än.</p>
+                }
+
+                @if (!IsFiltering)
+                {
+                    <ExtraItemForm Placeholder="@(category == ExtraCategories.Snacks ? "T.ex. kanelbullar eller chips" : "T.ex. diskmaskinstabletter")"
+                                   AriaLabel="@($"Vara till {ExtraCategories.Display(category)}")"
+                                   IsSaving="isSaving"
+                                   OnAdd="(name, amount, unit) => AddExtraAsync(category, name, amount, unit)" />
+                }
+            </section>
+        }
     }
-
-    @foreach (var category in new[] { ExtraCategories.Snacks, ExtraCategories.Other })
+    else
     {
-        var meals = (category == ExtraCategories.Other ? uncategorized : []).Where(Matches).ToList();
-        var categoryExtras = extras.Where(e => e.ExtraCategory == category).Where(Matches).ToList();
+        var listItems = flatItems.Where(Matches).ToList();
+        var drinkItems = drinks.Where(Matches).ToList();
 
-        if (IsFiltering && meals.Count == 0 && categoryExtras.Count == 0)
+        <section class="group" aria-label="Varor">
+            @if (listItems.Count > 0)
+            {
+                <ul class="items">
+                    @foreach (var item in listItems)
+                    {
+                        @ItemRow(item)
+                    }
+                </ul>
+            }
+            else if (!IsFiltering && drinkItems.Count == 0)
+            {
+                <p class="muted">Inköpslistan är tom. Lägg till ingredienser på måltiderna eller en vara här nedanför.</p>
+            }
+
+            @if (!IsFiltering)
+            {
+                <ExtraItemForm Placeholder="T.ex. kanelbullar eller diskmaskinstabletter"
+                               AriaLabel="Vara till inköpslistan"
+                               IsSaving="isSaving"
+                               OnAdd="(name, amount, unit) => AddExtraAsync(ExtraCategories.Other, name, amount, unit)" />
+            }
+        </section>
+
+        @if (drinkItems.Count > 0)
         {
-            continue;
+            <section class="group">
+                <h2>Dryck</h2>
+
+                <ul class="items">
+                    @foreach (var item in drinkItems)
+                    {
+                        @ItemRow(item)
+                    }
+                </ul>
+            </section>
         }
-
-    <section class="group">
-        <h2>@ExtraCategories.Display(category)</h2>
-
-        @if (meals.Count > 0 || categoryExtras.Count > 0)
-        {
-            <ul class="items">
-                @foreach (var item in meals)
-                {
-                    <li class="item with-car @(item.Checked ? "is-checked" : "")">
-                        <label>
-                            <input type="checkbox"
-                                   checked="@item.Checked"
-                                   @onchange="e => ToggleAsync(item, e)" />
-
-                            <span class="item-body">
-                                <span class="item-name">@item.Name</span>
-                                <span class="item-amount">@FormatAmounts(item)</span>
-                            </span>
-                        </label>
-
-                        @CarPicker(item)
-                    </li>
-                }
-                @foreach (var item in categoryExtras)
-                {
-                    <li class="item extra-item @(item.Checked ? "is-checked" : "")">
-                        <label>
-                            <input type="checkbox"
-                                   checked="@item.Checked"
-                                   @onchange="e => ToggleAsync(item, e)" />
-
-                            <span class="item-body">
-                                <span class="item-name">@item.Name</span>
-                                @if (item.Amounts.Count > 0)
-                                {
-                                    <span class="item-amount">@FormatAmounts(item)</span>
-                                }
-                            </span>
-                        </label>
-
-                        @CarPicker(item)
-                    </li>
-                }
-            </ul>
-        }
-        else
-        {
-            <p class="muted">Inget tillagt än.</p>
-        }
-
-        @if (!IsFiltering)
-        {
-            <ExtraItemForm Placeholder="@(category == ExtraCategories.Snacks ? "T.ex. kanelbullar eller chips" : "T.ex. diskmaskinstabletter")"
-                           AriaLabel="@($"Vara till {ExtraCategories.Display(category)}")"
-                           IsSaving="isSaving"
-                           OnAdd="(name, amount, unit) => AddExtraAsync(category, name, amount, unit)" />
-        }
-    </section>
     }
 }
 
@@ -294,6 +303,9 @@ else
     private IReadOnlyList<ShoppingListGroup> groups = [];
     private IReadOnlyList<ShoppingListItem> extras = [];
     private IReadOnlyList<ShoppingListItem> uncategorized = [];
+    private IReadOnlyList<ShoppingListItem> flatItems = [];
+    private IReadOnlyList<ShoppingListItem> drinks = [];
+    private bool groupByTag;
     private bool isSaving;
     private CancellationTokenSource? listenerCts;
     private bool isLoading = true;
@@ -348,6 +360,27 @@ else
 
     private string CarName(string carId) =>
         cars.FirstOrDefault(c => c.Id == carId)?.Name ?? "";
+
+    private RenderFragment ItemRow(ShoppingListItem item) => __builder =>
+    {
+        <li class="item with-car @(item.Checked ? "is-checked" : "")">
+            <label>
+                <input type="checkbox"
+                       checked="@item.Checked"
+                       @onchange="e => ToggleAsync(item, e)" />
+
+                <span class="item-body">
+                    <span class="item-name">@item.Name</span>
+                    @if (item.Amounts.Count > 0)
+                    {
+                        <span class="item-amount">@FormatAmounts(item)</span>
+                    }
+                </span>
+            </label>
+
+            @CarPicker(item)
+        </li>
+    };
 
     private RenderFragment CarPicker(ShoppingListItem item) => __builder =>
     {
@@ -487,8 +520,9 @@ else
         {
             await ShoppingListService.SetCarAsync(TripId, item.IngredientId, string.IsNullOrEmpty(carId) ? null : carId);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             item.CarId = previous;
             errorMessage = "Kunde inte spara bilen för varan.";
         }
@@ -601,8 +635,9 @@ else
             Regroup();
             await StartListeningAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta inköpslistan.";
         }
         finally
@@ -638,8 +673,9 @@ else
             catch (OperationCanceledException)
             {
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ErrorReporting.Report(ex);
                 errorMessage = "Realtidsuppdateringen bröts.";
                 await InvokeAsync(StateHasChanged);
             }
@@ -658,8 +694,9 @@ else
             catch (OperationCanceledException)
             {
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ErrorReporting.Report(ex);
                 errorMessage = "Realtidsuppdateringen bröts.";
                 await InvokeAsync(StateHasChanged);
             }
@@ -678,8 +715,9 @@ else
             await ShoppingListService.SetCheckedAsync(TripId, item.IngredientId, isChecked);
             await CelebrateIfCompleteAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             item.Checked = !isChecked;
             errorMessage = "Kunde inte spara avbockningen.";
         }
@@ -690,7 +728,14 @@ else
         groups = ShoppingListAggregator.GroupByTag(items.Where(i => !i.IsExtra));
         extras = [.. items.Where(i => i.IsExtra)];
         uncategorized = [.. groups.Where(g => g.Tag == IngredientTags.Uncategorized).SelectMany(g => g.Items)];
+
+        var sorted = items.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        drinks = [.. sorted.Where(IsDrink)];
+        flatItems = [.. sorted.Where(i => !IsDrink(i))];
     }
+
+    private static bool IsDrink(ShoppingListItem item) =>
+        string.Equals(item.PrimaryTag, IngredientTags.Drinks, StringComparison.OrdinalIgnoreCase);
 
     private async Task<bool> AddExtraAsync(string category, string name, decimal? amount, string unit)
     {
@@ -730,8 +775,9 @@ else
             Regroup();
             hasCelebrated = TotalCount > 0 && CheckedCount == TotalCount;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = failureMessage;
         }
         finally

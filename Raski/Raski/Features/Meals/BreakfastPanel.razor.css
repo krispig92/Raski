@@ -18,6 +18,26 @@
     font-weight: 600;
 }
 
+.show-more {
+    margin-top: var(--space-2);
+}
+
+/* Shows the first rows in full and half of the next one, faded out like Fika/snacks and Övrigt. */
+.breakfast-list.collapsed {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.breakfast-list.collapsed li:nth-child(5) {
+    max-height: 0.75rem;
+    overflow: hidden;
+}
+
+.breakfast-list.collapsed li:nth-child(n + 6) {
+    display: none;
+}
+
 .ingredients {
     margin: var(--space-4) 0 0 0;
     padding: var(--space-3);
@@ -32,39 +52,46 @@ legend {
     color: var(--text-muted);
 }
 
-.ingredient-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    gap: var(--space-2);
-    align-items: start;
-    margin-bottom: var(--space-3);
+.add-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+        "name name name"
+        "amount unit unit"
+        "scope scope add";
 }
 
-.ingredient-row .field {
-    margin-bottom: 0;
-    min-width: 0;
-}
-
-.ingredient-row .name,
-.ingredient-row .scope {
-    grid-column: 1 / -1;
-}
-
-.remove {
-    align-self: start;
+.ingredients .validation-message {
+    margin: var(--space-2) 0 0 0;
 }
 
 .actions {
     margin-top: var(--space-4);
 }
 
-@media (min-width: 40rem) {
-    .ingredient-row {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
-    }
+/* The backdrop scrolls instead of the dialog so autocomplete lists are never clipped. */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    padding: var(--space-3);
+    background: rgb(0 0 0 / 55%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
 
-    .ingredient-row .name,
-    .ingredient-row .scope {
-        grid-column: auto;
+.dialog {
+    width: min(32rem, 100%);
+    margin: auto;
+}
+
+.dialog:focus {
+    outline: none;
+}
+
+@media (min-width: 40rem) {
+    .add-row {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
+        grid-template-areas: "name amount unit scope add";
     }
 }

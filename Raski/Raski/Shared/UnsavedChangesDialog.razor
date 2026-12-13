@@ -1,0 +1,39 @@
+@* Asks before a form with unsaved changes is closed. Render it only while it should show. *@
+
+<div class="backdrop" @onclick="OnKeepEditing">
+    @* Keys stop here so Escape doesn't also close a dialog the form itself sits in. *@
+    <div class="dialog card stack"
+         role="alertdialog"
+         aria-modal="true"
+         aria-labelledby="unsaved-changes-title"
+         aria-describedby="unsaved-changes-text"
+         @onclick:stopPropagation="true"
+         @onkeydown="OnKeyDown"
+         @onkeydown:stopPropagation="true">
+        <h3 id="unsaved-changes-title">Osparade ändringar</h3>
+        <p id="unsaved-changes-text" class="muted">Du har ändringar som inte är sparade. Vill du stänga utan att spara?</p>
+        <div class="row-inline">
+            <button type="button" class="btn btn-danger" @onclick="OnDiscard">Stäng utan att spara</button>
+            <button type="button" class="btn btn-secondary" @ref="keepEditingButton" @onclick="OnKeepEditing">Fortsätt redigera</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public EventCallback OnDiscard { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnKeepEditing { get; set; }
+
+    private ElementReference keepEditingButton;
+
+    // The safe choice gets focus, so a stray Enter doesn't throw the changes away.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await keepEditingButton.FocusAsync();
+        }
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs e) =>
+        e.Key == "Escape" ? OnKeepEditing.InvokeAsync() : Task.CompletedTask;
+}

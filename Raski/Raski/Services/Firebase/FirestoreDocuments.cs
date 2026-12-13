@@ -135,6 +135,64 @@ internal sealed class FeatureRequestDocument
     };
 }
 
+internal sealed class ErrorReportDocument
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("fingerprint")] public string? Fingerprint { get; set; }
+    [JsonPropertyName("source")] public string? Source { get; set; }
+    [JsonPropertyName("type")] public string? Type { get; set; }
+    [JsonPropertyName("message")] public string? Message { get; set; }
+    [JsonPropertyName("stack")] public string? Stack { get; set; }
+    [JsonPropertyName("context")] public string? Context { get; set; }
+    [JsonPropertyName("route")] public string? Route { get; set; }
+    [JsonPropertyName("version")] public string? Version { get; set; }
+    [JsonPropertyName("userAgent")] public string? UserAgent { get; set; }
+    [JsonPropertyName("uid")] public string? Uid { get; set; }
+    [JsonPropertyName("createdAt")] public string? CreatedAt { get; set; }
+
+    public static string ToFirestore(ErrorSource source) => source switch
+    {
+        ErrorSource.Caught => "caught",
+        ErrorSource.JavaScript => "js",
+        _ => "unhandled"
+    };
+
+    public ErrorReport ToModel() => new()
+    {
+        Id = Id,
+        Fingerprint = Fingerprint ?? "",
+        Source = Source switch
+        {
+            "caught" => ErrorSource.Caught,
+            "js" => ErrorSource.JavaScript,
+            _ => ErrorSource.Unhandled
+        },
+        Type = Type ?? "",
+        Message = Message ?? "",
+        Stack = Stack ?? "",
+        Context = Context ?? "",
+        Route = Route ?? "",
+        Version = Version ?? "",
+        UserAgent = UserAgent ?? "",
+        Uid = Uid ?? "",
+        CreatedAt = DateTimeOffset.TryParse(CreatedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at)
+            ? at
+            : null
+    };
+}
+
+internal sealed class ErrorGroupDocument
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("resolvedAt")] public string? ResolvedAt { get; set; }
+    [JsonPropertyName("resolvedVersion")] public string? ResolvedVersion { get; set; }
+
+    public ErrorResolution? ToResolution() =>
+        DateTimeOffset.TryParse(ResolvedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at)
+            ? new ErrorResolution(at, ResolvedVersion ?? "")
+            : null;
+}
+
 internal sealed class TripDocument
 {
     [JsonPropertyName("id")] public string Id { get; set; } = "";

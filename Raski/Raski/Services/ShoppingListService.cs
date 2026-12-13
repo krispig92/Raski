@@ -93,7 +93,7 @@ public sealed class ShoppingListService(
         {
             if (drinkNames.Contains(item.Name) && item.PrimaryTag == IngredientTags.Uncategorized)
             {
-                item.Tags = [DrinkTag];
+                item.Tags = [IngredientTags.Drinks];
             }
         }
 
@@ -228,8 +228,6 @@ public sealed class ShoppingListService(
         await interop.DeleteDocumentAsync($"{ExtrasPath(tripId)}/{extraId}", ct);
         await interop.DeleteDocumentAsync($"{StatePath(tripId)}/{ExtraStateKey(extraId)}", ct);
     }
-
-    private const string DrinkTag = "drycker";
 
     private static Meal DrinksAsMeal(string title, IEnumerable<MealDrink> drinks, Meal? owner = null) => new()
     {

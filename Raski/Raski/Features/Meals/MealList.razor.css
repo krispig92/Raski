@@ -27,8 +27,26 @@
     text-transform: capitalize;
 }
 
+/* The date may wrap on narrow screens, but the tag and "+ Måltid" stay on one line. */
+.day-header .tag,
+.day-header .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
 .day-summary {
     margin: 0 0 var(--space-3) 0;
+}
+
+ul.day-summary {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+}
+
+.day-summary li {
+    overflow-wrap: anywhere;
 }
 
 .no-meals {

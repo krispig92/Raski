@@ -2,6 +2,7 @@
 @inject IUserService UserService
 @inject IAuthService AuthService
 @inject IHouseholdService HouseholdService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card">
     <h2>Deltagare</h2>
@@ -274,8 +275,9 @@
             var loaded = await TripService.GetMembersAsync(TripId);
             members = [.. loaded.OrderByDescending(m => m.IsAdmin).ThenBy(m => m.DisplayName)];
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta deltagarna.";
             return;
         }
@@ -328,8 +330,9 @@
                 groups.Add(group);
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta deltagarnas barn.";
         }
 
@@ -368,8 +371,9 @@
             excludedChildIds = updated;
             UpdateAllAllergies();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte spara om barnet följer med.";
         }
     }
@@ -400,8 +404,9 @@
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(a => a, StringComparer.CurrentCultureIgnoreCase)];
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta deltagarnas allergier.";
         }
     }
@@ -422,8 +427,9 @@
         {
             allUsers ??= await UserService.GetAllAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             return [];
         }
 
@@ -461,8 +467,9 @@
             inviteName = "";
             await ReloadAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte lägga till deltagaren.";
         }
         finally
@@ -489,8 +496,9 @@
             phoneByUid.Remove(member.Uid);
             await LoadHouseholdsAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte ta bort deltagaren.";
         }
         finally
@@ -509,8 +517,9 @@
             await TripService.SetMyAlcoholAsync(TripId, preference);
             member.Alcohol = preference;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte spara alkoholvalet.";
         }
     }

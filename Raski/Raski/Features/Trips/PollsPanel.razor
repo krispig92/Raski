@@ -1,5 +1,6 @@
 @inject IPollService PollService
 @inject IHouseholdService HouseholdService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card polls-intro" aria-labelledby="polls-intro-heading">
     <h2 id="polls-intro-heading">Omröstningar</h2>
@@ -75,8 +76,9 @@ else
             polls = [.. await PollService.GetAsync(Trip.Id)];
             households = await HouseholdService.GetForMembersAsync(Trip.MemberUids);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta omröstningarna.";
         }
         finally
@@ -117,8 +119,9 @@ else
             polls = [.. await PollService.GetAsync(Trip.Id)];
             isCreating = false;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte skapa omröstningen.";
         }
         finally

@@ -6,6 +6,7 @@
 @inject ICarService CarService
 @inject IShoppingListService ShoppingListService
 @inject NavigationManager Navigation
+@inject IErrorReportingService ErrorReporting
 
 @if (HasPending)
 {
@@ -118,16 +119,16 @@
         try
         {
             var household = await HouseholdService.GetMineAsync();
-            myKeys = [uid];
+            myKeys = ResponsibleOptions.KeysFor(uid, household);
             myVoterUids = [uid];
             if (household is not null)
             {
-                myKeys.Add(ResponsibleOptions.HouseholdKey(household.Id));
                 myVoterUids.UnionWith(household.MemberUids);
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Without the household only the user's own responsibilities are shown.
             myKeys = [uid];
             myVoterUids = [uid];
@@ -147,8 +148,9 @@
             var polls = await PollService.GetAsync(Trip.Id);
             unansweredPolls = [.. polls.Where(p => p.IsOpen(now) && !p.Votes.Any(v => myVoterUids.Contains(v.VoterUid)))];
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             unansweredPolls = [];
         }
     }
@@ -160,8 +162,9 @@
             var items = await BringItemService.GetAsync(Trip.Id);
             myItems = [.. items.Where(i => myKeys.Contains(i.ResponsibleUid))];
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             myItems = [];
         }
     }
@@ -189,8 +192,9 @@
             catch (OperationCanceledException)
             {
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ErrorReporting.Report(ex);
                 // The card is a summary; the meals tab shows the error.
             }
         }, token);
@@ -210,8 +214,9 @@
             catch (OperationCanceledException)
             {
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ErrorReporting.Report(ex);
             }
         }, token);
 
@@ -228,8 +233,9 @@
             catch (OperationCanceledException)
             {
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ErrorReporting.Report(ex);
             }
         }, token);
     }

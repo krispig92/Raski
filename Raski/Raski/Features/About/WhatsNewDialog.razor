@@ -3,6 +3,7 @@
 @inject IUserService UserService
 @inject IReleaseNotesService ReleaseNotesService
 @inject NavigationManager Navigation
+@inject IErrorReportingService ErrorReporting
 
 @if (notes.Count > 0)
 {
@@ -83,8 +84,9 @@
         {
             all = await ReleaseNotesService.GetAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Missing or broken release notes must never block the app; try again next start.
             return;
         }
@@ -108,8 +110,9 @@
         {
             await UserService.SaveMyLastSeenVersionAsync(AppInfo.Version);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Not critical; the popup is shown again next time.
         }
     }

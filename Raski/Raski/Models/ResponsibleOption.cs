@@ -13,6 +13,10 @@ public static class ResponsibleOptions
 
     public static bool IsHousehold(string key) => key.StartsWith(HouseholdPrefix, StringComparison.Ordinal);
 
+    /// <summary>The keys that make something the user's: their own uid and their household's key.</summary>
+    public static HashSet<string> KeysFor(string uid, Household? household) =>
+        household is null ? [uid] : [uid, HouseholdKey(household.Id)];
+
     /// <summary>
     /// Members first, then households with at least two adults where someone is on the trip.
     /// </summary>

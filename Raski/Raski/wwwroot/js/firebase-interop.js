@@ -240,6 +240,27 @@ export async function batchSet(operations) {
     await batch.commit();
 }
 
+// Deletes documents in batches below Firestore's limit of 500 writes per batch.
+export async function batchDelete(paths) {
+    for (let start = 0; start < paths.length; start += 450) {
+        const batch = writeBatch(requireDb());
+
+        for (const path of paths.slice(start, start + 450)) {
+            batch.delete(doc(requireDb(), path));
+        }
+
+        await batch.commit();
+    }
+}
+
+// Error reports (B-124) get the browser's user agent here, where it is available.
+export async function addErrorReport(collectionPath, report) {
+    await addDoc(collection(requireDb(), collectionPath), {
+        ...report,
+        userAgent: navigator.userAgent.slice(0, 300)
+    });
+}
+
 // Builds query constraints from a serializable description sent by C#.
 function buildConstraints(spec) {
     const constraints = [];

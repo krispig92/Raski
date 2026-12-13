@@ -28,11 +28,18 @@
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
 | [B-114](items/B-114-dra-och-slapp-ingredienser-i-frukosten.md) | Dra och släpp ingredienser i frukosten | Patch | Idé | – | 2026-12-11 |
+| [B-124](items/B-124-felinsamling-med-adminvy.md) | Felinsamling med adminvy | Utveckling | Pågår | – | 2026-12-13 |
 
 ## Klara
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
+| [B-123](items/B-123-osorterad-inkopslista-med-dryck-som-egen-rubrik.md) | Osorterad inköpslista med Dryck som egen rubrik | Patch | – | 2026-12-13 | 1.2.2 |
+| [B-122](items/B-122-kompaktare-ingrediensrader-pa-maltid.md) | Kompaktare ingrediensrader på måltid | Patch | – | 2026-12-13 | 1.2.2 |
+| [B-121](items/B-121-tydligare-hopfallda-dagar-under-maltider.md) | Tydligare hopfällda dagar under Måltider | Patch | – | 2026-12-13 | 1.2.2 |
+| [B-120](items/B-120-visa-ansvarig-nar-dagen-ar-hopfalld.md) | Visa ansvarig när dagen är hopfälld | Patch | – | 2026-12-11 | 1.2.2 |
+| [B-119](items/B-119-visa-mer-for-frukostlistan.md) | Visa mer för frukostlistan | Patch | – | 2026-12-11 | 1.2.2 |
+| [B-118](items/B-118-bugg-fler-saker-tas-bort-utan-bekraftelse.md) | Bugg: Fler saker tas bort utan bekräftelse | Bugg | – | 2026-12-11 | 1.2.2 |
 | [B-117](items/B-117-bugg-maltid-tas-bort-utan-bekraftelse.md) | Bugg: Måltid tas bort utan bekräftelse | Bugg | Hög | 2026-12-11 | 1.2.1 |
 | [B-116](items/B-116-kontroll-av-backlog-id-fore-push.md) | Kontroll av backlog-id före push | Utveckling | – | 2026-12-11 | 1.2.1 |
 | [B-115](items/B-115-registrera-onskemal-at-en-anvandare.md) | Registrera önskemål åt en användare | Utveckling | – | 2026-12-11 | 1.2.1 |

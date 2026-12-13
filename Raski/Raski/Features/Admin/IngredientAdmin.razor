@@ -2,6 +2,7 @@
 @implements IDisposable
 @inject IIngredientService IngredientService
 @inject IAuthService AuthService
+@inject IErrorReportingService ErrorReporting
 
 <PageTitle>Ingredienser – Raski™</PageTitle>
 
@@ -319,8 +320,9 @@ else
             availableTags = await IngredientService.GetTagsAsync();
             errorMessage = null;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta ingrediensregistret.";
         }
         finally
@@ -415,8 +417,9 @@ else
 
             errorMessage = null;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte spara taggen.";
         }
     }
@@ -447,8 +450,9 @@ else
             editing = null;
             await ReloadAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte spara ingrediensen.";
         }
         finally
@@ -500,8 +504,9 @@ else
             merging = null;
             await ReloadAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte slå ihop ingredienserna.";
         }
         finally
@@ -611,8 +616,9 @@ else
             deletingTag = null;
             await ReloadAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte ta bort taggen.";
         }
         finally
@@ -636,8 +642,9 @@ else
             deleting = null;
             await ReloadAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte ta bort ingrediensen.";
         }
         finally
