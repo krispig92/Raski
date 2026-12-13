@@ -65,12 +65,12 @@
                         <ul class="day-summary">
                             @foreach (var meal in dayMeals)
                             {
-                                <li class="@(IsMine(meal) ? "mine" : null)">
-                                    <span class="summary-type muted">@meal.Type.ToSwedish()</span>
+                                <li class="@(IsMine(meal) ? "mine" : null)" title="@meal.ResponsibleNames">
+                                    <span class="muted">@meal.Type.ToSwedish():</span>
                                     <span class="summary-title">@meal.Title</span>
                                     @if (meal.HasResponsible)
                                     {
-                                        <span class="summary-responsible muted">@meal.ResponsibleSummary</span>
+                                        <span class="muted">– @meal.ResponsibleShortSummary</span>
                                     }
                                 </li>
                             }

@@ -48,3 +48,7 @@ jag får överblick över resans måltider utan att fälla ut dagarna.
 - 2026-12-13: Första steg att prova: en rad per måltid i hopfällt läge i stället för en
   sammanfattningsrad där måltiderna skiljs med "·". Typ, titel och ansvariga står i egna
   kolumner, och titeln har vanlig textfärg i stället för dämpad.
+- 2026-12-13: Tre kolumner gav för många radbrytningar på mobil. Varje måltid skrivs i stället
+  som en textrad, t.ex. "Lunch: Korv med bröd i backen – Alexander S". Ansvariga visas med kort
+  namn (förnamn + efternamnets initial, hushåll utan "Hushåll" framför); hela namnen syns som
+  tooltip.

@@ -69,6 +69,18 @@ public sealed class Meal
     }
 
     public string ResponsibleNames => string.Join(", ", Responsibles.Select(r => r.Name.Trim()).Where(n => n.Length > 0));
+
+    /// <summary>Like <see cref="ResponsibleSummary"/> but with short names, for one-line overviews.</summary>
+    public string ResponsibleShortSummary
+    {
+        get
+        {
+            var names = Responsibles.Select(r => r.ShortName).Where(n => n.Length > 0).ToList();
+            return names.Count <= 2
+                ? string.Join(", ", names)
+                : $"{string.Join(", ", names.Take(2))} +{names.Count - 2}";
+        }
+    }
 }
 
 /// <summary>
@@ -82,6 +94,28 @@ public sealed record MealResponsible(string Uid, string Name)
         !string.IsNullOrEmpty(Uid) ? Uid
         : string.IsNullOrWhiteSpace(Name) ? ""
         : "name:" + Name.Trim().ToLowerInvariant();
+
+    /// <summary>
+    /// "Alexander S" for people; households keep their name without a leading "Hushåll", since
+    /// "Anna och Erik" or "Krispinsson" is already short and shortening it would lose the meaning.
+    /// </summary>
+    public string ShortName
+    {
+        get
+        {
+            var name = Name.Trim();
+            if (ResponsibleOptions.IsHousehold(Uid))
+            {
+                const string prefix = "Hushåll ";
+                return name.StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase) && name.Length > prefix.Length
+                    ? name[prefix.Length..].Trim()
+                    : name;
+            }
+
+            var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return parts.Length < 2 ? name : $"{parts[0]} {parts[^1][0]}";
+        }
+    }
 
     /// <summary>Reads the list, falling back to the single responsible stored before multiple were supported.</summary>
     public static List<MealResponsible> FromStored(IEnumerable<MealResponsible>? list, string? legacyUid, string? legacyName)
