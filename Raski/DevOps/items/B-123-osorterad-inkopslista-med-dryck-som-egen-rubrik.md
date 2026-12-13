@@ -1,9 +1,10 @@
 # B-123: Osorterad inköpslista med Dryck som egen rubrik
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
+- **Klar:** 2026-12-13
 
 ## Beskrivning
 Inköpslistan grupperas i dag efter ingrediensernas tagg i en fast ordning (Kylvara, Grönsak,
