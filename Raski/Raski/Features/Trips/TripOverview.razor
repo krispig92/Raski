@@ -6,6 +6,7 @@
 @inject ITripService TripService
 @inject ITripPolicyService PolicyService
 @inject NavigationManager Navigation
+@inject IErrorReportingService ErrorReporting
 
 <PageTitle>@(trip?.Name ?? "Resa") – Raski™</PageTitle>
 
@@ -244,8 +245,9 @@ else if (trip is not null)
                 errorMessage = "Resan hittades inte.";
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta resan.";
         }
         finally
@@ -260,8 +262,9 @@ else if (trip is not null)
         {
             policies = [.. await PolicyService.GetAsync(TripId)];
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Policies are secondary on the overview; the page still works without them.
             policies = [];
         }

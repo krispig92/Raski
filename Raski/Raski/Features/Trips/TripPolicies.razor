@@ -1,6 +1,7 @@
 @page "/resor/{TripId}/policyer"
 @inject ITripService TripService
 @inject ITripPolicyService PolicyService
+@inject IErrorReportingService ErrorReporting
 
 <PageTitle>Policyer – @(trip?.Name ?? "Resa") – Raski™</PageTitle>
 
@@ -218,8 +219,9 @@ else
                 members = [.. (await membersTask).Where(m => !m.IsPending).OrderBy(m => m.DisplayName)];
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta policyerna.";
         }
         finally
@@ -333,8 +335,9 @@ else
             await action();
             return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = failureMessage;
             return false;
         }

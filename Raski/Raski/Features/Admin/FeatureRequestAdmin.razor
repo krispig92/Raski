@@ -3,6 +3,7 @@
 @inject IAuthService AuthService
 @inject IUserService UserService
 @inject IJSRuntime JS
+@inject IErrorReportingService ErrorReporting
 
 <PageTitle>Önskemål – Raski™</PageTitle>
 
@@ -169,6 +170,7 @@ else
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = $"Kunde inte hämta önskemålen. {ex.Message}";
         }
         finally
@@ -207,6 +209,7 @@ else
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             registerErrorMessage = $"Kunde inte hämta användarna. {ex.Message}";
         }
     }
@@ -254,6 +257,7 @@ else
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             registerErrorMessage = $"Kunde inte registrera önskemålet. {ex.Message}";
         }
         finally
@@ -289,6 +293,7 @@ else
         }
         catch (JSException ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = $"Kunde inte kopiera. {ex.Message}";
         }
     }

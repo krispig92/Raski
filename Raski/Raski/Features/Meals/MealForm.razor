@@ -1,6 +1,7 @@
 @inject IIngredientService IngredientService
 @inject IMealService MealService
 @inject IHouseholdService HouseholdService
+@inject IErrorReportingService ErrorReporting
 
 <div class="meal-form card">
     <h3>@(IsNew ? "Ny måltid" : "Redigera måltid")</h3>
@@ -510,8 +511,9 @@
             var households = await HouseholdService.GetForMembersAsync(Members.Select(m => m.Uid));
             responsibleOptions = ResponsibleOptions.Build(Members, households);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Members alone are still useful if households can't be read.
         }
     }
@@ -1086,8 +1088,9 @@
                 await OnSaved.InvokeAsync();
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte spara måltiden.";
         }
         finally

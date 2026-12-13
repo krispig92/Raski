@@ -45,6 +45,9 @@ public sealed class FirestoreFilter
     public static FirestoreFilter Equal(string field, string value) =>
         new() { Field = field, Op = "==", Value = ToElement(value) };
 
+    public static FirestoreFilter GreaterOrEqual(string field, string value) =>
+        new() { Field = field, Op = ">=", Value = ToElement(value) };
+
     private static JsonElement ToElement(string value) =>
         JsonSerializer.SerializeToElement(value);
 }

@@ -51,7 +51,7 @@ Routes är på svenska. Följ det mönstret vid nya sidor.
 
 - All Firestore-åtkomst går genom `Services/Firebase/FirebaseInterop.cs`, en typad wrapper runt `wwwroot/js/firebase-interop.js`. JS-modulen laddas lazily en gång.
 - Komponenter anropar **aldrig** `IJSRuntime` direkt mot Firebase – de injicerar en tjänst (`IMealService`, `ITripService`, `IIngredientService`, `IShoppingListService`, `IAuthService`, `IThemeService`).
-- Firestore-collections: `users/{uid}`, `trips/{tripId}`, `trips/{tripId}/members/{uid}`, `trips/{tripId}/meals/{mealId}`, `trips/{tripId}/shoppingState/{ingredientId}`, `ingredients/{id}`, `units/{id}`, invitations per lowercased e-post.
+- Firestore-collections: `users/{uid}`, `trips/{tripId}`, `trips/{tripId}/members/{uid}`, `trips/{tripId}/meals/{mealId}`, `trips/{tripId}/shoppingState/{ingredientId}`, `ingredients/{id}`, `units/{id}`, invitations per lowercased e-post, `errorReports/{id}` och `errorGroups/{fingerprint}` (felinsamling).
 - Åtkomstregler ligger i `firestore.rules`. **Ändrar du datamodellen, kontrollera om reglerna också behöver uppdateras.**
 
 ### Dokument-DTO:er (viktigt mönster)
@@ -79,6 +79,7 @@ Mönstret finns i `MealService.ObserveMeals` / `ShoppingListService`: en bounded
   - Scoped CSS ska bara innehålla komponentspecifik layout.
 - Mobil först. Tillgänglighet är ett krav: `aria-label` på ikonknappar, `role`/`tabindex` på klickbara ytor, `aria-modal` på dialoger.
 - Formulär i appen är oftast handrullade (`@bind` + manuell validering med ett `errorMessage`-fält som visas i en `error-banner`) snarare än `EditForm`. Följ omgivande fils stil.
+- **Felinsamling:** ett `catch`-block i en komponent som fångar `Exception` eller `JSException` anropar `ErrorReporting.Report(ex);` (`@inject IErrorReportingService ErrorReporting`) innan felet visas eller sväljs, så att det syns i `/admin/fel`. Komponent och metod registreras automatiskt. Ohanterade undantag och JS-fel fångas centralt och behöver inget anrop. `OperationCanceledException` och `JSDisconnectedException` rapporteras inte.
 - Bekräftelsepromptar (t.ex. radera) ska visas som modaldialoger med en bakgrund, inte som inline-sektioner på sidan.
 
 ## Kodstil

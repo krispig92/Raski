@@ -5,6 +5,7 @@
 @inject IIngredientService IngredientService
 @inject IAuthService AuthService
 @inject ICarService CarService
+@inject IErrorReportingService ErrorReporting
 
 <PageTitle>Inköpslista – Raski™</PageTitle>
 
@@ -519,8 +520,9 @@ else
         {
             await ShoppingListService.SetCarAsync(TripId, item.IngredientId, string.IsNullOrEmpty(carId) ? null : carId);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             item.CarId = previous;
             errorMessage = "Kunde inte spara bilen för varan.";
         }
@@ -633,8 +635,9 @@ else
             Regroup();
             await StartListeningAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta inköpslistan.";
         }
         finally
@@ -670,8 +673,9 @@ else
             catch (OperationCanceledException)
             {
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ErrorReporting.Report(ex);
                 errorMessage = "Realtidsuppdateringen bröts.";
                 await InvokeAsync(StateHasChanged);
             }
@@ -690,8 +694,9 @@ else
             catch (OperationCanceledException)
             {
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ErrorReporting.Report(ex);
                 errorMessage = "Realtidsuppdateringen bröts.";
                 await InvokeAsync(StateHasChanged);
             }
@@ -710,8 +715,9 @@ else
             await ShoppingListService.SetCheckedAsync(TripId, item.IngredientId, isChecked);
             await CelebrateIfCompleteAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             item.Checked = !isChecked;
             errorMessage = "Kunde inte spara avbockningen.";
         }
@@ -769,8 +775,9 @@ else
             Regroup();
             hasCelebrated = TotalCount > 0 && CheckedCount == TotalCount;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = failureMessage;
         }
         finally

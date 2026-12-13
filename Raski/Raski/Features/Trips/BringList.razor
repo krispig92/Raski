@@ -2,6 +2,7 @@
 @inject IShoppingListService ShoppingListService
 @inject ITripService TripService
 @inject IHouseholdService HouseholdService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card bring-card" aria-labelledby="@HeadingId">
     <div class="bring-header">
@@ -200,8 +201,9 @@
             items = [.. (await itemsTask).Where(i => i.SectionId == SectionId)];
             responsibleOptions = await LoadResponsibleOptionsAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta listan.";
         }
         finally
@@ -278,8 +280,9 @@
             var households = await HouseholdService.GetForMembersAsync(members.Select(m => m.Uid));
             return ResponsibleOptions.Build(members, households);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Members alone are still useful if households can't be read.
             return ResponsibleOptions.Build(members, []);
         }
@@ -388,8 +391,9 @@
             items.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
             return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte spara.";
             return false;
         }
@@ -411,8 +415,9 @@
             items.Remove(item);
             await OnMovedToShoppingList.InvokeAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte lägga till på inköpslistan.";
         }
         finally
@@ -459,8 +464,9 @@
             await BringItemService.DeleteAsync(Trip.Id, item.Id);
             items.Remove(item);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte ta bort saken.";
         }
         finally

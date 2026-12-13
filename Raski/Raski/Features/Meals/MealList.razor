@@ -4,6 +4,7 @@
 @inject IIngredientService IngredientService
 @inject ICollapseStateService CollapseState
 @inject IHouseholdService HouseholdService
+@inject IErrorReportingService ErrorReporting
 
 <Confetti @ref="confetti" />
 
@@ -272,8 +273,9 @@
         {
             myKeys = ResponsibleOptions.KeysFor(uid, await HouseholdService.GetMineAsync());
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Without the household only the user's own meals are marked.
             myKeys = [uid];
         }
@@ -300,8 +302,9 @@
             catch (OperationCanceledException)
             {
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ErrorReporting.Report(ex);
                 errorMessage = "Realtidsuppdateringen bröts.";
                 await InvokeAsync(StateHasChanged);
             }
@@ -376,8 +379,9 @@
             await MealService.DeleteAsync(Trip.Id, meal.Id);
             errorMessage = null;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte ta bort måltiden.";
         }
         finally

@@ -1,6 +1,7 @@
 @inject IHouseholdService HouseholdService
 @inject IUserService UserService
 @inject IAuthService AuthService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card stack">
     <h2>Hushåll och barn</h2>
@@ -194,6 +195,7 @@
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = $"Kunde inte hämta hushållet. {ex.Message}";
         }
     }
@@ -220,8 +222,9 @@
         {
             allUsers ??= await UserService.GetAllAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             return [];
         }
 
@@ -337,6 +340,7 @@
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = $"{failure} {ex.Message}";
         }
         finally

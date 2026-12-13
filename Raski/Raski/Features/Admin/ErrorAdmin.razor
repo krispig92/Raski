@@ -1,0 +1,449 @@
+@page "/admin/fel"
+@inject IErrorReportingService ErrorReporting
+@inject IAuthService AuthService
+@inject IUserService UserService
+
+<PageTitle>Fel – Raski™</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Fel</h1>
+        <p class="muted">
+            Fel som har uppstått i appen, vanligast först. Markera ett fel som åtgärdat när
+            rättningen är släppt. Det visas igen om det dyker upp i den versionen eller en senare.
+        </p>
+    </div>
+</div>
+
+@if (!AuthService.IsGlobalAdmin)
+{
+    <div class="empty-state card">
+        <p><strong>Du saknar behörighet.</strong></p>
+        <p>Bara globala admins kan se fel.</p>
+        <a class="btn btn-secondary" href="">Till mina resor</a>
+    </div>
+}
+else
+{
+    <div class="filters">
+        <label class="field">
+            <span>Period</span>
+            <select value="@periodDays" @onchange="OnPeriodChangedAsync" disabled="@isLoading">
+                @foreach (var days in PeriodOptions)
+                {
+                    <option value="@days">Senaste @days dagarna</option>
+                }
+            </select>
+        </label>
+
+        <label class="field">
+            <span>Version</span>
+            <select @bind="selectedVersion">
+                <option value="">Alla versioner</option>
+                @foreach (var version in versions)
+                {
+                    <option value="@version">@version</option>
+                }
+            </select>
+        </label>
+
+        <label class="field">
+            <span>Visa</span>
+            <select @bind="statusFilter">
+                <option value="@StatusFilter.Open">Ej åtgärdade</option>
+                <option value="@StatusFilter.Resolved">Åtgärdade</option>
+                <option value="@StatusFilter.All">Alla</option>
+            </select>
+        </label>
+    </div>
+
+    @if (errorMessage is not null)
+    {
+        <div class="error-banner" role="alert">@errorMessage</div>
+    }
+
+    @if (isLoading)
+    {
+        <p class="muted">Hämtar fel…</p>
+    }
+    else
+    {
+        var visible = VisibleGroups();
+
+        if (visible.Count == 0)
+        {
+            <div class="empty-state card">
+                <p>@(groups.Count == 0 ? "Inga fel under perioden." : "Inga fel matchar filtret.")</p>
+            </div>
+        }
+        else
+        {
+            <p class="muted" aria-live="polite">
+                @Plural(visible.Count, "fel", "fel") · @Plural(visible.Sum(g => g.Count), "förekomst", "förekomster")
+            </p>
+
+            <ul class="error-list">
+                @foreach (var group in visible)
+                {
+                    var latest = group.Latest;
+                    var title = FirstLine(latest.Message, latest.Type);
+
+                    <li class="card stack" @key="group.Fingerprint">
+                        <h2 class="error-title">@title</h2>
+
+                        <div class="row-inline">
+                            <span class="tag">@SourceLabel(latest.Source)</span>
+                            @if (group.IsRecurring)
+                            {
+                                <span class="tag tag-accent">Har kommit tillbaka</span>
+                            }
+                            else if (group.IsResolved && group.Resolution is { } resolution)
+                            {
+                                <span class="tag tag-success">Åtgärdat i @resolution.ResolvedVersion</span>
+                            }
+                        </div>
+
+                        <p class="muted error-meta">
+                            <strong>@Plural(group.Count, "gång", "gånger")</strong>
+                            · @Plural(group.UserCount, "användare", "användare")
+                            · senast @Format(group.LastSeen)
+                            · först @Format(group.FirstSeen)
+                            <br />
+                            @(group.Versions.Count == 1 ? "Version" : "Versioner") @string.Join(", ", group.Versions)
+                            @if (!string.IsNullOrEmpty(latest.Context))
+                            {
+                                <text> · </text><code>@latest.Context</code>
+                            }
+                        </p>
+
+                        <details class="error-details">
+                            <summary>Detaljer</summary>
+                            <div class="stack">
+                                <p class="muted"><code>@latest.Type</code></p>
+                                @if (!string.IsNullOrWhiteSpace(latest.Stack))
+                                {
+                                    <pre class="error-stack">@latest.Stack</pre>
+                                }
+                                else if (!string.IsNullOrWhiteSpace(latest.Message))
+                                {
+                                    <pre class="error-stack">@latest.Message</pre>
+                                }
+
+                                <p class="muted">Användare: @UserNames(group)</p>
+
+                                <h3 class="error-subtitle">Senaste förekomster</h3>
+                                <ul class="occurrence-list">
+                                    @foreach (var occurrence in group.Occurrences.Take(10))
+                                    {
+                                        <li class="muted">
+                                            @Format(occurrence.CreatedAt) · @occurrence.Version · @Device(occurrence.UserAgent)
+                                            <br /><code>@occurrence.Route</code>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </details>
+
+                        <div class="row-inline">
+                            @if (group.IsResolved)
+                            {
+                                <button type="button" class="btn btn-secondary btn-sm" disabled="@(busyFingerprint is not null)"
+                                        aria-label="Öppna felet igen: @title"
+                                        @onclick="() => ReopenAsync(group)">
+                                    Öppna igen
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-secondary btn-sm" disabled="@(busyFingerprint is not null)"
+                                        aria-label="Markera felet som åtgärdat: @title"
+                                        @onclick="() => ResolveAsync(group)">
+                                    Markera åtgärdat
+                                </button>
+                            }
+                            <button type="button" class="btn btn-danger btn-sm" disabled="@(busyFingerprint is not null)"
+                                    aria-label="Radera felet: @title"
+                                    @onclick="() => pendingDelete = group">
+                                Radera
+                            </button>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    }
+
+    @if (pendingDelete is not null)
+    {
+        <div class="backdrop" @onclick="CancelDelete">
+            <div class="dialog card stack"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="delete-title"
+                 @onclick:stopPropagation="true"
+                 @onkeydown="OnDeleteDialogKeyDown">
+                <h2 id="delete-title">Radera felet?</h2>
+                <p>
+                    Alla förekomster av <strong>@FirstLine(pendingDelete.Latest.Message, pendingDelete.Latest.Type)</strong>
+                    raderas, även de utanför vald period. Uppstår felet igen visas det som nytt.
+                </p>
+
+                <div class="row-inline">
+                    <button type="button" class="btn btn-danger" disabled="@(busyFingerprint is not null)" @onclick="DeleteAsync">
+                        @(busyFingerprint is not null ? "Raderar…" : "Radera")
+                    </button>
+                    <button type="button" class="btn btn-secondary" @onclick="CancelDelete">Avbryt</button>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private enum StatusFilter
+    {
+        Open,
+        Resolved,
+        All
+    }
+
+    private static readonly int[] PeriodOptions = [7, 30, 90];
+
+    private List<ErrorGroup> groups = [];
+    private List<string> versions = [];
+    private Dictionary<string, string> userNames = [];
+    private int periodDays = 30;
+    private string selectedVersion = "";
+    private StatusFilter statusFilter = StatusFilter.Open;
+    private bool isLoading = true;
+    private string? errorMessage;
+    private string? busyFingerprint;
+    private ErrorGroup? pendingDelete;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthService.IsGlobalAdmin)
+        {
+            isLoading = false;
+            return;
+        }
+
+        await LoadAsync();
+        await LoadUserNamesAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            groups = [.. await ErrorReporting.GetGroupsAsync(DateTimeOffset.UtcNow.AddDays(-periodDays))];
+            versions = [.. groups
+                .SelectMany(g => g.Versions)
+                .Distinct()
+                .OrderByDescending(v => AppInfo.Parse(v) ?? new Version())
+                .ThenByDescending(v => v, StringComparer.Ordinal)];
+
+            if (!versions.Contains(selectedVersion))
+            {
+                selectedVersion = "";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Kunde inte hämta felen. {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task LoadUserNamesAsync()
+    {
+        try
+        {
+            userNames = (await UserService.GetAllAsync()).ToDictionary(
+                u => u.Uid,
+                u => string.IsNullOrWhiteSpace(u.DisplayName) ? u.Email : u.DisplayName);
+        }
+        catch (Exception ex)
+        {
+            // The list works without names; uids are shown instead.
+            ErrorReporting.Report(ex);
+        }
+    }
+
+    private async Task OnPeriodChangedAsync(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var days))
+        {
+            periodDays = days;
+            await LoadAsync();
+        }
+    }
+
+    private List<ErrorGroup> VisibleGroups()
+    {
+        IEnumerable<ErrorGroup> result = groups;
+
+        if (selectedVersion.Length > 0)
+        {
+            result = result
+                .Select(g => g.Occurrences.Where(o => o.Version == selectedVersion).ToList() is { Count: > 0 } occurrences
+                    ? new ErrorGroup { Fingerprint = g.Fingerprint, Occurrences = occurrences, Resolution = g.Resolution }
+                    : null)
+                .OfType<ErrorGroup>()
+                .OrderByDescending(g => g.Count);
+        }
+
+        return statusFilter switch
+        {
+            StatusFilter.Open => [.. result.Where(g => !g.IsResolved)],
+            StatusFilter.Resolved => [.. result.Where(g => g.IsResolved)],
+            _ => [.. result]
+        };
+    }
+
+    private async Task ResolveAsync(ErrorGroup group)
+    {
+        await UpdateGroupAsync(group, async () =>
+            new ErrorGroup
+            {
+                Fingerprint = group.Fingerprint,
+                Occurrences = group.Occurrences,
+                Resolution = await ErrorReporting.ResolveAsync(group.Fingerprint)
+            },
+            "Kunde inte markera felet som åtgärdat.");
+    }
+
+    private async Task ReopenAsync(ErrorGroup group)
+    {
+        await UpdateGroupAsync(group, async () =>
+        {
+            await ErrorReporting.ReopenAsync(group.Fingerprint);
+            return new ErrorGroup { Fingerprint = group.Fingerprint, Occurrences = group.Occurrences };
+        },
+        "Kunde inte öppna felet igen.");
+    }
+
+    private async Task UpdateGroupAsync(ErrorGroup group, Func<Task<ErrorGroup>> update, string failure)
+    {
+        busyFingerprint = group.Fingerprint;
+        errorMessage = null;
+
+        try
+        {
+            var updated = await update();
+            var index = groups.FindIndex(g => g.Fingerprint == group.Fingerprint);
+            if (index >= 0)
+            {
+                groups[index] = updated;
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            errorMessage = $"{failure} {ex.Message}";
+        }
+        finally
+        {
+            busyFingerprint = null;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (pendingDelete is not { } group)
+        {
+            return;
+        }
+
+        busyFingerprint = group.Fingerprint;
+        errorMessage = null;
+
+        try
+        {
+            await ErrorReporting.DeleteAsync(group.Fingerprint);
+            groups.RemoveAll(g => g.Fingerprint == group.Fingerprint);
+            pendingDelete = null;
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            errorMessage = $"Kunde inte radera felet. {ex.Message}";
+            pendingDelete = null;
+        }
+        finally
+        {
+            busyFingerprint = null;
+        }
+    }
+
+    private void CancelDelete()
+    {
+        if (busyFingerprint is null)
+        {
+            pendingDelete = null;
+        }
+    }
+
+    private void OnDeleteDialogKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            CancelDelete();
+        }
+    }
+
+    private string UserNames(ErrorGroup group) =>
+        string.Join(", ", group.Occurrences
+            .Select(o => o.Uid)
+            .Distinct()
+            .Select(uid => userNames.GetValueOrDefault(uid) ?? uid)
+            .Order(StringComparer.CurrentCultureIgnoreCase));
+
+    private static string FirstLine(string message, string fallback)
+    {
+        var line = message.Split('\n', 2)[0].Trim();
+        return line.Length > 0 ? line : fallback;
+    }
+
+    private static string SourceLabel(ErrorSource source) => source switch
+    {
+        ErrorSource.Caught => "Visat för användaren",
+        ErrorSource.JavaScript => "JavaScript",
+        _ => "Ohanterat"
+    };
+
+    private static string Format(DateTimeOffset? at) =>
+        at?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "okänt";
+
+    private static string Plural(int count, string one, string many) =>
+        $"{count} {(count == 1 ? one : many)}";
+
+    // A rough label is enough to spot device-specific errors; the full string is in Firestore.
+    private static string Device(string userAgent)
+    {
+        var platform =
+            userAgent.Contains("iPhone") ? "iPhone"
+            : userAgent.Contains("iPad") ? "iPad"
+            : userAgent.Contains("Android") ? "Android"
+            : userAgent.Contains("Windows") ? "Windows"
+            : userAgent.Contains("Mac OS") ? "Mac"
+            : userAgent.Contains("Linux") ? "Linux"
+            : "Okänd enhet";
+
+        var browser =
+            userAgent.Contains("Edg/") ? "Edge"
+            : userAgent.Contains("SamsungBrowser") ? "Samsung Internet"
+            : userAgent.Contains("Firefox/") || userAgent.Contains("FxiOS") ? "Firefox"
+            : userAgent.Contains("CriOS") || userAgent.Contains("Chrome/") ? "Chrome"
+            : userAgent.Contains("Safari/") ? "Safari"
+            : "okänd webbläsare";
+
+        return $"{platform} · {browser}";
+    }
+}

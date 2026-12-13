@@ -5,6 +5,7 @@
 @inject IUserService UserService
 @inject IAllergyService AllergyService
 @inject NavigationManager Navigation
+@inject IErrorReportingService ErrorReporting
 @using Raski.Features.Profile
 
 <PageTitle>Välkommen – Raski™</PageTitle>
@@ -316,8 +317,9 @@
         {
             suggestions = await AllergyService.GetSuggestionsAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // The standard list is good enough to finish onboarding.
         }
     }
@@ -377,6 +379,7 @@
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = $"Kunde inte spara telefonnumret. {ex.Message}";
         }
         finally
@@ -409,6 +412,7 @@
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = $"Kunde inte spara. {ex.Message}";
         }
         finally
@@ -466,6 +470,7 @@
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = $"Kunde inte spara. {ex.Message}";
         }
         finally
@@ -490,6 +495,7 @@
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = $"Kunde inte spara. {ex.Message}";
             isSaving = false;
             return;

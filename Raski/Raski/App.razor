@@ -1,5 +1,6 @@
 ﻿@inject IAuthService AuthService
 @inject IThemeService ThemeService
+@inject IErrorReportingService ErrorReporting
 
 <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
@@ -20,6 +21,7 @@
         // JS interop is only available after the first render.
         if (firstRender)
         {
+            await ErrorReporting.InitializeAsync();
             await ThemeService.InitializeAsync();
         }
     }
