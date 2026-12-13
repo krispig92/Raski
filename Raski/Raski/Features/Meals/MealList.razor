@@ -70,7 +70,8 @@
                                     <span class="summary-title">@meal.Title</span>
                                     @if (meal.HasResponsible)
                                     {
-                                        <span class="muted">– @meal.ResponsibleShortSummary</span>
+                                        @* The space is inside the span since Razor drops whitespace before an @if. *@
+                                        <span class="muted"> – @meal.ResponsibleShortSummary</span>
                                     }
                                 </li>
                             }
