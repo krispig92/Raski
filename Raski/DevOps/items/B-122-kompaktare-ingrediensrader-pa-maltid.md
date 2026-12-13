@@ -67,6 +67,17 @@ snabbt kan fylla i och överblicka flera ingredienser, även på mobilen.
       kastar dem. Står det något i lägg till-fälten när man sparar läggs det till om det är
       komplett; annars visas ett fel och inget sparas.
 
+### Osparade ändringar
+- [ ] Trycker man Avbryt i frukosten, de gemensamma dryckerna eller måltidsformuläret när
+      något har ändrats sedan det senast sparades visas en dialog "Osparade ändringar" med
+      "Stäng utan att spara" och "Fortsätt redigera". Utan ändringar stängs det direkt.
+- [ ] Text i lägg till-fälten räknas som en ändring.
+- [ ] I måltidsformuläret räknas det som redan sparats automatiskt (rader och ansvariga) inte
+      som en ändring, men rätt, datum, typ, receptlänk och kommentar gör det tills man sparar.
+- [ ] Escape i dialogen "Planera" för ett matförslag frågar på samma sätt som Avbryt.
+- [ ] Dialogen har `role="alertdialog"` och fokus på "Fortsätt redigera". Escape och klick på
+      bakgrunden fortsätter redigeringen.
+
 ## Öppna frågor
 - Inga just nu.
 
@@ -90,6 +101,11 @@ snabbt kan fylla i och överblicka flera ingredienser, även på mobilen.
   `.edit-amount` ligger i `wwwroot/css/theme.css`. Varje komponent sätter bara sina
   `grid-template-areas`. `.backdrop`/`.dialog` ligger kvar i respektive komponent som i resten
   av appen.
+- Osparade ändringar: `Shared/UnsavedChangesDialog.razor`. Komponenterna jämför en
+  textsignatur av formulärets innehåll med den som gällde vid start eller senaste sparning.
+  `MealForm` tar signaturen innan sparningens `await`, så att det som ändras under tiden
+  fortfarande räknas som osparat. `MealForm.RequestCancelAsync()` är publik så att
+  `MealSuggestionsPanel` kan använda den för Escape.
 - Ingen påverkan på modeller, tjänster eller Firestore-regler.
 - Relaterat: [B-089](B-089-kompaktare-inkopslista.md) (kompaktare inköpslista).
 
@@ -107,3 +123,5 @@ snabbt kan fylla i och överblicka flera ingredienser, även på mobilen.
   de gemensamma dryckerna behåller layouten från steg 1 (beslutat av användaren).
 - 2026-12-13: Steg 3: frukosten och de gemensamma dryckerna får samma lista och dialog
   (beslutat av användaren). Görs under samma objekt eftersom det fortfarande inte är släppt.
+- 2026-12-13: Avbryt med osparade ändringar ska visa en dialog (beslutat av användaren). Gäller
+  frukosten, de gemensamma dryckerna och måltidsformuläret.

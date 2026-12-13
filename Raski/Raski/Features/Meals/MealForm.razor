@@ -265,11 +265,16 @@
         <button type="button" class="btn btn-primary" disabled="@isSaving" @onclick="SaveAsync">
             @(isSaving ? "Sparar…" : "Spara måltid")
         </button>
-        <button type="button" class="btn btn-secondary" @onclick="OnCancel">Avbryt</button>
+        <button type="button" class="btn btn-secondary" @onclick="RequestCancelAsync">Avbryt</button>
     </div>
 </div>
 
 @* Keys stop at the dialog so Escape doesn't also close a dialog the form itself sits in. *@
+@if (confirmDiscard)
+{
+    <UnsavedChangesDialog OnDiscard="DiscardAsync" OnKeepEditing="() => confirmDiscard = false" />
+}
+
 @if (editingIngredient is not null)
 {
     <div class="backdrop" @onclick="CancelItemEdit">
@@ -444,6 +449,10 @@
     private string? editError;
     private ElementReference itemDialog;
     private bool focusItemDialog;
+
+    // What the meal looked like when it was last saved (or loaded), to tell if "Avbryt" loses anything.
+    private string savedState = "";
+    private bool confirmDiscard;
     private string selectedDate = "";
     private MealType mealType = MealType.Dinner;
     private string title = "";
@@ -541,7 +550,47 @@
         {
             selectedDate = (InitialDate ?? Trip.StartDate).ToString("yyyy-MM-dd");
         }
+
+        savedState = SavedState();
     }
+
+    /// <summary>
+    /// Closes the form through OnCancel, but asks first when there are unsaved changes.
+    /// Hosts that close the form on Escape call this too.
+    /// </summary>
+    public async Task RequestCancelAsync()
+    {
+        if (HasUnsavedChanges)
+        {
+            confirmDiscard = true;
+            StateHasChanged();
+            return;
+        }
+
+        await OnCancel.InvokeAsync();
+    }
+
+    private async Task DiscardAsync()
+    {
+        confirmDiscard = false;
+        await OnCancel.InvokeAsync();
+    }
+
+    // Text left in the add fields is never auto-saved, so it always counts as unsaved.
+    private bool HasUnsavedChanges =>
+        SavedState() != savedState
+        || $"{newIngredient.Name}{newIngredient.Amount}{newIngredient.Unit}".Trim().Length > 0
+        || $"{newDrink.Name}{newDrink.Quantity}{newDrink.Unit}{newDrink.Url}".Trim().Length > 0;
+
+    private string SavedState() => string.Join('\n',
+        selectedDate,
+        mealType,
+        title,
+        recipeUrl,
+        comment,
+        string.Join(';', responsibles.Select(r => r.Key)),
+        string.Join(';', rows.Select(r => $"{r.Name}|{r.Amount}|{r.Unit}")),
+        string.Join(';', drinkRows.Select(d => $"{d.Name}|{d.Quantity}|{d.Unit}|{d.Url}")));
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -980,6 +1029,8 @@
             return;
         }
 
+        // Taken before the awaits: what changes meanwhile is still unsaved afterwards.
+        var stateBeingSaved = SavedState();
         isSaving = true;
 
         try
@@ -1027,6 +1078,8 @@
                 Ingredients = ingredients,
                 Drinks = drinks
             });
+
+            savedState = stateBeingSaved;
 
             if (!silent)
             {

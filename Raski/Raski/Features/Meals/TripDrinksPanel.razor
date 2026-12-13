@@ -112,7 +112,7 @@
             <button type="button" class="btn btn-primary" disabled="@isSaving" @onclick="SaveAsync">
                 @(isSaving ? "Sparar…" : "Spara dryck")
             </button>
-            <button type="button" class="btn btn-secondary" @onclick="CancelEditing">Avbryt</button>
+            <button type="button" class="btn btn-secondary" @onclick="RequestCancel">Avbryt</button>
         </div>
     }
     else
@@ -163,6 +163,11 @@
         }
     }
 </section>
+
+@if (confirmDiscard)
+{
+    <UnsavedChangesDialog OnDiscard="CancelEditing" OnKeepEditing="() => confirmDiscard = false" />
+}
 
 @if (editingDrink is not null)
 {
@@ -259,6 +264,8 @@
     private string? editError;
     private ElementReference editDialog;
     private bool focusEditDialog;
+    private string savedState = "";
+    private bool confirmDiscard;
 
     private List<MealDrink> drinks = [];
     private IReadOnlyList<TripMember> members = [];
@@ -353,14 +360,33 @@
 
         newDrink = new MealDrink();
         drinkError = null;
+        savedState = EditState();
         isEditing = true;
+    }
+
+    private void RequestCancel()
+    {
+        if (EditState() == savedState)
+        {
+            CancelEditing();
+        }
+        else
+        {
+            confirmDiscard = true;
+        }
     }
 
     private void CancelEditing()
     {
+        confirmDiscard = false;
         errorMessage = null;
         isEditing = false;
     }
+
+    // Text in the add fields counts as a change too, since "Avbryt" would lose it.
+    private string EditState() =>
+        string.Join('\n', rows.Select(d => $"{d.Name}|{d.Quantity}|{d.Unit}|{d.Url}"))
+        + $"\n+{newDrink.Name}|{newDrink.Quantity}|{newDrink.Unit}|{newDrink.Url}";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

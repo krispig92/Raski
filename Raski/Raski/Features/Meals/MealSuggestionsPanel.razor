@@ -128,7 +128,8 @@
              @ref="convertDialog"
              @onkeydown="OnConvertKeyDown">
             @* AutoSave off: cancelling must not leave a meal behind for the suggestion. *@
-            <MealForm Trip="Trip"
+            <MealForm @ref="convertForm"
+                      Trip="Trip"
                       Members="Members"
                       Meal="convertingMeal"
                       AutoSave="false"
@@ -181,6 +182,7 @@
     private MealSuggestion? converting;
     private Meal? convertingMeal;
     private ElementReference convertDialog;
+    private MealForm? convertForm;
     private bool focusConvert;
 
     protected override async Task OnParametersSetAsync()
@@ -354,9 +356,19 @@
         convertingMeal = null;
     }
 
-    private void OnConvertKeyDown(KeyboardEventArgs e)
+    // Goes through the form so unsaved changes are asked about, like with its "Avbryt".
+    private async Task OnConvertKeyDown(KeyboardEventArgs e)
     {
-        if (e.Key == "Escape")
+        if (e.Key != "Escape")
+        {
+            return;
+        }
+
+        if (convertForm is not null)
+        {
+            await convertForm.RequestCancelAsync();
+        }
+        else
         {
             CancelConvert();
         }

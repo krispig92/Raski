@@ -105,7 +105,7 @@
             <button type="button" class="btn btn-primary" disabled="@isSaving" @onclick="SaveAsync">
                 @(isSaving ? "Sparar…" : "Spara frukost")
             </button>
-            <button type="button" class="btn btn-secondary" @onclick="CancelEditing">Avbryt</button>
+            <button type="button" class="btn btn-secondary" @onclick="RequestCancel">Avbryt</button>
         </div>
     }
     else
@@ -146,6 +146,11 @@
         }
     }
 </section>
+
+@if (confirmDiscard)
+{
+    <UnsavedChangesDialog OnDiscard="CancelEditing" OnKeepEditing="() => confirmDiscard = false" />
+}
 
 @if (editingIngredient is not null)
 {
@@ -245,6 +250,8 @@
     private string? editError;
     private ElementReference editDialog;
     private bool focusEditDialog;
+    private string savedState = "";
+    private bool confirmDiscard;
 
     private const string IncompleteIngredientMessage = "Fyll i ingrediens, mängd och enhet.";
 
@@ -303,14 +310,33 @@
 
         newIngredient = new IngredientRow();
         ingredientError = null;
+        savedState = EditState();
         isEditing = true;
+    }
+
+    private void RequestCancel()
+    {
+        if (EditState() == savedState)
+        {
+            CancelEditing();
+        }
+        else
+        {
+            confirmDiscard = true;
+        }
     }
 
     private void CancelEditing()
     {
+        confirmDiscard = false;
         errorMessage = null;
         isEditing = false;
     }
+
+    // Text in the add fields counts as a change too, since "Avbryt" would lose it.
+    private string EditState() =>
+        string.Join('\n', rows.Select(r => $"{r.Name}|{r.Amount}|{r.Unit}|{r.Scope}"))
+        + $"\n+{newIngredient.Name}|{newIngredient.Amount}|{newIngredient.Unit}";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
