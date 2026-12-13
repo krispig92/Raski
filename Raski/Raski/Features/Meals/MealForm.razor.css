@@ -78,53 +78,117 @@ legend {
     color: var(--text-muted);
 }
 
-/* On mobile the remove button sits next to the name and amount/unit share the next line
-   equally, so no field gets the wide intrinsic width of the autocomplete input. */
-.ingredient-row {
+.item-list {
+    list-style: none;
+    margin: 0 0 var(--space-3) 0;
+    padding: 0;
+}
+
+.item-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.item-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ::deep reaches the drink name rendered by DrinkName. */
+.item-text ::deep .name {
+    font-weight: 600;
+    margin-right: var(--space-1);
+}
+
+/* Amount and unit share a line with the button, so the unit input never gets the wide
+   intrinsic width of the autocomplete. */
+.add-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     grid-template-areas:
-        "name name remove"
-        "amount unit .";
+        "name name name"
+        "amount unit add";
     gap: var(--space-2);
     align-items: start;
-    margin-bottom: var(--space-3);
 }
 
-.ingredient-row.drink-row {
+.drink-add-row {
     grid-template-areas:
-        "name name remove"
-        "amount unit ."
-        "url url .";
+        "name name name"
+        "amount unit unit"
+        "url url add";
 }
 
-.ingredient-row .field {
+.add-row .field {
     margin-bottom: 0;
     min-width: 0;
 }
 
-.ingredient-row .name {
+.add-row .name {
     grid-area: name;
 }
 
-.ingredient-row .amount {
+.add-row .amount {
     grid-area: amount;
 }
 
-.ingredient-row .unit {
+.add-row .unit {
     grid-area: unit;
 }
 
-.ingredient-row .url {
+.add-row .url {
     grid-area: url;
 }
 
-.ingredient-row .remove {
-    grid-area: remove;
+.add-row .add {
+    grid-area: add;
+}
+
+.ingredients .validation-message {
+    margin: var(--space-2) 0 0 0;
 }
 
 .actions {
     margin-top: var(--space-4);
+}
+
+/* The backdrop scrolls instead of the dialog so autocomplete lists are never clipped. */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: flex;
+    padding: var(--space-3);
+    background: rgb(0 0 0 / 55%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.dialog {
+    width: min(32rem, 100%);
+    margin: auto;
+}
+
+.dialog:focus {
+    outline: none;
+}
+
+.edit-amount {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.edit-quantity {
+    flex: 0 1 6rem;
+}
+
+.edit-unit {
+    flex: 1 1 8rem;
 }
 
 @media (min-width: 30rem) {
@@ -132,26 +196,14 @@ legend {
         grid-template-columns: 1fr 1fr;
     }
 
-    .ingredient-row {
+    .add-row {
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
-        grid-template-areas: "name amount unit remove";
+        grid-template-areas: "name amount unit add";
     }
 
-    .ingredient-row.drink-row {
+    .drink-add-row {
         grid-template-areas:
-            "name amount unit remove"
-            "url url url .";
+            "name amount unit unit"
+            "url url url add";
     }
-}
-
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
 }
