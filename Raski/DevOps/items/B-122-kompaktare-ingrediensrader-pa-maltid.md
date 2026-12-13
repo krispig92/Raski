@@ -1,9 +1,10 @@
 # B-122: Kompaktare ingrediensrader på måltid
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
+- **Klar:** 2026-12-13
 
 ## Beskrivning
 När man lägger till en ingrediens på en måltid hamnar krysset (ta bort-knappen) på en egen rad,
@@ -55,27 +56,27 @@ snabbt kan fylla i och överblicka flera ingredienser, även på mobilen.
 - [x] Förslagslistorna (autocomplete) visas korrekt och blir inte avklippta, även i dialogen.
 - [x] Ikonknapparna har `aria-label` med namnet på saken.
 
-### Steg 3: frukosten och de gemensamma dryckerna
-- [ ] När frukosten redigeras visas ingredienserna som en lista med namn, mängd, enhet och
+### Steg 3: frukosten och de gemensamma dryckerna (klart)
+- [x] När frukosten redigeras visas ingredienserna som en lista med namn, mängd, enhet och
       "per person och dag"/"för resan" på en rad, följt av ✎ och ✕.
-- [ ] Nya frukostingredienser läggs till via fält för ingrediens, mängd, enhet och
+- [x] Nya frukostingredienser läggs till via fält för ingrediens, mängd, enhet och
       "Per person och dag/För hela resan" och knappen "Lägg till".
-- [ ] ✎ öppnar en dialog med samma fält. Spara uppdaterar raden, Avbryt, Escape och klick på
+- [x] ✎ öppnar en dialog med samma fält. Spara uppdaterar raden, Avbryt, Escape och klick på
       bakgrunden stänger utan ändring.
-- [ ] De gemensamma dryckerna fungerar likadant, med länken som extra fält.
-- [ ] Ändringarna sparas som tidigare först med "Spara frukost"/"Spara dryck", och "Avbryt"
+- [x] De gemensamma dryckerna fungerar likadant, med länken som extra fält.
+- [x] Ändringarna sparas som tidigare först med "Spara frukost"/"Spara dryck", och "Avbryt"
       kastar dem. Står det något i lägg till-fälten när man sparar läggs det till om det är
       komplett; annars visas ett fel och inget sparas.
 
-### Osparade ändringar
-- [ ] Trycker man Avbryt i frukosten, de gemensamma dryckerna eller måltidsformuläret när
+### Osparade ändringar (klart)
+- [x] Trycker man Avbryt i frukosten, de gemensamma dryckerna eller måltidsformuläret när
       något har ändrats sedan det senast sparades visas en dialog "Osparade ändringar" med
       "Stäng utan att spara" och "Fortsätt redigera". Utan ändringar stängs det direkt.
-- [ ] Text i lägg till-fälten räknas som en ändring.
-- [ ] I måltidsformuläret räknas det som redan sparats automatiskt (rader och ansvariga) inte
+- [x] Text i lägg till-fälten räknas som en ändring.
+- [x] I måltidsformuläret räknas det som redan sparats automatiskt (rader och ansvariga) inte
       som en ändring, men rätt, datum, typ, receptlänk och kommentar gör det tills man sparar.
-- [ ] Escape i dialogen "Planera" för ett matförslag frågar på samma sätt som Avbryt.
-- [ ] Dialogen har `role="alertdialog"` och fokus på "Fortsätt redigera". Escape och klick på
+- [x] Escape i dialogen "Planera" för ett matförslag frågar på samma sätt som Avbryt.
+- [x] Dialogen har `role="alertdialog"` och fokus på "Fortsätt redigera". Escape och klick på
       bakgrunden fortsätter redigeringen.
 
 ## Öppna frågor
