@@ -5,6 +5,7 @@
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
 - **Önskemål:** uHqUo4NQfFRWFxTh5qTa
+- **Önskat av:** Hanna W
 
 ## Beskrivning
 Ingredienserna i frukostlistan visas i den ordning de lades till, och det går inte att ändra
