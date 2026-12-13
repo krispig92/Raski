@@ -9,7 +9,8 @@
     <div>
         <h1>Fel</h1>
         <p class="muted">
-            Fel som har uppstått i appen, vanligast först. Markera ett fel som åtgärdat när
+            Fel som har uppstått i appen, vanligast först. Ett tillfälle är en användning av appen
+            där felet inträffade, även om det hände flera gånger. Markera ett fel som åtgärdat när
             rättningen är släppt. Det visas igen om det dyker upp i den versionen eller en senare.
         </p>
     </div>
@@ -79,7 +80,7 @@ else
         else
         {
             <p class="muted" aria-live="polite">
-                @Plural(visible.Count, "fel", "fel") · @Plural(visible.Sum(g => g.Count), "förekomst", "förekomster")
+                @Plural(visible.Count, "fel", "fel") · @Plural(visible.Sum(g => g.Count), "tillfälle", "tillfällen")
             </p>
 
             <ul class="error-list">
@@ -104,7 +105,7 @@ else
                         </div>
 
                         <p class="muted error-meta">
-                            <strong>@Plural(group.Count, "gång", "gånger")</strong>
+                            <strong>@Plural(group.Count, "tillfälle", "tillfällen")</strong>
                             · @Plural(group.UserCount, "användare", "användare")
                             · senast @Format(group.LastSeen)
                             · först @Format(group.FirstSeen)
@@ -131,7 +132,7 @@ else
 
                                 <p class="muted">Användare: @UserNames(group)</p>
 
-                                <h3 class="error-subtitle">Senaste förekomster</h3>
+                                <h3 class="error-subtitle">Senaste tillfällen</h3>
                                 <ul class="occurrence-list">
                                     @foreach (var occurrence in group.Occurrences.Take(10))
                                     {
@@ -184,7 +185,7 @@ else
                  @onkeydown="OnDeleteDialogKeyDown">
                 <h2 id="delete-title">Radera felet?</h2>
                 <p>
-                    Alla förekomster av <strong>@FirstLine(pendingDelete.Latest.Message, pendingDelete.Latest.Type)</strong>
+                    Alla tillfällen av <strong>@FirstLine(pendingDelete.Latest.Message, pendingDelete.Latest.Type)</strong>
                     raderas, även de utanför vald period. Uppstår felet igen visas det som nytt.
                 </p>
 
