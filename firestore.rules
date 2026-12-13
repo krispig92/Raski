@@ -335,12 +335,12 @@ service cloud.firestore {
 	}
 
 	// Error reports (B-124): any signed-in user adds one occurrence at a time; only global
-	// admins read them. expireAt drives a TTL policy that removes old reports.
+	// admins read and delete them.
 	match /errorReports/{reportId} {
 	  allow read, delete: if isGlobalAdmin();
 	  allow create: if isSignedIn()
 					&& request.resource.data.keys().hasOnly(['fingerprint', 'source', 'type', 'message', 'stack',
-						'context', 'route', 'version', 'uid', 'createdAt', 'userAgent', 'expireAt'])
+						'context', 'route', 'version', 'uid', 'createdAt', 'userAgent'])
 					&& request.resource.data.uid == request.auth.uid
 					&& request.resource.data.fingerprint is string
 					&& request.resource.data.fingerprint.size() > 0
@@ -361,9 +361,7 @@ service cloud.firestore {
 					&& request.resource.data.createdAt is string
 					&& request.resource.data.createdAt.size() <= 40
 					&& request.resource.data.userAgent is string
-					&& request.resource.data.userAgent.size() <= 300
-					&& request.resource.data.expireAt is timestamp
-					&& request.resource.data.expireAt < request.time + duration.value(100, 'd');
+					&& request.resource.data.userAgent.size() <= 300;
 	  allow update: if false;
 	}
 

@@ -43,8 +43,6 @@ vilken version, så att jag kan prioritera och rätta de vanligaste.
   Firebase-projekt och samlar därför in var för sig.
 - [x] `firestore.rules`: inloggade får bara skapa en förekomst med validerade fält och
   storlekar och sin egen uid. Bara global admin får läsa, markera och radera.
-- [ ] TTL-policy på `expireAt` aktiverad i Firestore i test och produktion, så att förekomster
-  äldre än 90 dagar rensas (se tekniska noteringar).
 
 ## Öppna frågor
 - Ska även fel från utloggade användare (t.ex. på `/login`) samlas in? I dag väntar de i minnet
@@ -66,14 +64,13 @@ vilken version, så att jag kan prioritera och rätta de vanligaste.
   filnamn och räknar en FNV-1a-hash (16 hex-tecken).
 - Datamodell: en förekomst per dokument i `errorReports/{autoId}` (`fingerprint`, `source`
   `unhandled`/`caught`/`js`, `type`, `message`, `stack`, `context`, `route`, `version`, `uid`,
-  `createdAt`, `userAgent`, `expireAt`). Adminvyn hämtar förekomsterna för perioden och
+  `createdAt`, `userAgent`). Adminvyn hämtar förekomsterna för perioden och
   grupperar i klienten. Det håller reglerna enkla (bara create) och utan räknare som kan
   manipuleras. Volymen i Raski är liten nog för det. `errorGroups/{fingerprint}` håller
   `resolvedAt`, `resolvedVersion` och `resolvedByUid` när ett fel markerats som åtgärdat.
-- Rensning: `expireAt` är en Firestore-timestamp 90 dagar fram. En TTL-policy måste aktivera
-  rensningen, en gång per projekt:
-  `gcloud firestore fields ttls update expireAt --collection-group=errorReports --enable-ttl --project=<projekt>`.
-  Utan policyn ligger förekomsterna kvar tills de raderas i adminvyn.
+- Rensning: ingen automatisk. Förekomster ligger kvar tills de raderas i adminvyn. Firestores
+  TTL-policyer kräver fakturering (Blaze), och raski-test har den inte påslagen. Behövs
+  rensning senare: lägg till ett timestamp-fält och en TTL-policy, eller rensa från adminvyn.
 - Tjänster (`Services/`) rapporterar inte sina egna `catch`-block: de är medvetet best effort,
   och `AuthService` kan inte bero på tjänsten (cirkulärt beroende).
 
@@ -81,4 +78,6 @@ vilken version, så att jag kan prioritera och rätta de vanligaste.
 - 2026-12-13: Egen lösning i Firestore i stället för Sentry. Typ `Utveckling` bekräftad av
   användaren.
 - 2026-12-13: En förekomst per dokument och gruppering i adminvyn, i stället för ett
-  uppräknat dokument per fel. Förekomster sparas i 90 dagar (TTL-policy).
+  uppräknat dokument per fel.
+- 2026-12-13: Alla fel behålls till att börja med, ingen automatisk rensning (användarens
+  beslut, efter att TTL visat sig kräva fakturering).
