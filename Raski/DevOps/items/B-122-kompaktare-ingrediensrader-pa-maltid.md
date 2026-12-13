@@ -1,9 +1,10 @@
 # B-122: Kompaktare ingrediensrader på måltid
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
+- **Klar:** 2026-12-13
 
 ## Beskrivning
 När man lägger till en ingrediens på en måltid hamnar krysset (ta bort-knappen) på en egen rad,
@@ -33,24 +34,24 @@ snabbt kan fylla i och överblicka flera ingredienser, även på mobilen.
 - [x] Samma layout gäller för ingredienserna i den gemensamma frukosten och de gemensamma
       dryckerna.
 
-### Steg 2: lista med redigera i dialog (måltiden)
-- [ ] Tillagda ingredienser på en måltid visas som en lista med namn, mängd och enhet på en rad,
+### Steg 2: lista med redigera i dialog (måltiden, klart)
+- [x] Tillagda ingredienser på en måltid visas som en lista med namn, mängd och enhet på en rad,
       följt av ✎ och ✕.
-- [ ] Nya ingredienser läggs till via fält för ingrediens, mängd och enhet och knappen
+- [x] Nya ingredienser läggs till via fält för ingrediens, mängd och enhet och knappen
       "Lägg till". Saknas något visas "Fyll i ingrediens, mängd och enhet."
-- [ ] ✎ öppnar en modaldialog med ingrediens, mängd och enhet. Spara uppdaterar raden, Avbryt,
+- [x] ✎ öppnar en modaldialog med ingrediens, mängd och enhet. Spara uppdaterar raden, Avbryt,
       Escape och klick på bakgrunden stänger utan ändring.
-- [ ] ✕ tar bort raden direkt (utan bekräftelse, som tidigare).
-- [ ] Drycker på måltiden fungerar likadant, med länken som extra fält både när man lägger till
+- [x] ✕ tar bort raden direkt (utan bekräftelse, som tidigare).
+- [x] Drycker på måltiden fungerar likadant, med länken som extra fält både när man lägger till
       och i dialogen. Dryckens namn är en länk i listan när länken finns.
-- [ ] Måltiden sparas i bakgrunden när en rad läggs till, ändras eller tas bort (som när en
+- [x] Måltiden sparas i bakgrunden när en rad läggs till, ändras eller tas bort (som när en
       ingrediens läggs till i dag), utom när formuläret används utan autospar.
-- [ ] Står det något i lägg till-fälten när man trycker "Spara måltid" läggs det till
+- [x] Står det något i lägg till-fälten när man trycker "Spara måltid" läggs det till
       automatiskt om det är komplett; annars visas ett fel och inget sparas.
-- [ ] Escape i dialogen stänger bara dialogen, även när måltidsformuläret själv ligger i en
+- [x] Escape i dialogen stänger bara dialogen, även när måltidsformuläret själv ligger i en
       dialog ("Planera" från ett matförslag).
-- [ ] Förslagslistorna (autocomplete) visas korrekt och blir inte avklippta, även i dialogen.
-- [ ] Ikonknapparna har `aria-label` med namnet på saken.
+- [x] Förslagslistorna (autocomplete) visas korrekt och blir inte avklippta, även i dialogen.
+- [x] Ikonknapparna har `aria-label` med namnet på saken.
 
 ## Öppna frågor
 - Inga just nu.
