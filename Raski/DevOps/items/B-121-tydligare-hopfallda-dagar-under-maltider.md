@@ -20,8 +20,8 @@ jag får överblick över resans måltider utan att fälla ut dagarna.
 - [ ] I en hopfälld dag är måltiderna (typ, titel, ansvarig) det som syns tydligast; datumet är
       visuellt underordnat.
 - [ ] Det är lätt att se skillnad på dagar som har planerade måltider och dagar som saknar dem.
-- [ ] Informationen från B-120 (ansvariga, fetstil för mina måltider, taggen "Du lagar") finns
-      kvar och är lika tydlig.
+- [ ] Informationen från B-120 (ansvariga och taggen "Du lagar") finns kvar och är lika tydlig.
+      Alla måltider visas med samma stil; mina måltider är inte längre i fetstil.
 - [ ] Fungerar bra på mobil och i mörkt tema, och använder designsystemets tokens och klasser.
 - [ ] Utfällda dagar och knappen "Fäll ihop alla/Fäll ut alla" fungerar som i dag.
 - [ ] Tillgängligheten är oförändrad eller bättre (rubriknivåer, `aria-expanded`, fokus).
@@ -52,3 +52,5 @@ jag får överblick över resans måltider utan att fälla ut dagarna.
   som en textrad, t.ex. "Lunch: Korv med bröd i backen – Alexander S". Ansvariga visas med kort
   namn (förnamn + efternamnets initial, hushåll utan "Hushåll" framför); hela namnen syns som
   tooltip.
+- 2026-12-13: Fetstilen för mina måltider (från B-120) tas bort i hopfällt läge; alla måltider
+  ska se likadana ut. Taggen "Du lagar" i dagrubriken visar fortfarande att jag lagar något.

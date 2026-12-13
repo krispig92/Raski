@@ -49,10 +49,6 @@ ul.day-summary {
     overflow-wrap: anywhere;
 }
 
-.day-summary .mine .summary-title {
-    font-weight: 600;
-}
-
 .no-meals {
     margin: 0 0 var(--space-3) 0;
 }

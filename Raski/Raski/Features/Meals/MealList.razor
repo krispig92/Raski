@@ -65,9 +65,9 @@
                         <ul class="day-summary">
                             @foreach (var meal in dayMeals)
                             {
-                                <li class="@(IsMine(meal) ? "mine" : null)" title="@meal.ResponsibleNames">
+                                <li title="@meal.ResponsibleNames">
                                     <span class="muted">@meal.Type.ToSwedish():</span>
-                                    <span class="summary-title">@meal.Title</span>
+                                    <span>@meal.Title</span>
                                     @if (meal.HasResponsible)
                                     {
                                         @* The space is inside the span since Razor drops whitespace before an @if. *@
