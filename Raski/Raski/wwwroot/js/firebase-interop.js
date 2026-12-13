@@ -33,8 +33,7 @@ import {
     endAt,
     arrayUnion,
     arrayRemove,
-    writeBatch,
-    Timestamp
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 let app = null;
@@ -254,12 +253,11 @@ export async function batchDelete(paths) {
     }
 }
 
-// Error reports (B-124) are removed by a Firestore TTL policy, which needs expireAt as a timestamp.
-export async function addErrorReport(collectionPath, report, retentionDays) {
+// Error reports (B-124) get the browser's user agent here, where it is available.
+export async function addErrorReport(collectionPath, report) {
     await addDoc(collection(requireDb(), collectionPath), {
         ...report,
-        userAgent: navigator.userAgent.slice(0, 300),
-        expireAt: Timestamp.fromMillis(Date.now() + retentionDays * 24 * 60 * 60 * 1000)
+        userAgent: navigator.userAgent.slice(0, 300)
     });
 }
 

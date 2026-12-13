@@ -23,10 +23,7 @@ public sealed class ErrorReportingService(
     // Errors before sign-in wait here; the rules only accept reports from signed-in users.
     private const int MaxPending = 10;
 
-    // Removed by a TTL policy on expireAt in Firestore.
-    private const int RetentionDays = 90;
-
-    // The admin view groups client-side; at Raski's volume this covers far more than 90 days.
+    // The admin view groups client-side; at Raski's volume this covers far more than its longest period.
     private const int MaxLoaded = 3000;
 
     private readonly Lock _lock = new();
@@ -262,7 +259,7 @@ public sealed class ErrorReportingService(
         try
         {
             report.Uid = uid;
-            await interop.InvokeVoidAsync("addErrorReport", CancellationToken.None, ReportsCollection, report, RetentionDays);
+            await interop.InvokeVoidAsync("addErrorReport", CancellationToken.None, ReportsCollection, report);
         }
         catch (Exception)
         {
