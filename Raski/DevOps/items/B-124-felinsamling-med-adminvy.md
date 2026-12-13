@@ -1,9 +1,10 @@
 # B-124: Felinsamling med adminvy
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Utveckling
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
+- **Klar:** 2026-12-13
 
 ## Beskrivning
 Fel som uppstår i appen försvinner i dag. Ohanterade undantag i Blazor visar bara felrutan
