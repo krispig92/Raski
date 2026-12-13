@@ -1,9 +1,10 @@
 # B-122: Kompaktare ingrediensrader på måltid
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
+- **Klar:** 2026-12-13
 
 ## Beskrivning
 När man lägger till en ingrediens på en måltid hamnar krysset (ta bort-knappen) på en egen rad,
@@ -19,16 +20,16 @@ Som den som planerar en måltid vill jag att ingrediensraderna tar mindre plats 
 snabbt kan fylla i och överblicka flera ingredienser, även på mobilen.
 
 ## Acceptanskriterier
-- [ ] På mobil ligger ta bort-knappen (✕) på samma rad som ingrediensnamnet, längst till höger.
-- [ ] Mängd och enhet delar nästa rad lika (ingen av dem får sin naturliga, breda bredd).
-- [ ] En ingrediens på en måltid tar högst två rader på mobil; i frukosten tillkommer högst en
+- [x] På mobil ligger ta bort-knappen (✕) på samma rad som ingrediensnamnet, längst till höger.
+- [x] Mängd och enhet delar nästa rad lika (ingen av dem får sin naturliga, breda bredd).
+- [x] En ingrediens på en måltid tar högst två rader på mobil; i frukosten tillkommer högst en
       rad för valet "Per person och dag/För hela resan".
-- [ ] På bredare skärmar ligger allt fortfarande på en rad.
-- [ ] Samma layout gäller för dryckesraderna på måltiden, ingredienserna i den gemensamma
+- [x] På bredare skärmar ligger allt fortfarande på en rad.
+- [x] Samma layout gäller för dryckesraderna på måltiden, ingredienserna i den gemensamma
       frukosten och de gemensamma dryckerna.
-- [ ] Förslagslistorna (autocomplete) för ingrediens och enhet visas fortfarande korrekt och
+- [x] Förslagslistorna (autocomplete) för ingrediens och enhet visas fortfarande korrekt och
       blir inte avklippta.
-- [ ] Ta bort-knappen behåller sin `aria-label` och har fortsatt en tillräckligt stor tryckyta.
+- [x] Ta bort-knappen behåller sin `aria-label` och har fortsatt en tillräckligt stor tryckyta.
 
 ## Öppna frågor
 - Inga just nu.
