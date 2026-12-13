@@ -1,6 +1,6 @@
 # B-123: Osorterad inköpslista med Dryck som egen rubrik
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
@@ -31,12 +31,7 @@ sig, så att jag inte behöver hoppa mellan många rubriker när jag handlar.
 	  vyerna.
 
 ## Öppna frågor
-- Ska valet att gruppera efter taggar sparas mellan besök (t.ex. i `localStorage`), eller
-  gälla bara tills sidan lämnas?
-- Vilken kategori får nya egna varor när det bara finns ett fält: Övrigt? Fika/snacks används i
-  dag av måltidsfiltret (`MealCategories.ForExtra`).
-- Ska Dryck stå före eller efter den långa listan? Förslag: efter.
-- Ska en vara som finns både som egen vara och från en måltid slås ihop till en rad?
+- Inga.
 
 ## Tekniska noteringar
 - `Features/ShoppingList/ShoppingListView.razor`: i dag loopas `groups` per tagg (utom
@@ -55,3 +50,10 @@ sig, så att jag inte behöver hoppa mellan många rubriker när jag handlar.
 - 2026-12-13: Fika/snacks och Övrigt slås ihop med den långa listan, med ett enda fält för egna
   varor.
 - 2026-12-13: Gruppering efter taggar finns kvar som ett val i filtret. Osorterat är standard.
+- 2026-12-13: Valet att gruppera sparas inte mellan besök; listan visas alltid osorterad när
+  sidan öppnas.
+- 2026-12-13: Nya egna varor från det gemensamma fältet får kategorin Övrigt. I den grupperade
+  vyn finns Fika/snacks och Övrigt kvar med varsitt fält.
+- 2026-12-13: Dryck visas efter den långa listan.
+- 2026-12-13: En vara som finns både som egen vara och från en måltid är redan en rad
+  (`ShoppingListService.AttachExtras`), så det behålls.
