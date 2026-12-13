@@ -52,51 +52,46 @@ legend {
     color: var(--text-muted);
 }
 
-/* On mobile the remove button sits next to the name, same as the meal form. */
-.ingredient-row {
-    display: grid;
+.add-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     grid-template-areas:
-        "name name remove"
-        "amount unit ."
-        "scope scope .";
-    gap: var(--space-2);
-    align-items: start;
-    margin-bottom: var(--space-3);
+        "name name name"
+        "amount unit unit"
+        "scope scope add";
 }
 
-.ingredient-row .field {
-    margin-bottom: 0;
-    min-width: 0;
-}
-
-.ingredient-row .name {
-    grid-area: name;
-}
-
-.ingredient-row .amount {
-    grid-area: amount;
-}
-
-.ingredient-row .unit {
-    grid-area: unit;
-}
-
-.ingredient-row .scope {
-    grid-area: scope;
-}
-
-.ingredient-row .remove {
-    grid-area: remove;
+.ingredients .validation-message {
+    margin: var(--space-2) 0 0 0;
 }
 
 .actions {
     margin-top: var(--space-4);
 }
 
+/* The backdrop scrolls instead of the dialog so autocomplete lists are never clipped. */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    padding: var(--space-3);
+    background: rgb(0 0 0 / 55%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.dialog {
+    width: min(32rem, 100%);
+    margin: auto;
+}
+
+.dialog:focus {
+    outline: none;
+}
+
 @media (min-width: 40rem) {
-    .ingredient-row {
+    .add-row {
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
-        grid-template-areas: "name amount unit scope remove";
+        grid-template-areas: "name amount unit scope add";
     }
 }

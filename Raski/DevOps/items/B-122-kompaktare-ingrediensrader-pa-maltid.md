@@ -1,10 +1,9 @@
 # B-122: Kompaktare ingrediensrader på måltid
 
-- **Status:** Klar
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
-- **Klar:** 2026-12-13
 
 ## Beskrivning
 När man lägger till en ingrediens på en måltid hamnar krysset (ta bort-knappen) på en egen rad,
@@ -19,6 +18,9 @@ ska få samma kompakta layout.
 De visas som en lista, en rad per sak med namn, mängd och enhet, och en redigera-ikon (✎) och
 en ta bort-ikon (✕). Nya läggs till via fält längst ned med knappen "Lägg till", och redigering
 sker i en dialog, på samma sätt som Fika och Övrigt.
+
+**Steg 3:** Samma lista med ✎, ✕ och dialog används i den gemensamma frukosten och för de
+gemensamma dryckerna.
 
 ## User story
 Som den som planerar en måltid vill jag att ingrediensraderna tar mindre plats så att jag
@@ -53,13 +55,25 @@ snabbt kan fylla i och överblicka flera ingredienser, även på mobilen.
 - [x] Förslagslistorna (autocomplete) visas korrekt och blir inte avklippta, även i dialogen.
 - [x] Ikonknapparna har `aria-label` med namnet på saken.
 
+### Steg 3: frukosten och de gemensamma dryckerna
+- [ ] När frukosten redigeras visas ingredienserna som en lista med namn, mängd, enhet och
+      "per person och dag"/"för resan" på en rad, följt av ✎ och ✕.
+- [ ] Nya frukostingredienser läggs till via fält för ingrediens, mängd, enhet och
+      "Per person och dag/För hela resan" och knappen "Lägg till".
+- [ ] ✎ öppnar en dialog med samma fält. Spara uppdaterar raden, Avbryt, Escape och klick på
+      bakgrunden stänger utan ändring.
+- [ ] De gemensamma dryckerna fungerar likadant, med länken som extra fält.
+- [ ] Ändringarna sparas som tidigare först med "Spara frukost"/"Spara dryck", och "Avbryt"
+      kastar dem. Står det något i lägg till-fälten när man sparar läggs det till om det är
+      komplett; annars visas ett fel och inget sparas.
+
 ## Öppna frågor
 - Inga just nu.
 
 ## Tekniska noteringar
 - Steg 1: grid med namngivna områden i `MealForm.razor.css`, `BreakfastPanel.razor.css` och
-  `TripDrinksPanel.razor.css`. Frukosten och de gemensamma dryckerna behåller den layouten.
-- Steg 2 gäller bara `Features/Meals/MealForm.razor(.css)`:
+  `TripDrinksPanel.razor.css`. Ersätts av steg 2 och 3.
+- Steg 2 gäller `Features/Meals/MealForm.razor(.css)`:
   - Listan följer `OtherItemsPanel.razor` (`btn-icon btn-sm` för ✎ och ✕, dialog med
     `.backdrop`/`.dialog` och `.edit-amount`).
   - Lägg till-fälten och dialogen använder knappar i stället för `<form>`, eftersom Enter i
@@ -70,6 +84,12 @@ snabbt kan fylla i och överblicka flera ingredienser, även på mobilen.
   - `PersistAsync` går igenom en kopia av raderna, eftersom rader kan läggas till eller tas
     bort medan en sparning väntar på `IngredientService.GetOrCreateAsync`.
   - Den tomma inmatningsraden som tidigare skapades för en ny måltid finns inte längre.
+- Steg 3 gäller `BreakfastPanel.razor(.css)` och `TripDrinksPanel.razor(.css)`, på samma sätt
+  som steg 2 men utan autospar: panelerna sparar fortfarande allt med sin Spara-knapp.
+- De gemensamma stilarna `.item-list`, `.item-text`, `.add-row` (fältens `grid-area`) och
+  `.edit-amount` ligger i `wwwroot/css/theme.css`. Varje komponent sätter bara sina
+  `grid-template-areas`. `.backdrop`/`.dialog` ligger kvar i respektive komponent som i resten
+  av appen.
 - Ingen påverkan på modeller, tjänster eller Firestore-regler.
 - Relaterat: [B-089](B-089-kompaktare-inkopslista.md) (kompaktare inköpslista).
 
@@ -85,3 +105,5 @@ snabbt kan fylla i och överblicka flera ingredienser, även på mobilen.
   i en dialog.
 - 2026-12-13: Steg 2 gäller hela måltiden, alltså både ingredienser och drycker. Frukosten och
   de gemensamma dryckerna behåller layouten från steg 1 (beslutat av användaren).
+- 2026-12-13: Steg 3: frukosten och de gemensamma dryckerna får samma lista och dialog
+  (beslutat av användaren). Görs under samma objekt eftersom det fortfarande inte är släppt.

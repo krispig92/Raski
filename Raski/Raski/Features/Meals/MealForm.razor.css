@@ -78,42 +78,11 @@ legend {
     color: var(--text-muted);
 }
 
-.item-list {
-    list-style: none;
-    margin: 0 0 var(--space-3) 0;
-    padding: 0;
-}
-
-.item-list li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) 0;
-    border-bottom: 1px solid var(--border);
-}
-
-.item-text {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-/* ::deep reaches the drink name rendered by DrinkName. */
-.item-text ::deep .name {
-    font-weight: 600;
-    margin-right: var(--space-1);
-}
-
-/* Amount and unit share a line with the button, so the unit input never gets the wide
-   intrinsic width of the autocomplete. */
 .add-row {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     grid-template-areas:
         "name name name"
         "amount unit add";
-    gap: var(--space-2);
-    align-items: start;
 }
 
 .drink-add-row {
@@ -121,31 +90,6 @@ legend {
         "name name name"
         "amount unit unit"
         "url url add";
-}
-
-.add-row .field {
-    margin-bottom: 0;
-    min-width: 0;
-}
-
-.add-row .name {
-    grid-area: name;
-}
-
-.add-row .amount {
-    grid-area: amount;
-}
-
-.add-row .unit {
-    grid-area: unit;
-}
-
-.add-row .url {
-    grid-area: url;
-}
-
-.add-row .add {
-    grid-area: add;
 }
 
 .ingredients .validation-message {
@@ -175,20 +119,6 @@ legend {
 
 .dialog:focus {
     outline: none;
-}
-
-.edit-amount {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
-.edit-quantity {
-    flex: 0 1 6rem;
-}
-
-.edit-unit {
-    flex: 1 1 8rem;
 }
 
 @media (min-width: 30rem) {

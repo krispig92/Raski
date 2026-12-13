@@ -297,6 +297,84 @@ input[type="checkbox"] {
     margin-bottom: var(--space-3);
 }
 
+/* Editable list: one line per item with ✎/✕ icon buttons, see the meal form. */
+.item-list {
+    list-style: none;
+    margin: 0 0 var(--space-3) 0;
+    padding: 0;
+}
+
+.item-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.item-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.item-text .name {
+    font-weight: 600;
+    margin-right: var(--space-1);
+}
+
+/* Fields for adding to an .item-list. Each component sets grid-template-areas, so the unit
+   input never gets the wide intrinsic width of the autocomplete. */
+.add-row {
+    display: grid;
+    gap: var(--space-2);
+    align-items: start;
+}
+
+.add-row .field {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.add-row .name {
+    grid-area: name;
+}
+
+.add-row .amount {
+    grid-area: amount;
+}
+
+.add-row .unit {
+    grid-area: unit;
+}
+
+.add-row .scope {
+    grid-area: scope;
+}
+
+.add-row .url {
+    grid-area: url;
+}
+
+.add-row .add {
+    grid-area: add;
+}
+
+/* Amount and unit side by side in an edit dialog. */
+.edit-amount {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.edit-quantity {
+    flex: 0 1 6rem;
+}
+
+.edit-unit {
+    flex: 1 1 8rem;
+}
+
 /* Buttons */
 
 .btn {
