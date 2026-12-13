@@ -1,4 +1,20 @@
 [
+  { "version": "1.2.2", "date": "2026-12-13",
+    "highlights": [
+      "Bättre överblick under Måltider: när en dag är hopfälld ser du varje måltid på en egen rad och vem som ansvarar för den.",
+      "Kompaktare ingredienser: ingredienser och drycker på måltider, frukosten och de gemensamma dryckerna visas som en lista och redigeras i en dialog.",
+      "Enklare inköpslista: en lång lista med Dryck som egen rubrik och ett enda fält för att lägga till varor.",
+      "Buggfixar och små förbättringar."
+    ],
+    "notes": [
+      "När en dag är hopfälld under Måltider visas varje måltid på en egen rad tillsammans med vem som ansvarar för den.",
+      "Frukostlistan under Måltider visar de första ingredienserna och resten fälls ut med Visa mer.",
+      "Ingredienser och drycker på en måltid, i den gemensamma frukosten och bland de gemensamma dryckerna visas som en kompakt lista och redigeras i en dialog.",
+      "Trycker du på Avbryt på en måltid med osparade ändringar får du frågan om de ska kastas.",
+      "Inköpslistan är en lång lista med Dryck som egen rubrik och ett enda fält för att lägga till varor. Vill du gruppera efter taggar väljer du det i filtret.",
+      "Du får bekräfta innan en sak tas bort från Ta med-listan, innan en partner eller ett barn tas bort i onboardingen och innan ett svarsalternativ med röster tas bort ur en omröstning."
+    ]
+  },
   { "version": "1.2.1", "date": "2026-12-11",
     "notes": [
       "Du får bekräfta innan en måltid tas bort."
