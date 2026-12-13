@@ -1,4 +1,5 @@
 @inject IMealSuggestionService SuggestionService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card suggestions" aria-labelledby="suggestions-heading">
     <div class="suggestions-header">
@@ -202,8 +203,9 @@
         {
             suggestions = await SuggestionService.GetAsync(Trip.Id);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta förslagen.";
         }
         finally
@@ -298,8 +300,9 @@
             isFormOpen = false;
             await LoadAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             formError = "Kunde inte spara förslaget.";
         }
         finally
@@ -323,8 +326,9 @@
             deleting = null;
             await LoadAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte ta bort förslaget.";
             deleting = null;
         }
@@ -392,8 +396,9 @@
             await SuggestionService.DeleteAsync(Trip.Id, suggestionId);
             await LoadAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Måltiden sparades men förslaget kunde inte tas bort.";
         }
     }

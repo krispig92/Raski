@@ -3,6 +3,7 @@
 @inject ITripService TripService
 @inject IAuthService AuthService
 @inject NavigationManager Navigation
+@inject IErrorReportingService ErrorReporting
 
 <PageTitle>@(IsNew ? "Ny resa" : "Redigera resa") – Raski™</PageTitle>
 
@@ -148,8 +149,9 @@ else
             await TripService.DeleteAsync(TripId!);
             Navigation.NavigateTo("");
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             deleteError = "Kunde inte ta bort resan.";
             isDeleting = false;
         }
@@ -197,8 +199,9 @@ else
             model.EndDate = trip.EndDate.ToDateTime(TimeOnly.MinValue);
             model.Notes = trip.Notes ?? "";
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             loadError = "Kunde inte hämta resan.";
         }
         finally
@@ -246,8 +249,9 @@ else
                 Navigation.NavigateTo($"resor/{TripId}");
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             saveError = "Kunde inte spara resan.";
             isSaving = false;
         }

@@ -2,6 +2,7 @@
 @inject IReleaseNotesService ReleaseNotesService
 @inject IFeatureRequestService FeatureRequestService
 @inject IAuthService AuthService
+@inject IErrorReportingService ErrorReporting
 
 <PageTitle>Om Raski™</PageTitle>
 
@@ -154,6 +155,7 @@
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             requestErrorMessage = $"Kunde inte skicka önskemålet. {ex.Message}";
         }
         finally
@@ -168,8 +170,9 @@
         {
             releases = await ReleaseNotesService.GetAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             releases = [];
             errorMessage = "Kunde inte ladda release notes.";
         }

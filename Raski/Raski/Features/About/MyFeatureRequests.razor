@@ -1,4 +1,5 @@
 @inject IFeatureRequestService FeatureRequestService
+@inject IErrorReportingService ErrorReporting
 
 @if (errorMessage is not null)
 {
@@ -48,6 +49,7 @@ else if (requests is { Count: > 0 })
         }
         catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = $"Kunde inte hämta dina önskemål. {ex.Message}";
         }
 

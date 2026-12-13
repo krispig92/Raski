@@ -1,6 +1,7 @@
 ﻿@inject IShoppingListService ShoppingListService
 @inject IBringItemService BringItemService
 @inject IIngredientService IngredientService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card other-items" aria-labelledby="@HeadingId">
 	<div class="other-header">
@@ -227,8 +228,9 @@
 		{
 			await LoadAsync();
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
+			ErrorReporting.Report(ex);
 			errorMessage = "Kunde inte hämta listan.";
 			items = [];
 		}
@@ -430,8 +432,9 @@ private void OnEditIngredientSelected(Ingredient ingredient)
 			await LoadAsync();
 			await OnChanged.InvokeAsync();
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
+			ErrorReporting.Report(ex);
 			errorMessage = failureMessage;
 		}
 		finally

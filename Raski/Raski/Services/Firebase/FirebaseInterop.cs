@@ -87,6 +87,9 @@ public sealed class FirebaseInterop(IJSRuntime jsRuntime, FirebaseOptions option
     public Task BatchSetAsync(IEnumerable<FirestoreWrite> writes, CancellationToken ct = default) =>
         InvokeVoidAsync("batchSet", ct, writes.ToArray());
 
+    public Task BatchDeleteAsync(IEnumerable<string> paths, CancellationToken ct = default) =>
+        InvokeVoidAsync("batchDelete", ct, paths.ToArray());
+
     public Task<List<T>> QueryAsync<T>(string collectionPath, FirestoreQuery? query = null, CancellationToken ct = default) =>
         InvokeAsync<List<T>>("queryCollection", ct, collectionPath, query);
 

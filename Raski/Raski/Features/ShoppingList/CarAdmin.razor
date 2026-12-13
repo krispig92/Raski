@@ -1,5 +1,6 @@
 @inject ICarService CarService
 @inject IHouseholdService HouseholdService
+@inject IErrorReportingService ErrorReporting
 
 <section class="stack">
     <p class="muted">Lägg till bilarna som handlar och vilka som åker i dem. Sedan kan ni välja vilken bil som köper varje vara.</p>
@@ -96,8 +97,9 @@
 
             suggestions = [.. grouped, .. uids.Where(u => !covered.Contains(u)).Select(u => new List<string> { u })];
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             // Suggestions are optional; cars can still be added by hand.
         }
     }
@@ -220,8 +222,9 @@
         {
             await action();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = failure;
         }
         finally

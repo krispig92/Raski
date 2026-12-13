@@ -1,5 +1,6 @@
 @inject IBringSectionService BringSectionService
 @inject IBringItemService BringItemService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card bring-intro" aria-labelledby="bring-intro-heading">
     <h2 id="bring-intro-heading">Vem tar med</h2>
@@ -165,8 +166,9 @@
         {
             sections = [.. await BringSectionService.GetAsync(Trip.Id)];
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta sektionerna.";
         }
         finally
@@ -332,8 +334,9 @@
             await action();
             return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = error;
             return false;
         }

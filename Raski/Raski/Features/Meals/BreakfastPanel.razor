@@ -1,5 +1,6 @@
 ﻿@inject IBreakfastService BreakfastService
 @inject IIngredientService IngredientService
+@inject IErrorReportingService ErrorReporting
 
 <section class="card breakfast" aria-labelledby="breakfast-heading">
     <div class="breakfast-header">
@@ -280,8 +281,9 @@
             await Task.WhenAll(breakfastTask, IngredientService.GetUnitsAsync());
             breakfast = await breakfastTask;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte hämta frukosten.";
             breakfast = new Breakfast { TripId = Trip.Id };
         }
@@ -498,8 +500,9 @@
             breakfast = updated;
             isEditing = false;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            ErrorReporting.Report(ex);
             errorMessage = "Kunde inte spara frukosten.";
         }
         finally
