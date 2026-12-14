@@ -1,6 +1,6 @@
 # B-125: Uppdatera ASP.NET Core-paketen för sårbarhetsvarning
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Utveckling
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
@@ -21,10 +21,10 @@ Som utvecklare vill jag att bygget är fritt från sårbarhetsvarningar så att 
 inte drunknar och appen inte levereras med kända sårbara paket.
 
 ## Acceptanskriterier
-- [ ] `Microsoft.AspNetCore.Components.WebAssembly` och
+- [x] `Microsoft.AspNetCore.Components.WebAssembly` och
   `Microsoft.AspNetCore.Components.WebAssembly.DevServer` är uppdaterade till 10.0.16 (eller
   senare 10.0.x).
-- [ ] `dotnet build Raski/Raski/Raski.csproj` ger inte längre NU1903 för
+- [x] `dotnet build Raski/Raski/Raski.csproj` ger inte längre NU1903 för
   `Microsoft.Extensions.Validation`.
 - [ ] Appen startar och fungerar i testmiljön efter uppdateringen (inloggning, resor, måltider,
   inköpslista).
