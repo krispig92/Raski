@@ -37,9 +37,12 @@ inte drunknar och appen inte levereras med kända sårbara paket.
 - Stanna på 10.0.x. 11.0.x finns men är ett byte av huvudversion och hör inte hit.
 - CI använder `dotnet-version: '10.0.x'` i `deploy-test.yml` och `deploy-github-pages.yml`, så
   ingen ändring av arbetsflödena behövs.
-- Varningen NU1900 (kan inte hämta sårbarhetsdata från Exsitecs Azure DevOps-flöde) kommer från
-  en lokal NuGet-källa på utvecklarens dator och inte från repot. Den ingår inte här.
+- Varningen NU1900 och restore-felet NU1301 kom från en NuGet-källa (Exsitecs Azure
+  DevOps-flöde) i utvecklarens globala NuGet-konfiguration. `nuget.config` i repots rot rensar
+  alla källor och använder bara nuget.org, så att globala källor inte påverkar projektet.
 
 ## Beslut
 - 2026-12-13: Typ Utveckling, bekräftad av användaren. Användaren märker inget, så ingen
   versionshöjning och ingen post i release notes.
+- 2026-12-14: Projektet behöver inte Exsitecs NuGet-flöde. `nuget.config` begränsar källorna
+  till nuget.org.
