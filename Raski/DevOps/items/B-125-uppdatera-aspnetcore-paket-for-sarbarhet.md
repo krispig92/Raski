@@ -1,9 +1,10 @@
 # B-125: Uppdatera ASP.NET Core-paketen för sårbarhetsvarning
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Utveckling
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
+- **Klar:** 2026-12-15
 
 ## Beskrivning
 Bygget ger varningen NU1903: det transitiva paketet `Microsoft.Extensions.Validation` 10.0.12
