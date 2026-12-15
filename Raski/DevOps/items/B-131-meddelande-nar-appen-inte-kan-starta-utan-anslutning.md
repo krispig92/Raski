@@ -1,9 +1,10 @@
 # B-131: Meddelande när appen inte kan starta utan anslutning
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-15
+- **Klar:** 2026-12-15
 
 ## Beskrivning
 Kan appen inte hämta sina startfiler, till exempel när mobilen eller datorn tappar
