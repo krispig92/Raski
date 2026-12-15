@@ -22,7 +22,6 @@
 | [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | Idé | – | 2026-12-06 |
 | [B-099](items/B-099-bugg-reducerad-rorelse-galler-aldrig.md) | Bugg: Reducerad rörelse gäller aldrig | Bugg | Idé | – | 2026-12-07 |
 | [B-103](items/B-103-planera-matforslag-pa-befintlig-maltid.md) | Planera matförslag på en befintlig måltid | Patch | Idé | – | 2026-12-11 |
-| [B-104](items/B-104-kommentar-pa-drycker.md) | Kommentar på drycker | Patch | Pågår | – | 2026-12-11 |
 | [B-105](items/B-105-barn-i-frukostberakningen.md) | Barn i frukostberäkningen | Patch | Idé | – | 2026-12-11 |
 | [B-106](items/B-106-mangd-per-person-for-fika-och-ovrigt.md) | Mängd per person för fika och övrigt | Funktion | Idé | – | 2026-12-11 |
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
@@ -32,6 +31,7 @@
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
+| [B-104](items/B-104-kommentar-pa-drycker.md) | Kommentar på drycker | Patch | – | 2026-12-15 | |
 | [B-126](items/B-126-automatisk-kontroll-av-sarbara-paket.md) | Automatisk kontroll av sårbara paket | Utveckling | – | 2026-12-15 | |
 | [B-131](items/B-131-meddelande-nar-appen-inte-kan-starta-utan-anslutning.md) | Meddelande när appen inte kan starta utan anslutning | Patch | – | 2026-12-15 | |
 | [B-130](items/B-130-mark-startfel-fran-natverket-som-natverksfel.md) | Märk startfel från nätverket som nätverksfel | Utveckling | – | 2026-12-15 | |
