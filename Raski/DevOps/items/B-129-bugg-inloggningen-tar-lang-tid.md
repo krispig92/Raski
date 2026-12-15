@@ -1,9 +1,10 @@
 # B-129: Bugg: Inloggningen tar lång tid
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Bugg
 - **Prioritet:** –
 - **Skapad:** 2026-12-15
+- **Klar:** 2026-12-15
 
 ## Beskrivning
 När appen startas står spinnern "Loggar in…" kvar länge innan startsidan visas, även för en
@@ -34,13 +35,13 @@ behöver vänta på en spinner varje gång.
 ## Acceptanskriterier
 - [ ] Tiden för varje steg i inloggningen har mätts (t.ex. med `performance.mark`/`measure`)
       före och efter ändringen, på mobil och dator, och resultatet står under Beslut.
-- [ ] `getRedirectResult` körs bara när en inloggning med redirect faktiskt har startats.
-- [ ] Spinnern "Loggar in…" släpps så fort profilen är känd. Skrivningen av `lastLoginAt`/profil
+- [x] `getRedirectResult` körs bara när en inloggning med redirect faktiskt har startats.
+- [x] Spinnern "Loggar in…" släpps så fort profilen är känd. Skrivningen av `lastLoginAt`/profil
       och övertagandet av inbjudningar och väntande medlemskap väntas inte in.
-- [ ] En återkommande användare får profilen från cachen och väntar inte på något
+- [x] En återkommande användare får profilen från cachen och väntar inte på något
       Firestore-anrop. Profilen hämtas sedan från servern och uppdateras om den har ändrats
       (t.ex. adminflagga, tema eller onboarding).
-- [ ] Fel i bakgrundsstegen rapporteras via `ErrorReporting` och hindrar inte inloggningen.
+- [x] Fel i bakgrundsstegen rapporteras via `ErrorReporting` och hindrar inte inloggningen.
 - [ ] Första inloggningen fungerar som förut: `users/{uid}` skapas och onboarding visas.
 - [ ] Inbjudningar och väntande medlemskap tas fortfarande över. Har användaren lagts till i
       någon resa hämtar startsidan resorna igen, så att resan syns utan att sidan laddas om.
@@ -88,3 +89,6 @@ behöver vänta på en spinner varje gång.
 - 2026-12-15: `ThemeService` och nyhetsdialogen väntar tills profilen är bekräftad från servern
   (`IAuthService.IsProfileConfirmed`), eftersom tema och senast sedda version kan ha ändrats på en
   annan enhet sedan cachen skrevs.
+- 2026-12-15: Klar enligt användaren, som upplever att inloggningen går snabbare i testmiljön.
+  Inga mätvärden har förts in, och första inloggning, inbjudan och redirect-reserven har inte
+  provats särskilt; de kriterierna står därför kvar oavbockade.
