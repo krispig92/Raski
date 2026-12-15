@@ -59,7 +59,123 @@
         <a href="." class="reload">Ladda om</a>
         <span class="dismiss">🗙</span>
     </div>
-    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+
+    <div id="start-offline" class="card" role="alert" hidden>
+        <h1 class="start-offline-title">Ingen anslutning</h1>
+        <p class="muted">Raski kunde inte starta. Kontrollera n&#228;tet och f&#246;rs&#246;k igen.</p>
+        <button type="button" class="btn btn-primary" onclick="location.reload()">F&#246;rs&#246;k igen</button>
+    </div>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js" autostart="false"></script>
+    <script>
+        // Started manually so that a start that fails because the startup files cannot be
+        // downloaded shows a connection message instead of the generic error bar (B-131).
+        (function () {
+            var networkFailure = /Failed to fetch|NetworkError|Load failed|failed 0\b|dynamically imported module|Importing a module script failed/;
+            var failed = false;
+            var sawNetworkError = false;
+            var errorBar = document.getElementById('blazor-error-ui');
+            var observers = [];
+            var stallTimer = null;
+
+            function isNetworkError(error) {
+                return networkFailure.test(String(error && error.message || error));
+            }
+
+            function showOffline() {
+                document.documentElement.classList.add('start-failed');
+                document.getElementById('start-offline').hidden = false;
+                window.addEventListener('online', function () { location.reload(); });
+            }
+
+            function showErrorBar() {
+                errorBar.style.display = 'block';
+                errorBar.querySelector('.reload').onclick = function (e) { e.preventDefault(); location.reload(); };
+                errorBar.querySelector('.dismiss').onclick = function () { errorBar.style.display = 'none'; };
+            }
+
+            function stopWatching() {
+                window.removeEventListener('unhandledrejection', onRejection);
+                window.removeEventListener('error', onError);
+                observers.forEach(function (o) { o.disconnect(); });
+                clearTimeout(stallTimer);
+            }
+
+            // The rejection that says why can arrive just after the error bar is shown, so the error
+            // bar stays hidden for a moment until the errors are in.
+            function startFailed() {
+                if (failed) return;
+                failed = true;
+                document.documentElement.classList.add('start-failed');
+                setTimeout(function () {
+                    stopWatching();
+                    if (sawNetworkError || navigator.onLine === false) {
+                        showOffline();
+                    } else {
+                        document.documentElement.classList.remove('start-failed');
+                        showErrorBar();
+                    }
+                }, 300);
+            }
+
+            function seen(error) {
+                if (isNetworkError(error)) {
+                    sawNetworkError = true;
+                    watchForStall();
+                }
+            }
+
+            // A download that keeps failing can also leave the start hanging below 100 % without
+            // any other sign, so after a network error a download that stops moving counts as failed.
+            function watchForStall() {
+                if (!sawNetworkError || failed) return;
+                clearTimeout(stallTimer);
+                if (document.documentElement.style.getPropertyValue('--blazor-load-percentage') !== '100%') {
+                    stallTimer = setTimeout(startFailed, 5000);
+                }
+            }
+
+            function observe(element, callback) {
+                var observer = new MutationObserver(callback);
+                observer.observe(element, { attributes: true, attributeFilter: ['style'] });
+                observers.push(observer);
+            }
+
+            // A failed start does not always reject Blazor.start(): it may surface only as an
+            // unhandled "Failed to start platform", or only as Blazor showing its error bar while
+            // the start hangs. Single failed downloads may be retried, so they alone do not count.
+            function onRejection(event) {
+                var error = event.reason;
+                seen(error);
+                if (/^Failed to start platform/.test(String(error && error.message || error))) {
+                    startFailed();
+                }
+            }
+
+            function onError(event) {
+                seen(event.error || event.message);
+            }
+
+            // blazor.webassembly.js itself could not be loaded.
+            if (!window.Blazor) {
+                showOffline();
+                return;
+            }
+
+            window.addEventListener('unhandledrejection', onRejection);
+            window.addEventListener('error', onError);
+            observe(errorBar, function () {
+                if (!failed && errorBar.style.display === 'block') startFailed();
+            });
+            observe(document.documentElement, watchForStall);
+
+            Blazor.start().then(stopWatching, function (error) {
+                console.error(error);
+                seen(error);
+                if (window.raskiErrorCapture) window.raskiErrorCapture.report(error);
+                startFailed();
+            });
+        })();
+    </script>
     <script>
         // Enter in an open autocomplete picks the suggestion; it must not submit the surrounding form.
         // Blazor cannot conditionally preventDefault, so this is done here before the default action runs.
