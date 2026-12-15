@@ -80,6 +80,9 @@ public sealed class ShoppingListItem
     public List<string> Tags { get; set; } = [];
     public List<AmountPerUnit> Amounts { get; set; } = [];
     public List<string> UsedInMeals { get; set; } = [];
+
+    /// <summary>Comments on the drinks behind this row, without duplicates.</summary>
+    public List<string> Comments { get; set; } = [];
     public List<ShoppingListSource> Sources { get; set; } = [];
     public bool Checked { get; set; }
 

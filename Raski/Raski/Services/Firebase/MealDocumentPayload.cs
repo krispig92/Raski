@@ -51,6 +51,7 @@ public sealed class MealDrinkPayload
     [JsonPropertyName("quantity")] public string? Quantity { get; set; }
     [JsonPropertyName("unit")] public string? Unit { get; set; }
     [JsonPropertyName("url")] public string? Url { get; set; }
+    [JsonPropertyName("comment")] public string? Comment { get; set; }
 
     public MealDrink ToModel() => new()
     {
@@ -58,7 +59,8 @@ public sealed class MealDrinkPayload
         Name = Name ?? "",
         Quantity = Quantity ?? "",
         Unit = UnitDefinition.Normalize(Unit),
-        Url = Url ?? ""
+        Url = Url ?? "",
+        Comment = Comment ?? ""
     };
 }
 

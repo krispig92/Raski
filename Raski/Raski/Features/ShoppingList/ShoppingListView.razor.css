@@ -350,6 +350,17 @@
     font-size: 0.9rem;
 }
 
+/* Small and on its own line under the name, so the list stays easy to scan. */
+.item-comment {
+    flex-basis: 100%;
+    font-size: 0.7rem;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--text-muted);
+    opacity: 0.6;
+    overflow-wrap: anywhere;
+}
+
 .item-meals {
     font-size: 0.85rem;
     color: var(--text-muted);

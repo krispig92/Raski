@@ -24,7 +24,8 @@ public sealed class TripDrinkService(FirebaseInterop interop, IAuthService authS
                 name = d.Name.Trim(),
                 quantity = d.Quantity.Trim(),
                 unit = UnitDefinition.Normalize(d.Unit),
-                url = d.Url.Trim()
+                url = d.Url.Trim(),
+                comment = d.Comment.Trim()
             })
             .ToArray();
 
