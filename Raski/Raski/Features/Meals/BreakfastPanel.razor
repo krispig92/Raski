@@ -20,6 +20,16 @@
     }
     else if (isEditing)
     {
+        @if (rows.Count > 1)
+        {
+            <button type="button"
+                    class="btn btn-secondary btn-sm"
+                    aria-pressed="@(isReordering ? "true" : "false")"
+                    @onclick="() => isReordering = !isReordering">
+                @(isReordering ? "Klar med ordningen" : "Ändra ordning")
+            </button>
+        }
+
         <fieldset class="ingredients">
             <legend>Ingredienser</legend>
 
@@ -29,23 +39,29 @@
                     @foreach (var (row, index) in rows.Select((r, i) => (r, i)))
                     {
                         <li @key="row">
-                            <button type="button"
-                                    class="btn btn-icon btn-sm"
-                                    data-reorder-handle
-                                    aria-label="@($"Flytta {row.Name}, rad {index + 1} av {rows.Count}")"
-                                    title="Dra eller använd pil upp och ner för att flytta">⋮⋮</button>
                             <span class="item-text">
                                 <span class="name">@row.Name</span>
                                 <span class="muted">@FormatRow(row)</span>
                             </span>
-                            <button type="button"
-                                    class="btn btn-icon btn-sm"
-                                    aria-label="@($"Redigera {row.Name}")"
-                                    @onclick="() => StartEditIngredient(row)">✎</button>
-                            <button type="button"
-                                    class="btn btn-icon btn-sm"
-                                    aria-label="@($"Ta bort {row.Name}")"
-                                    @onclick="() => rows.Remove(row)">✕</button>
+                            @if (isReordering)
+                            {
+                                <button type="button"
+                                        class="btn btn-icon btn-sm"
+                                        data-reorder-handle
+                                        aria-label="@($"Flytta {row.Name}, rad {index + 1} av {rows.Count}")"
+                                        title="Dra eller använd pil upp och ner för att flytta">⋮⋮</button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="btn btn-icon btn-sm"
+                                        aria-label="@($"Redigera {row.Name}")"
+                                        @onclick="() => StartEditIngredient(row)">✎</button>
+                                <button type="button"
+                                        class="btn btn-icon btn-sm"
+                                        aria-label="@($"Ta bort {row.Name}")"
+                                        @onclick="() => RemoveRow(row)">✕</button>
+                            }
                         </li>
                     }
                 </ul>
@@ -267,6 +283,7 @@
     private Breakfast breakfast = new();
     private bool isLoading = true;
     private bool isEditing;
+    private bool isReordering;
     private bool isExpanded;
     private bool isSaving;
     private string? errorMessage;
@@ -327,6 +344,7 @@
         newIngredient = new IngredientRow();
         ingredientError = null;
         reorderStatus = "";
+        isReordering = false;
         savedState = EditState();
         isEditing = true;
     }
@@ -384,6 +402,17 @@
         !string.IsNullOrWhiteSpace(row.Name)
         && row.Amount is > 0
         && !string.IsNullOrWhiteSpace(row.Unit);
+
+    private void RemoveRow(IngredientRow row)
+    {
+        rows.Remove(row);
+
+        // Nothing is left to reorder, and the toggle disappears with the second-last row.
+        if (rows.Count < 2)
+        {
+            isReordering = false;
+        }
+    }
 
     private void AddIngredient()
     {
@@ -452,7 +481,7 @@
     [JSInvokable]
     public void OnReorder(string list, int from, int to)
     {
-        if (!isEditing || from < 0 || from >= rows.Count || to < 0 || to >= rows.Count || from == to)
+        if (!isEditing || !isReordering || from < 0 || from >= rows.Count || to < 0 || to >= rows.Count || from == to)
         {
             return;
         }
