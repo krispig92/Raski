@@ -52,7 +52,8 @@ public sealed class ThemeService(IJSRuntime jsRuntime, IAuthService authService,
     {
         var profile = authService.Current;
 
-        if (profile is null || profile.Uid == _syncedUid)
+        // A cached profile may hold a theme changed on another device since; localStorage applies meanwhile.
+        if (profile is null || !authService.IsProfileConfirmed || profile.Uid == _syncedUid)
         {
             return;
         }
