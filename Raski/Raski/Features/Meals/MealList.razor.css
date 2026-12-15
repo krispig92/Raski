@@ -116,18 +116,6 @@ ul.day-summary {
     gap: var(--space-1);
 }
 
-/* Softer than btn-danger: a red hint without competing with the meal itself. */
-.btn-delete {
-    color: var(--danger);
-    border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .btn-delete:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--danger) 10%, transparent);
-    }
-}
-
 .backdrop {
     position: fixed;
     inset: 0;

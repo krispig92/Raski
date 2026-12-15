@@ -14,9 +14,13 @@
     margin-top: var(--space-6);
 }
 
-.section-actions,
 .section-rename {
     flex-wrap: wrap;
+}
+
+/* Same spacing as the ✎/✕ buttons on meal rows. */
+.section-actions {
+    gap: var(--space-1);
 }
 
 .section-form {

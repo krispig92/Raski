@@ -38,32 +38,28 @@
                 {
                     <span class="row-inline section-actions">
                         <button type="button"
-                                class="btn btn-secondary btn-sm"
+                                class="btn btn-icon btn-sm"
                                 aria-label="@($"Flytta upp {section.Name}")"
                                 disabled="@(isSaving || index == 0)"
                                 @onclick="() => MoveAsync(index, -1)">
                             ↑
                         </button>
                         <button type="button"
-                                class="btn btn-secondary btn-sm"
+                                class="btn btn-icon btn-sm"
                                 aria-label="@($"Flytta ner {section.Name}")"
                                 disabled="@(isSaving || index == sections.Count - 1)"
                                 @onclick="() => MoveAsync(index, 1)">
                             ↓
                         </button>
                         <button type="button"
-                                class="btn btn-secondary btn-sm"
+                                class="btn btn-icon btn-sm"
                                 aria-label="@($"Byt namn på {section.Name}")"
-                                @onclick="() => StartRename(section)">
-                            Byt namn
-                        </button>
+                                @onclick="() => StartRename(section)">✎</button>
                         <button type="button"
-                                class="btn btn-danger btn-sm"
+                                class="btn btn-icon btn-sm btn-delete"
                                 aria-label="@($"Ta bort sektionen {section.Name}")"
                                 disabled="@isSaving"
-                                @onclick="() => deleting = section">
-                            Ta bort
-                        </button>
+                                @onclick="() => deleting = section">✕</button>
                     </span>
                 }
             </HeaderContent>

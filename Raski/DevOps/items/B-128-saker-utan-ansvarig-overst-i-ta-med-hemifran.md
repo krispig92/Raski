@@ -13,8 +13,9 @@ Det som ingen har tagit på sig hamnar därför mitt bland det som redan är lö
 ansvarig ska stå överst i varje lista, så att det syns direkt vad som återstår.
 
 Varje rad har dessutom upp till fyra textknappar, vilket gör listan rörig, och det syns dåligt
-vad man själv tar med. Raden ska bara visa saken, antalet och vem som tar med den, med en
-markering på det man själv (eller ens hushåll) tar med.
+vad man själv tar med. Listan ska använda samma designmönster som måltiderna så att man känner
+igen sig: rader i kortet, ✎/✕-ikonknappar, "Ansvarig: …" och samma markering av det man själv
+(eller ens hushåll) ansvarar för.
 
 ## User story
 Som resedeltagare vill jag se saker som ingen tar med överst i listan så att jag snabbt ser
@@ -27,12 +28,15 @@ vad jag kan ta på mig.
 - [ ] Ordningen gäller både när listan laddas och direkt efter att en sak lagts till, ändrats
   eller tagits på sig med "Jag tar med".
 - [ ] Inköpslistan under samma flik påverkas inte.
-- [ ] Det man själv eller ens hushåll tar med har en svag färgton och texten "Du tar med"
-  (eller hushållets namn); andra rader visar "<namn> tar med".
-- [ ] "Jag tar med" visas bara på saker utan ansvarig. Att ta över en sak görs genom att byta
-  ansvarig i redigeringsläget.
-- [ ] Ett tryck på raden öppnar redigeringsläget, som även har "Lägg på inköpslistan" och
-  "Ta bort" (med bekräftelsedialog). Raden har inga andra knappar.
+- [ ] Sakerna visas som rader i kortet med en linje emellan, som måltiderna på en dag, med
+  namn och antal, "Ansvarig: <namn>" och ikonknapparna ✎ (redigera) och ✕ (ta bort, med
+  bekräftelsedialog).
+- [ ] Det man själv eller ens hushåll ansvarar för markeras som egna måltider (svag färgton och
+  tunn linje till vänster), och kortets rubrik får taggen "Du tar med" som dagens "Du lagar".
+- [ ] Saker utan ansvarig visar taggen "Ingen ansvarig" och knappen "Jag tar med". Att ta över
+  en sak från någon annan görs genom att byta ansvarig i redigeringsläget.
+- [ ] Ett tryck på raden öppnar redigeringsläget, som även har "Lägg på inköpslistan".
+- [ ] Sektionernas rubrikknappar är ikonknappar (↑ ↓ ✎ ✕) i stället för text.
 - [ ] Hovereffekt på raden bara med mus, inte på telefonen.
 
 ## Öppna frågor
@@ -52,3 +56,7 @@ vad jag kan ta på mig.
 - 2026-12-15: Efter test utökat med tydligare markering av egna saker och färre knappar:
   tryck på raden för att redigera (i stället för en ⋯-meny), och "Jag tar med" bara på saker
   utan ansvarig.
+- 2026-12-15: Användaren gillade inte den första designen. Listan följer i stället måltidernas
+  designmönster. Den orange vänsterkanten på saker utan ansvarig (B-043) tas bort så att den
+  inte förväxlas med markeringen av egna saker; taggen "Ingen ansvarig" finns kvar.
+  `btn-delete` flyttas till `theme.css` som global klass.

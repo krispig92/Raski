@@ -451,6 +451,19 @@ html.reordering * {
     color: var(--danger);
 }
 
+/* Softer than btn-danger for ✕ icon buttons on list rows: a red hint without competing
+   with the row itself. */
+.btn-delete {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn-delete:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--danger) 10%, transparent);
+    }
+}
+
 .btn-icon {
     padding: 0;
     width: 2.75rem;

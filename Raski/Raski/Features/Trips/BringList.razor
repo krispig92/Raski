@@ -7,6 +7,10 @@
 <section class="card bring-card" aria-labelledby="@HeadingId">
     <div class="bring-header">
         <h2 id="@HeadingId">@Title</h2>
+        @if (items.Any(IsMine))
+        {
+            <span class="tag tag-accent">Du tar med</span>
+        }
         @HeaderContent
     </div>
     @if (!string.IsNullOrWhiteSpace(Description))
@@ -34,10 +38,9 @@
             <ul class="bring-list">
                 @foreach (var item in items)
                 {
-                    var isMine = IsMine(item);
-                    <li class="bring-item @(item.HasResponsible ? "" : "unassigned") @(isMine ? "is-mine" : "")">
-                        @if (editing is not null && editing.Id == item.Id)
-                        {
+                    @if (editing is not null && editing.Id == item.Id)
+                    {
+                        <li class="bring-item editing">
                             @EditorFields(editing, $"edit-{item.Id}")
                             <div class="row-inline edit-actions">
                                 <button type="button" class="btn btn-primary btn-sm" disabled="@isSaving" @onclick="SaveEditAsync">
@@ -51,54 +54,59 @@
                                         @onclick="() => MoveToShoppingListAsync(item)">
                                     Lägg på inköpslistan
                                 </button>
-                                <button type="button"
-                                        class="btn btn-danger btn-sm"
-                                        disabled="@isSaving"
-                                        @onclick="() => deleting = item">
-                                    Ta bort
-                                </button>
                             </div>
-                        }
-                        else
-                        {
-                            var status = StatusText(item, isMine);
-                            <button type="button"
-                                    class="bring-info"
-                                    aria-label="@($"{item.Name}{QuantityText(item)}, {status}. Redigera")"
-                                    @onclick="() => StartEdit(item)">
-                                <span>
-                                    <strong>@item.Name</strong>
+                        </li>
+                    }
+                    else
+                    {
+                        @* Tapping the row edits, like a meal opens; the ✎ button is the keyboard path. *@
+                        <li class="bring-item @(IsMine(item) ? "is-mine" : "")" @onclick="() => StartEdit(item)">
+                            <div class="bring-head">
+                                <p class="bring-title">
+                                    @item.Name
                                     @if (item.Quantity > 1)
                                     {
                                         <span class="muted"> × @item.Quantity</span>
                                     }
-                                </span>
-                                @if (!item.HasResponsible)
-                                {
-                                    <span class="tag tag-accent">@status</span>
-                                }
-                                else if (isMine)
-                                {
-                                    <span class="mine-label">@status</span>
-                                }
-                                else
-                                {
-                                    <span class="muted">@status</span>
-                                }
-                            </button>
+                                </p>
+                                <div class="bring-actions">
+                                    <button type="button"
+                                            class="btn btn-icon btn-sm"
+                                            aria-label="@($"Redigera {item.Name}")"
+                                            @onclick="() => StartEdit(item)"
+                                            @onclick:stopPropagation="true">✎</button>
+                                    <button type="button"
+                                            class="btn btn-icon btn-sm btn-delete"
+                                            aria-label="@($"Ta bort {item.Name}")"
+                                            disabled="@isSaving"
+                                            @onclick="() => deleting = item"
+                                            @onclick:stopPropagation="true">✕</button>
+                                </div>
+                            </div>
 
-                            @if (CurrentUser is not null && !item.HasResponsible)
+                            @if (item.HasResponsible)
                             {
-                                <button type="button"
-                                        class="btn btn-secondary btn-sm"
-                                        aria-label="@($"Jag tar med {item.Name}")"
-                                        disabled="@isSaving"
-                                        @onclick="() => TakeAsync(item)">
-                                    Jag tar med
-                                </button>
+                                <p class="muted">Ansvarig: @ResponsibleDisplay(item)</p>
                             }
-                        }
-                    </li>
+                            else
+                            {
+                                <p class="row-inline unassigned-line">
+                                    <span class="tag tag-accent">Ingen ansvarig</span>
+                                    @if (CurrentUser is not null)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm"
+                                                aria-label="@($"Jag tar med {item.Name}")"
+                                                disabled="@isSaving"
+                                                @onclick="() => TakeAsync(item)"
+                                                @onclick:stopPropagation="true">
+                                            Jag tar med
+                                        </button>
+                                    }
+                                </p>
+                            }
+                        </li>
+                    }
                 }
             </ul>
         }
@@ -279,20 +287,6 @@
 
     private bool IsMine(BringItem item) =>
         !string.IsNullOrEmpty(item.ResponsibleUid) && myKeys.Contains(item.ResponsibleUid);
-
-    private string StatusText(BringItem item, bool isMine)
-    {
-        if (!item.HasResponsible)
-        {
-            return "Ingen ansvarig";
-        }
-
-        return isMine && item.ResponsibleUid == CurrentUser?.Uid
-            ? "Du tar med"
-            : $"{ResponsibleDisplay(item)} tar med";
-    }
-
-    private static string QuantityText(BringItem item) => item.Quantity > 1 ? $" × {item.Quantity}" : "";
 
     private async Task LoadResponsibleAsync()
     {

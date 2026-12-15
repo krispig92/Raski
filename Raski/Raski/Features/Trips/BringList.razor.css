@@ -2,79 +2,89 @@
     margin-bottom: var(--space-3);
 }
 
+/* Like a day card's header: the title takes the room, tag and buttons stay on one line. */
 .bring-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-2);
+}
+
+.bring-header h2 {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.bring-header > .tag {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .bring-list {
     list-style: none;
-    margin: 0 0 var(--space-4) 0;
+    margin: var(--space-2) 0 var(--space-4) 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
 }
 
+/* Rows inside the card, styled like meal rows so the two lists read the same way. */
 .bring-item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2);
-    border-radius: var(--radius-sm);
-    background: var(--surface-alt);
-    border-left: 3px solid transparent;
-}
-
-.bring-item.unassigned {
-    border-left-color: var(--accent);
-}
-
-/* Light tint, like the user's own meals: "Du tar med" already says it in words. */
-.bring-item.is-mine {
-    background: color-mix(in srgb, var(--accent) 6%, var(--surface-alt));
-}
-
-/* The whole row opens the editor, so it is a button without button chrome. */
-.bring-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1);
-    flex: 1 1 12rem;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    overflow-wrap: anywhere;
+    margin: 0 calc(var(--space-2) * -1);
+    padding: var(--space-3) var(--space-2);
+    border-top: 1px solid var(--border);
     cursor: pointer;
 }
 
-.bring-info:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    border-radius: var(--radius-sm);
+.bring-item.editing {
+    cursor: auto;
 }
 
-.mine-label {
-    font-weight: 600;
+/* Same light hint as the user's own meals. */
+.bring-item.is-mine {
+    background: color-mix(in srgb, var(--accent) 4%, transparent);
+    box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
+/* Touch screens keep :hover after a tap, so only mice get a hover highlight. */
 @media (hover: hover) and (pointer: fine) {
-    .bring-info:hover strong {
-        text-decoration: underline;
+    .bring-item:not(.editing):hover {
+        background: var(--surface-alt);
+    }
+
+    .bring-item.is-mine:hover {
+        background: color-mix(in srgb, var(--accent) 9%, transparent);
     }
 }
 
+.bring-item > p {
+    margin: var(--space-1) 0 0;
+}
+
+.bring-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+
+/* Weighted like a meal title, but not a heading: there is no h3 between it and the section's h2. */
+.bring-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.bring-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: var(--space-1);
+}
+
+.unassigned-line {
+    gap: var(--space-2);
+}
+
 .edit-actions {
-    flex-wrap: wrap;
     width: 100%;
 }
 
