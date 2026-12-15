@@ -1,0 +1,38 @@
+# Dependabot (B-126). PRs go to develop and are merged with rebase like other feature PRs.
+# Commit messages become "chore(deps): ..." so they pass commitlint. Updates are grouped so
+# the subject stays short and there is one PR per run.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /Raski/Raski
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore
+      include: scope
+    # Only patch versions within the current major/minor (e.g. 10.0.x); a new .NET
+    # version is upgraded deliberately.
+    ignore:
+      - dependency-name: '*'
+        update-types: [ 'version-update:semver-major', 'version-update:semver-minor' ]
+    groups:
+      nuget-patch:
+        applies-to: version-updates
+        patterns: [ '*' ]
+      nuget-security:
+        applies-to: security-updates
+        patterns: [ '*' ]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      github-actions:
+        patterns: [ '*' ]

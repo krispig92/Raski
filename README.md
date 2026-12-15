@@ -78,6 +78,21 @@ backlog-ID redan används av ett annat objekt på `develop`. Samma kontroll kör
 node tools/backlog-check/check.mjs --next-id
 ```
 
+### 5. Sårbara paket
+
+`package-check.yml` stoppar pull requests mot `develop` och `main`, och push till `develop`,
+när ett NuGet-paket (direkt eller transitivt) har en känd sårbarhet. Den körs även varje
+måndag mot `main`. Samma kontroll lokalt:
+
+```powershell
+node tools/package-check/check.mjs
+```
+
+Dependabot (`.github/dependabot.yml`) skapar PR:er mot `develop`: patch-uppdateringar och
+säkerhetsuppdateringar för NuGet varje vecka, och uppdateringar av GitHub Actions varje månad.
+Säkerhetsuppdateringarna kräver att *Dependabot security updates* är påslaget under
+*Settings → Code security* på GitHub.
+
 ## Deploya security rules
 
 Reglerna ligger i `firestore.rules` i repots rot.
