@@ -34,9 +34,9 @@
         var collapsed = IsDayCollapsed(day);
         var bodyId = $"day-{DayKey(day)}";
 
-        <div class="day">
+        <section class="card day" aria-labelledby="@($"{bodyId}-heading")">
             <div class="day-header">
-                <h3>
+                <h3 id="@($"{bodyId}-heading")">
                     <button type="button"
                             class="collapse-toggle day-toggle"
                             aria-expanded="@(collapsed ? "false" : "true")"
@@ -54,7 +54,7 @@
                 </button>
             </div>
 
-            <div id="@bodyId">
+            <div id="@bodyId" class="day-body">
                 @if (collapsed)
                 {
                     @if (dayMeals.Count == 0)
@@ -107,7 +107,7 @@
                         }
                         else
                         {
-                            <article class="card meal"
+                            <article class="meal"
                                      role="button"
                                      tabindex="0"
                                      @onclick="() => ShowDetail(meal)">
@@ -150,7 +150,7 @@
                     }
                 }
             </div>
-        </div>
+        </section>
     }
 </section>
 

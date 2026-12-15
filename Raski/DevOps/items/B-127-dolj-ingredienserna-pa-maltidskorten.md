@@ -17,6 +17,10 @@ Typ och Recept låg på samma rad som titeln och knapparna, så raden bröts och
 hamnade på olika rader. Typ och Recept blir en liten rad ovanför titeln, och titeln och
 knapparna står på raden under med knapparna alltid bredvid varandra.
 
+Dagarna är också svåra att skilja åt när flera är utfällda, eftersom varje måltid är ett eget
+kort. Varje dag blir i stället ett kort med rubriken överst och måltiderna som rader med en
+tunn linje emellan.
+
 ## User story
 Som resedeltagare vill jag se en ren lista över dagens måltider så att jag snabbt får
 överblick, och kunna klicka på en måltid när jag vill se ingredienserna.
@@ -28,6 +32,8 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
 - [ ] Redigera och Ta bort är ikonknappar (✎ och ✕) med `aria-label` som innehåller måltidens namn.
 - [ ] ✕ är dämpat röd, inte lika skarp som `btn-danger`.
 - [ ] Knapparna står alltid bredvid varandra till höger om titeln, även när titeln är lång.
+- [ ] Varje dag är ett eget kort, både utfälld och hopfälld, och måltiderna är rader i kortet.
+- [ ] Hela måltidsraden går att klicka på och markeras när muspekaren är över den.
 - [ ] Ta bort frågar fortfarande om bekräftelse i en dialog.
 - [ ] Klick på måltiden öppnar popupen som fortfarande visar ingredienserna med mängder.
 
@@ -42,6 +48,9 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
   `--danger` som textfärg och en ram blandad mot `--border`.
 - Kortets huvud är `.meal-title` (typraden `.meal-meta` + titel, får krympa och radbrytas)
   och `.meal-actions` (krymper aldrig).
+- Dagen är en `section class="card day"`, som förslags- och dryckespanelerna. Måltiderna är
+  `article class="meal"` utan eget kort, med `border-top` som avdelare. Formuläret för att
+  skapa eller redigera en måltid (`MealForm`) är fortfarande ett kort inuti dagen.
 - `Features/Meals/MealList.razor.css`: ta bort reglerna för `.ingredient-tags`.
 - `Features/Meals/MealDetail.razor` (popupen) är oförändrad.
 - Ingen ändring i datamodell, tjänster eller Firestore-regler.
@@ -51,3 +60,4 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
 - 2026-12-15: Efter test lades ikonknappar för Redigera/Ta bort till i samma objekt.
 - 2026-12-15: Typ och Recept flyttas ovanför titeln (användaren valde det bland tre
   layoutförslag), och ✕ får en dämpad röd ton.
+- 2026-12-15: Varje dag blir ett kort med måltiderna som rader, i samma objekt.
