@@ -120,17 +120,15 @@
                                     }
                                     <div class="spacer"></div>
                                     <button type="button"
-                                            class="btn btn-secondary btn-sm"
+                                            class="btn btn-icon btn-sm"
+                                            aria-label="@($"Redigera {meal.Title}")"
                                             @onclick="() => StartEdit(meal)"
-                                            @onclick:stopPropagation="true">
-                                        Redigera
-                                    </button>
+                                            @onclick:stopPropagation="true">✎</button>
                                     <button type="button"
-                                            class="btn btn-danger btn-sm"
+                                            class="btn btn-icon btn-sm"
+                                            aria-label="@($"Ta bort {meal.Title}")"
                                             @onclick="() => deleting = meal"
-                                            @onclick:stopPropagation="true">
-                                        Ta bort
-                                    </button>
+                                            @onclick:stopPropagation="true">✕</button>
                                 </div>
 
                                 @if (meal.HasResponsible)
