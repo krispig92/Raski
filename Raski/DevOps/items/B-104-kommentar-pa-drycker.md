@@ -1,9 +1,10 @@
 # B-104: Kommentar på drycker
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
+- **Klar:** 2026-12-15
 - **Önskemål:** BEIufsoLE9TxVZLgbaci
 
 ## Beskrivning
@@ -17,10 +18,10 @@ Som deltagare vill jag kunna skriva en kommentar på en dryck (t.ex. "till barne
 "köps på Systembolaget i Sälen") så att den som handlar vet vad som gäller.
 
 ## Acceptanskriterier
-- [ ] En dryck på en måltid och en dryck för hela resan kan ha en valfri kommentar.
-- [ ] Kommentaren visas vid drycken och kan redigeras.
-- [ ] Länkar i kommentaren är klickbara, som i övriga fritextfält ([B-033](B-033-klickbara-lankar-i-texter.md)).
-- [ ] Kommentaren visas i inköpslistan vid varan.
+- [x] En dryck på en måltid och en dryck för hela resan kan ha en valfri kommentar.
+- [x] Kommentaren visas vid drycken och kan redigeras.
+- [x] Länkar i kommentaren är klickbara, som i övriga fritextfält ([B-033](B-033-klickbara-lankar-i-texter.md)).
+- [x] Kommentaren visas i inköpslistan vid varan.
 
 ## Öppna frågor
 - ~~Ska kommentaren synas i inköpslistan, eller bara på måltiden och dryckespanelen?~~ Ja, se
