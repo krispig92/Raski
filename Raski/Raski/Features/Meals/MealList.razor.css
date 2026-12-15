@@ -89,12 +89,3 @@ ul.day-summary {
 .dialog {
     width: min(32rem, 100%);
 }
-
-.ingredient-tags {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: var(--space-2) 0 0 0;
-    padding: 0;
-}

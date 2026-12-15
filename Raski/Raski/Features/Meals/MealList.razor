@@ -142,16 +142,6 @@
                                 {
                                     <p class="muted">Dryck: @string.Join(", ", meal.Drinks.Select(FormatDrink))</p>
                                 }
-
-                                @if (meal.Ingredients.Count > 0)
-                                {
-                                    <ul class="ingredient-tags">
-                                        @foreach (var ingredient in meal.Ingredients)
-                                        {
-                                            <li class="tag">@FormatIngredient(ingredient)</li>
-                                        }
-                                    </ul>
-                                }
                             </article>
                         }
                     }
@@ -396,16 +386,6 @@
         var amount = $"{drink.Quantity} {IngredientService.FormatUnit(drink.Unit, drink.Quantity)}".Trim();
         return amount.Length > 0 ? $"{drink.Name} ({amount})" : drink.Name;
     }
-
-    private string FormatIngredient(MealIngredient ingredient) =>
-        ingredient.Amount > 0
-            ? $"{ingredient.Name} {Format(ingredient.Amount)} {IngredientService.FormatUnit(ingredient.Unit, ingredient.Amount)}".TrimEnd()
-            : ingredient.Name;
-
-    private static string Format(decimal value) =>
-        value == decimal.Truncate(value)
-            ? ((long)value).ToString()
-            : value.ToString("0.##");
 
     private static string FormatDay(DateOnly day) =>
         day.ToDateTime(TimeOnly.MinValue).ToString("dddd d MMMM",

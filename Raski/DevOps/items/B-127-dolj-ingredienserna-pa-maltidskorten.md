@@ -1,6 +1,6 @@
 # B-127: Dölj ingredienserna på måltidskorten
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-15
