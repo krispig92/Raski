@@ -192,6 +192,7 @@
                         <span class="item-text">
                             <DrinkName Drink="drink" />
                             <span class="muted">@FormatQuantity(drink)</span>
+                            <DrinkComment Comment="@drink.Comment" />
                         </span>
                         <button type="button"
                                 class="btn btn-icon btn-sm"
@@ -245,6 +246,14 @@
                        aria-label="Länk för ny dryck"
                        placeholder="Länk, t.ex. till Systembolaget (valfritt)"
                        @bind="newDrink.Url"
+                       @bind:event="oninput" />
+            </div>
+
+            <div class="field comment">
+                <input type="text"
+                       aria-label="Kommentar för ny dryck"
+                       placeholder="Kommentar (valfritt)"
+                       @bind="newDrink.Comment"
                        @bind:event="oninput" />
             </div>
 
@@ -397,6 +406,14 @@
                        @bind:event="oninput" />
             </label>
 
+            <label>
+                <span class="field-label">Kommentar (valfritt)</span>
+                <input type="text"
+                       placeholder="T.ex. till barnen"
+                       @bind="editDrink.Comment"
+                       @bind:event="oninput" />
+            </label>
+
             @if (editError is not null)
             {
                 <div class="error-banner">@editError</div>
@@ -534,7 +551,8 @@
                 Name = d.Name,
                 Quantity = d.Quantity,
                 Unit = d.Unit,
-                Url = d.Url
+                Url = d.Url,
+                Comment = d.Comment
             }));
 
             foreach (var ingredient in Meal.Ingredients)
@@ -582,7 +600,7 @@
     private bool HasUnsavedChanges =>
         SavedState() != savedState
         || $"{newIngredient.Name}{newIngredient.Amount}{newIngredient.Unit}".Trim().Length > 0
-        || $"{newDrink.Name}{newDrink.Quantity}{newDrink.Unit}{newDrink.Url}".Trim().Length > 0;
+        || $"{newDrink.Name}{newDrink.Quantity}{newDrink.Unit}{newDrink.Url}{newDrink.Comment}".Trim().Length > 0;
 
     private string SavedState() => string.Join('\n',
         selectedDate,
@@ -592,7 +610,7 @@
         comment,
         string.Join(';', responsibles.Select(r => r.Key)),
         string.Join(';', rows.Select(r => $"{r.Name}|{r.Amount}|{r.Unit}")),
-        string.Join(';', drinkRows.Select(d => $"{d.Name}|{d.Quantity}|{d.Unit}|{d.Url}")));
+        string.Join(';', drinkRows.Select(d => $"{d.Name}|{d.Quantity}|{d.Unit}|{d.Url}|{d.Comment}")));
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -817,7 +835,8 @@
             Name = drink.Name,
             Quantity = drink.Quantity,
             Unit = drink.Unit,
-            Url = drink.Url
+            Url = drink.Url,
+            Comment = drink.Comment
         };
         editError = null;
         focusItemDialog = true;
@@ -862,6 +881,7 @@
         drink.Quantity = editDrink.Quantity;
         drink.Unit = editDrink.Unit;
         drink.Url = editDrink.Url.Trim();
+        drink.Comment = editDrink.Comment.Trim();
         CancelItemEdit();
         await AutoSaveAsync();
     }
@@ -1015,7 +1035,8 @@
                 Name = d.Name.Trim(),
                 Quantity = d.Quantity.Trim(),
                 Unit = d.Unit.Trim(),
-                Url = d.Url.Trim()
+                Url = d.Url.Trim(),
+                Comment = d.Comment.Trim()
             })
             .ToList();
 

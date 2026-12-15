@@ -46,7 +46,8 @@ legend {
     grid-template-areas:
         "name name name"
         "amount unit unit"
-        "url url add";
+        "url url url"
+        "comment comment add";
 }
 
 .ingredients .validation-message {
@@ -83,6 +84,6 @@ legend {
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
         grid-template-areas:
             "name amount unit unit"
-            "url url url add";
+            "url comment comment add";
     }
 }

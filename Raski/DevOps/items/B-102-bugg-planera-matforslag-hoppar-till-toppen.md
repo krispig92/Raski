@@ -6,6 +6,7 @@
 - **Skapad:** 2026-12-11
 - **Klar:** 2026-12-11
 - **Önskemål:** s8VdUzWdJVQgS2anPYAF
+- **Önskat av:** Siri Widstrand
 
 ## Beskrivning
 Från användarfeedback: "När man ska konvertera ett matförslag till en planerad måltid måste

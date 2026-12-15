@@ -1,0 +1,10 @@
+/* A small line under the drink, so the comment never competes with the name. */
+.drink-comment {
+    display: block;
+    font-size: 0.7rem;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--text-muted);
+    opacity: 0.6;
+    overflow-wrap: anywhere;
+}

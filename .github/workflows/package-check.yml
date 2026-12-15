@@ -1,0 +1,34 @@
+name: Package check
+
+# Fails when a NuGet package, direct or transitive, has a known vulnerability (B-126).
+# The weekly run catches new advisories for packages already in use; it checks the default
+# branch, which is what runs in production.
+on:
+  pull_request:
+    branches: [ develop, main ]
+  push:
+    branches: [ develop ]
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vulnerable-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # nuget.config at the repo root limits restore to nuget.org.
+      - name: Restore
+        run: dotnet restore Raski/Raski/Raski.csproj
+
+      - name: Check for vulnerable packages
+        run: node tools/package-check/check.mjs Raski/Raski/Raski.csproj

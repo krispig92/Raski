@@ -14,9 +14,13 @@
     margin-top: var(--space-6);
 }
 
-.section-actions,
 .section-rename {
     flex-wrap: wrap;
+}
+
+/* Same spacing as the ✎/✕ buttons on meal rows. */
+.section-actions {
+    gap: var(--space-1);
 }
 
 .section-form {
@@ -46,4 +50,28 @@
 
 .dialog h2 {
     margin-top: 0;
+}
+
+.my-bring {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+}
+
+.bring-intro .my-bring h3 {
+    margin: 0 0 var(--space-1) 0;
+    font-size: 1rem;
+}
+
+.my-bring-list {
+    margin: 0;
+    padding-left: var(--space-4);
+}
+
+.my-bring-list li + li {
+    margin-top: var(--space-1);
+}
+
+.bring-intro .my-bring-empty {
+    margin-top: var(--space-2);
 }

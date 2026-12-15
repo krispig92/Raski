@@ -34,9 +34,9 @@
         var collapsed = IsDayCollapsed(day);
         var bodyId = $"day-{DayKey(day)}";
 
-        <div class="day">
+        <section class="card day" aria-labelledby="@($"{bodyId}-heading")">
             <div class="day-header">
-                <h3>
+                <h3 id="@($"{bodyId}-heading")">
                     <button type="button"
                             class="collapse-toggle day-toggle"
                             aria-expanded="@(collapsed ? "false" : "true")"
@@ -54,7 +54,7 @@
                 </button>
             </div>
 
-            <div id="@bodyId">
+            <div id="@bodyId" class="day-body">
                 @if (collapsed)
                 {
                     @if (dayMeals.Count == 0)
@@ -107,30 +107,33 @@
                         }
                         else
                         {
-                            <article class="card meal"
+                            <article class="meal @(IsMine(meal) ? "is-mine" : "")"
                                      role="button"
                                      tabindex="0"
                                      @onclick="() => ShowDetail(meal)">
                                 <div class="meal-head">
-                                    <span class="tag tag-accent">@meal.Type.ToSwedish()</span>
-                                    <h4>@meal.Title</h4>
-                                    @if (!string.IsNullOrWhiteSpace(meal.RecipeUrl))
-                                    {
-                                        <span class="tag" title="Recept finns">Recept</span>
-                                    }
-                                    <div class="spacer"></div>
-                                    <button type="button"
-                                            class="btn btn-secondary btn-sm"
-                                            @onclick="() => StartEdit(meal)"
-                                            @onclick:stopPropagation="true">
-                                        Redigera
-                                    </button>
-                                    <button type="button"
-                                            class="btn btn-danger btn-sm"
-                                            @onclick="() => deleting = meal"
-                                            @onclick:stopPropagation="true">
-                                        Ta bort
-                                    </button>
+                                    <div class="meal-title">
+                                        <p class="meal-meta">
+                                            <span>@meal.Type.ToSwedish()</span>
+                                            @if (!string.IsNullOrWhiteSpace(meal.RecipeUrl))
+                                            {
+                                                <span title="Recept finns">· Recept</span>
+                                            }
+                                        </p>
+                                        <h4>@meal.Title</h4>
+                                    </div>
+                                    <div class="meal-actions">
+                                        <button type="button"
+                                                class="btn btn-icon btn-sm"
+                                                aria-label="@($"Redigera {meal.Title}")"
+                                                @onclick="() => StartEdit(meal)"
+                                                @onclick:stopPropagation="true">✎</button>
+                                        <button type="button"
+                                                class="btn btn-icon btn-sm btn-delete"
+                                                aria-label="@($"Ta bort {meal.Title}")"
+                                                @onclick="() => deleting = meal"
+                                                @onclick:stopPropagation="true">✕</button>
+                                    </div>
                                 </div>
 
                                 @if (meal.HasResponsible)
@@ -142,22 +145,12 @@
                                 {
                                     <p class="muted">Dryck: @string.Join(", ", meal.Drinks.Select(FormatDrink))</p>
                                 }
-
-                                @if (meal.Ingredients.Count > 0)
-                                {
-                                    <ul class="ingredient-tags">
-                                        @foreach (var ingredient in meal.Ingredients)
-                                        {
-                                            <li class="tag">@FormatIngredient(ingredient)</li>
-                                        }
-                                    </ul>
-                                }
                             </article>
                         }
                     }
                 }
             </div>
-        </div>
+        </section>
     }
 </section>
 
@@ -396,16 +389,6 @@
         var amount = $"{drink.Quantity} {IngredientService.FormatUnit(drink.Unit, drink.Quantity)}".Trim();
         return amount.Length > 0 ? $"{drink.Name} ({amount})" : drink.Name;
     }
-
-    private string FormatIngredient(MealIngredient ingredient) =>
-        ingredient.Amount > 0
-            ? $"{ingredient.Name} {Format(ingredient.Amount)} {IngredientService.FormatUnit(ingredient.Unit, ingredient.Amount)}".TrimEnd()
-            : ingredient.Name;
-
-    private static string Format(decimal value) =>
-        value == decimal.Truncate(value)
-            ? ((long)value).ToString()
-            : value.ToString("0.##");
 
     private static string FormatDay(DateOnly day) =>
         day.ToDateTime(TimeOnly.MinValue).ToString("dddd d MMMM",

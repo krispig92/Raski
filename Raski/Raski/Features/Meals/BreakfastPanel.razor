@@ -1,8 +1,10 @@
 ﻿@inject IBreakfastService BreakfastService
 @inject IIngredientService IngredientService
 @inject IErrorReportingService ErrorReporting
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
-<section class="card breakfast" aria-labelledby="breakfast-heading">
+<section class="card breakfast" aria-labelledby="breakfast-heading" @ref="section">
     <div class="breakfast-header">
         <h2 id="breakfast-heading">Frukost</h2>
         @if (!isEditing && !isLoading)
@@ -18,30 +20,52 @@
     }
     else if (isEditing)
     {
+        @if (rows.Count > 1)
+        {
+            <button type="button"
+                    class="btn btn-secondary btn-sm"
+                    aria-pressed="@(isReordering ? "true" : "false")"
+                    @onclick="() => isReordering = !isReordering">
+                @(isReordering ? "Klar med ordningen" : "Ändra ordning")
+            </button>
+        }
+
         <fieldset class="ingredients">
             <legend>Ingredienser</legend>
 
             @if (rows.Count > 0)
             {
-                <ul class="item-list">
-                    @foreach (var row in rows)
+                <ul class="item-list" data-reorder-list="breakfast">
+                    @foreach (var (row, index) in rows.Select((r, i) => (r, i)))
                     {
-                        <li>
+                        <li @key="row">
                             <span class="item-text">
                                 <span class="name">@row.Name</span>
                                 <span class="muted">@FormatRow(row)</span>
                             </span>
-                            <button type="button"
-                                    class="btn btn-icon btn-sm"
-                                    aria-label="@($"Redigera {row.Name}")"
-                                    @onclick="() => StartEditIngredient(row)">✎</button>
-                            <button type="button"
-                                    class="btn btn-icon btn-sm"
-                                    aria-label="@($"Ta bort {row.Name}")"
-                                    @onclick="() => rows.Remove(row)">✕</button>
+                            @if (isReordering)
+                            {
+                                <button type="button"
+                                        class="btn btn-icon btn-sm"
+                                        data-reorder-handle
+                                        aria-label="@($"Flytta {row.Name}, rad {index + 1} av {rows.Count}")"
+                                        title="Dra eller använd pil upp och ner för att flytta">⋮⋮</button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="btn btn-icon btn-sm"
+                                        aria-label="@($"Redigera {row.Name}")"
+                                        @onclick="() => StartEditIngredient(row)">✎</button>
+                                <button type="button"
+                                        class="btn btn-icon btn-sm"
+                                        aria-label="@($"Ta bort {row.Name}")"
+                                        @onclick="() => RemoveRow(row)">✕</button>
+                            }
                         </li>
                     }
                 </ul>
+                <span class="visually-hidden" role="status">@reorderStatus</span>
             }
 
             @* No <form>: Enter picks a suggestion in AutoComplete and must not add the row as well. *@
@@ -259,9 +283,16 @@
     private Breakfast breakfast = new();
     private bool isLoading = true;
     private bool isEditing;
+    private bool isReordering;
     private bool isExpanded;
     private bool isSaving;
     private string? errorMessage;
+
+    private ElementReference section;
+    private IJSObjectReference? reorderModule;
+    private IJSObjectReference? reorderHandle;
+    private DotNetObjectReference<BreakfastPanel>? selfRef;
+    private string reorderStatus = "";
 
     private const int CollapsedCount = 4;
 
@@ -312,6 +343,8 @@
 
         newIngredient = new IngredientRow();
         ingredientError = null;
+        reorderStatus = "";
+        isReordering = false;
         savedState = EditState();
         isEditing = true;
     }
@@ -342,6 +375,21 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            try
+            {
+                selfRef = DotNetObjectReference.Create(this);
+                reorderModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/reorder-interop.js");
+                reorderHandle = await reorderModule.InvokeAsync<IJSObjectReference>("init", section, selfRef);
+            }
+            catch (JSException ex)
+            {
+                // Editing still works without reordering.
+                ErrorReporting.Report(ex);
+            }
+        }
+
         // Focus inside the dialog so Escape reaches it and screen readers start there.
         if (focusEditDialog)
         {
@@ -354,6 +402,17 @@
         !string.IsNullOrWhiteSpace(row.Name)
         && row.Amount is > 0
         && !string.IsNullOrWhiteSpace(row.Unit);
+
+    private void RemoveRow(IngredientRow row)
+    {
+        rows.Remove(row);
+
+        // Nothing is left to reorder, and the toggle disappears with the second-last row.
+        if (rows.Count < 2)
+        {
+            isReordering = false;
+        }
+    }
 
     private void AddIngredient()
     {
@@ -417,6 +476,21 @@
         {
             CancelEditIngredient();
         }
+    }
+
+    [JSInvokable]
+    public void OnReorder(string list, int from, int to)
+    {
+        if (!isEditing || !isReordering || from < 0 || from >= rows.Count || to < 0 || to >= rows.Count || from == to)
+        {
+            return;
+        }
+
+        var row = rows[from];
+        rows.RemoveAt(from);
+        rows.Insert(to, row);
+        reorderStatus = $"{row.Name} flyttad till rad {to + 1} av {rows.Count}.";
+        StateHasChanged();
     }
 
     private string FormatRow(IngredientRow row) =>
@@ -519,4 +593,26 @@
 
     private static string FormatAmount(decimal amount) =>
         amount.ToString("0.##", Swedish);
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (reorderHandle is not null)
+            {
+                await reorderHandle.InvokeVoidAsync("dispose");
+                await reorderHandle.DisposeAsync();
+            }
+
+            if (reorderModule is not null)
+            {
+                await reorderModule.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+
+        selfRef?.Dispose();
+    }
 }

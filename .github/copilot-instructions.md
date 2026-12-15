@@ -75,7 +75,7 @@ Mönstret finns i `MealService.ObserveMeals` / `ShoppingListService`: en bounded
 - Komponenter ligger i `Features/<Område>/` med tillhörande `.razor.css` (scoped CSS). Återanvändbart utan domänkoppling hamnar i `Shared/`.
 - Använd designsystemet i `wwwroot/css/theme.css` i stället för egna färger/mått:
   - Tokens: `--space-1..6`, `--border`, plus färgtokens; mörkt tema via `[data-theme="dark"]`.
-  - Globala klasser: `card`, `card-interactive`, `btn`, `btn-primary`, `btn-secondary`, `btn-danger`, `btn-icon`, `btn-sm`, `tag`, `tag-accent`, `field`, `field-label`, `page-header`, `stack`, `row-inline`, `muted`, `spacer`, `empty-state`, `error-banner`, `validation-message`.
+  - Globala klasser: `card`, `card-interactive`, `btn`, `btn-primary`, `btn-secondary`, `btn-danger`, `btn-delete` (dämpad röd ✕-ikonknapp på listrader), `btn-icon`, `btn-sm`, `tag`, `tag-accent`, `field`, `field-label`, `page-header`, `stack`, `row-inline`, `muted`, `spacer`, `empty-state`, `error-banner`, `validation-message`.
   - Scoped CSS ska bara innehålla komponentspecifik layout.
 - Mobil först. Tillgänglighet är ett krav: `aria-label` på ikonknappar, `role`/`tabindex` på klickbara ytor, `aria-modal` på dialoger.
 - Formulär i appen är oftast handrullade (`@bind` + manuell validering med ett `errorMessage`-fält som visas i en `error-banner`) snarare än `EditForm`. Följ omgivande fils stil.

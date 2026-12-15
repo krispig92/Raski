@@ -84,6 +84,8 @@ public sealed class ShoppingListService(
             item.CarId = carState.GetValueOrDefault(item.IngredientId, "");
         }
 
+        AttachDrinkComments(items, [.. meals.SelectMany(m => m.Meal.Drinks), .. tripDrinks], registry);
+
         var drinkNames = drinkMeals
             .SelectMany(m => m.Ingredients)
             .Select(i => i.Name.Trim())
@@ -227,6 +229,29 @@ public sealed class ShoppingListService(
     {
         await interop.DeleteDocumentAsync($"{ExtrasPath(tripId)}/{extraId}", ct);
         await interop.DeleteDocumentAsync($"{StatePath(tripId)}/{ExtraStateKey(extraId)}", ct);
+    }
+
+    private static void AttachDrinkComments(
+        IEnumerable<ShoppingListItem> items,
+        IEnumerable<MealDrink> drinks,
+        IReadOnlyDictionary<string, Ingredient> registry)
+    {
+        // Resolved the same way as the drink rows, so a comment lands on the row its drink was summed into.
+        var comments = drinks
+            .Where(d => !string.IsNullOrWhiteSpace(d.Name) && !string.IsNullOrWhiteSpace(d.Comment))
+            .GroupBy(
+                d => ShoppingListAggregator.ResolveKey(new MealIngredient { IngredientId = d.IngredientId, Name = d.Name }, registry),
+                d => d.Comment.Trim(),
+                StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Distinct(StringComparer.CurrentCultureIgnoreCase).ToList(), StringComparer.Ordinal);
+
+        foreach (var item in items)
+        {
+            if (comments.TryGetValue(item.IngredientId, out var itemComments))
+            {
+                item.Comments = itemComments;
+            }
+        }
     }
 
     private static Meal DrinksAsMeal(string title, IEnumerable<MealDrink> drinks, Meal? owner = null) => new()

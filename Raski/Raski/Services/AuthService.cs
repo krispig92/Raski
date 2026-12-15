@@ -1,21 +1,31 @@
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using Raski.Models;
 using Raski.Services.Firebase;
 
 namespace Raski.Services;
 
-public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncDisposable
+// The error reporting service depends on this one, so background failures are logged instead;
+// ErrorReportingLoggerProvider forwards them to /admin/fel.
+public sealed class AuthService(FirebaseInterop interop, ILogger<AuthService> logger) : IAuthService, IAsyncDisposable
 {
     private DotNetObjectReference<AuthService>? _selfRef;
     private string? _listenerHandle;
     private bool _initialized;
 
+    // Bumped on every auth state change so background work for an earlier user is discarded.
+    private int _signInGeneration;
+
     public UserProfile? Current { get; private set; }
 
     public bool IsInitialized { get; private set; }
 
+    public bool IsProfileConfirmed { get; private set; }
+
     public event Action? StateChanged;
+
+    public event Action? MembershipsChanged;
 
     public async Task InitializeAsync(CancellationToken ct = default)
     {
@@ -41,22 +51,60 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
             "listenToAuthState", ct, _selfRef, nameof(OnAuthStateChangedAsync));
     }
 
+    /// <summary>
+    /// Lets the user in as soon as the profile is known: from the local cache for a returning user,
+    /// otherwise from the server. Saving the profile and claiming invitations run afterwards.
+    /// </summary>
     [JSInvokable]
     public async Task OnAuthStateChangedAsync(FirebaseUser? user)
     {
+        var generation = ++_signInGeneration;
+        IsProfileConfirmed = false;
+
         if (user is null)
         {
             Current = null;
-        }
-        else
-        {
-            Current = await EnsureUserDocumentAsync(user);
-            await ClaimInviteAsync(Current);
-            await ClaimPendingMembershipsAsync(Current);
+            Publish();
+            return;
         }
 
-        IsInitialized = true;
-        StateChanged?.Invoke();
+        var cached = await interop.GetCachedDocumentAsync<UserDocument>(UserPath(user));
+        var cachedProfile = cached is null ? null : BuildProfile(user, cached);
+
+        if (generation != _signInGeneration)
+        {
+            return;
+        }
+
+        // A cache that asks for onboarding may be stale from another device, so the server decides.
+        if (cachedProfile is { NeedsOnboarding: false })
+        {
+            Current = cachedProfile;
+            await interop.MarkStartupAsync("profil från cache");
+            Publish();
+            _ = CompleteSignInAsync(user, generation, confirmed: null);
+            return;
+        }
+
+        var existing = await interop.GetDocumentAsync<UserDocument>(UserPath(user));
+        var profile = BuildProfile(user, existing);
+
+        if (existing is null)
+        {
+            // First sign-in: the document must exist before onboarding writes to it.
+            await SaveUserDocumentAsync(user, profile, isNew: true);
+        }
+
+        if (generation != _signInGeneration)
+        {
+            return;
+        }
+
+        Current = profile;
+        IsProfileConfirmed = true;
+        await interop.MarkStartupAsync("profil från server");
+        Publish();
+        _ = CompleteSignInAsync(user, generation, confirmed: existing is null ? null : profile);
     }
 
     public Task SignInWithGoogleAsync() =>
@@ -68,6 +116,8 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
     public async Task SignOutAsync()
     {
         await interop.InvokeVoidAsync("signOut", CancellationToken.None);
+        _signInGeneration++;
+        IsProfileConfirmed = false;
         Current = null;
         StateChanged?.Invoke();
     }
@@ -83,27 +133,103 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
         StateChanged?.Invoke();
     }
 
-    /// <summary>Creates users/{uid} on first sign-in and refreshes the denormalized profile fields.</summary>
-    private async Task<UserProfile> EnsureUserDocumentAsync(FirebaseUser user)
+    private void Publish()
     {
-        var existing = await interop.GetDocumentAsync<UserDocument>($"users/{user.Uid}");
+        IsInitialized = true;
+        StateChanged?.Invoke();
+    }
 
-        var profile = new UserProfile
+    private static string UserPath(FirebaseUser user) => $"users/{user.Uid}";
+
+    /// <summary>
+    /// Runs after the user is let in. <paramref name="confirmed"/> is the profile already read from
+    /// the server, or null when it still has to be read (cached profile) or was just created.
+    /// </summary>
+    private async Task CompleteSignInAsync(FirebaseUser user, int generation, UserProfile? confirmed)
+    {
+        try
         {
-            Uid = user.Uid,
-            DisplayName = string.IsNullOrWhiteSpace(user.DisplayName) ? user.Email : user.DisplayName,
-            Email = user.Email,
-            PhotoUrl = user.PhotoUrl,
-            Theme = ThemeOptions.IsValid(existing?.Theme) ? existing!.Theme! : ThemeOptions.System,
-            // Only another global admin may set this flag, so it is read-only here.
-            IsGlobalAdmin = existing?.IsGlobalAdmin ?? false,
-            Allergies = AllergyNames.Distinct(existing?.Allergies),
-            Phone = existing?.Phone ?? "",
-            OnboardingCompleted = existing is not null && (existing.OnboardingCompleted ?? true),
-            OnboardingVersion = existing?.OnboardingVersion ?? 1,
-            LastSeenVersion = existing?.LastSeenVersion
-        };
+            if (!IsProfileConfirmed)
+            {
+                var existing = await interop.GetDocumentAsync<UserDocument>(UserPath(user));
 
+                if (generation != _signInGeneration || Current is null)
+                {
+                    return;
+                }
+
+                confirmed = BuildProfile(user, existing);
+                CopyStoredFields(confirmed, Current);
+                IsProfileConfirmed = true;
+                await interop.MarkStartupAsync("profil bekräftad");
+                StateChanged?.Invoke();
+
+                if (existing is null)
+                {
+                    await SaveUserDocumentAsync(user, confirmed, isNew: true);
+                    confirmed = null;
+                }
+            }
+
+            if (confirmed is not null)
+            {
+                await SaveUserDocumentAsync(user, confirmed, isNew: false);
+                await interop.MarkStartupAsync("profil sparad");
+            }
+
+            if (generation != _signInGeneration || Current is null)
+            {
+                return;
+            }
+
+            var joinedByInvite = await ClaimInviteAsync(Current);
+            var joinedPending = await ClaimPendingMembershipsAsync(Current);
+            await interop.MarkStartupAsync("inbjudningar");
+
+            if ((joinedByInvite || joinedPending) && generation == _signInGeneration)
+            {
+                MembershipsChanged?.Invoke();
+            }
+
+            await interop.LogStartupAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not JSDisconnectedException)
+        {
+            logger.LogError(ex, "Kunde inte slutföra inloggningen i bakgrunden.");
+        }
+    }
+
+    private static UserProfile BuildProfile(FirebaseUser user, UserDocument? existing)
+    {
+        var profile = existing?.ToModel() ?? new UserProfile { OnboardingVersion = 1 };
+
+        profile.Uid = user.Uid;
+        profile.DisplayName = string.IsNullOrWhiteSpace(user.DisplayName) ? user.Email : user.DisplayName;
+        profile.Email = user.Email;
+        profile.PhotoUrl = user.PhotoUrl;
+        profile.OnboardingCompleted = existing is not null && (existing.OnboardingCompleted ?? true);
+
+        return profile;
+    }
+
+    // Updates the profile in place, since components may hold on to the instance.
+    private static void CopyStoredFields(UserProfile from, UserProfile to)
+    {
+        to.Theme = from.Theme;
+        to.Phone = from.Phone;
+        to.IsGlobalAdmin = from.IsGlobalAdmin;
+        to.Allergies = from.Allergies;
+        to.Alcohol = from.Alcohol;
+        to.OnboardingCompleted = from.OnboardingCompleted;
+        to.OnboardingVersion = from.OnboardingVersion;
+        to.LastSeenVersion = from.LastSeenVersion;
+        to.CreatedAt = from.CreatedAt;
+        to.LastLoginAt = from.LastLoginAt;
+    }
+
+    /// <summary>Creates users/{uid} on first sign-in and refreshes the denormalized profile fields.</summary>
+    private Task SaveUserDocumentAsync(FirebaseUser user, UserProfile profile, bool isNew)
+    {
         // Built as a dictionary so createdAt is only written once; a null value
         // would otherwise clear the existing field on a merging write.
         var data = new Dictionary<string, object?>
@@ -116,15 +242,13 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
             ["updatedAt"] = FirestoreFormat.UtcNow()
         };
 
-        if (existing is null)
+        if (isNew)
         {
             data["createdAt"] = FirestoreFormat.UtcNow();
             data["onboardingCompleted"] = false;
         }
 
-        await interop.SetDocumentAsync($"users/{user.Uid}", data);
-
-        return profile;
+        return interop.SetDocumentAsync(UserPath(user), data);
     }
 
     /// <summary>
@@ -132,14 +256,15 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
     /// email address under invites/{email}/trips/{tripId}. On first sign-in the invited
     /// user adds their own uid to the trip, which the rules permit while the invite exists.
     /// </summary>
-    private async Task ClaimInviteAsync(UserProfile profile)
+    private async Task<bool> ClaimInviteAsync(UserProfile profile)
     {
         if (string.IsNullOrWhiteSpace(profile.Email))
         {
-            return;
+            return false;
         }
 
         var emailKey = profile.Email.ToLowerInvariant();
+        var joined = false;
 
         try
         {
@@ -160,6 +285,8 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
                 // memberUids drives the "my trips" array-contains query and the security rules.
                 await interop.AddToArrayAsync($"trips/{invite.TripId}", "memberUids", profile.Uid);
 
+                joined = true;
+
                 await interop.DeleteDocumentAsync($"invites/{emailKey}/trips/{invite.Id}");
             }
         }
@@ -167,6 +294,8 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
         {
             // Invitations are best-effort; a rules rejection must not block sign-in.
         }
+
+        return joined;
     }
 
     /// <summary>
@@ -174,15 +303,16 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
     /// and listed in the trip's pendingEmails. On sign-in the user joins each such trip, takes
     /// over the pending member document and any responsibilities assigned to it.
     /// </summary>
-    private async Task ClaimPendingMembershipsAsync(UserProfile profile)
+    private async Task<bool> ClaimPendingMembershipsAsync(UserProfile profile)
     {
         if (string.IsNullOrWhiteSpace(profile.Email))
         {
-            return;
+            return false;
         }
 
         var emailKey = profile.Email.ToLowerInvariant();
         var pendingId = TripMember.PendingId(emailKey);
+        var joined = false;
 
         List<TripDocument> trips;
 
@@ -195,7 +325,7 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
         }
         catch (JSException)
         {
-            return;
+            return false;
         }
 
         foreach (var trip in trips.Where(t => string.IsNullOrEmpty(t.DeletedAt)))
@@ -204,6 +334,7 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
             {
                 // Joining first grants member access to the rest of the trip.
                 await interop.AddToArrayAsync($"trips/{trip.Id}", "memberUids", profile.Uid);
+                joined = true;
 
                 await interop.SetDocumentAsync($"trips/{trip.Id}/members/{profile.Uid}", new
                 {
@@ -225,6 +356,8 @@ public sealed class AuthService(FirebaseInterop interop) : IAuthService, IAsyncD
                 // Best-effort per trip; a failure must not block sign-in or other trips.
             }
         }
+
+        return joined;
     }
 
     private async Task ReassignResponsibilitiesAsync<T>(string collectionPath, Func<T, string> idOf, string fromUid, string toUid, string? toName)

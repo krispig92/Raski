@@ -14,12 +14,21 @@ public enum ErrorSource
     JavaScript
 }
 
+public enum ErrorCategory
+{
+    App,
+
+    /// <summary>A request that never reached the server, e.g. while wifi or VPN reconnects. Says nothing about Raski.</summary>
+    Network
+}
+
 /// <summary>One occurrence of an error, as stored in <c>errorReports</c>.</summary>
 public sealed class ErrorReport
 {
     public string Id { get; set; } = "";
     public string Fingerprint { get; set; } = "";
     public ErrorSource Source { get; set; }
+    public ErrorCategory Category { get; set; }
     public string Type { get; set; } = "";
     public string Message { get; set; } = "";
     public string Stack { get; set; } = "";
@@ -40,6 +49,7 @@ public sealed class ErrorGroup
 
     public ErrorReport Latest => Occurrences[0];
     public int Count => Occurrences.Count;
+    public bool IsNetwork => Latest.Category == ErrorCategory.Network;
     public int UserCount => Occurrences.Select(o => o.Uid).Distinct().Count();
     public DateTimeOffset? FirstSeen => Occurrences[^1].CreatedAt;
     public DateTimeOffset? LastSeen => Latest.CreatedAt;

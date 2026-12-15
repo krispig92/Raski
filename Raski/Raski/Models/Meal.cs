@@ -138,6 +138,7 @@ public sealed class MealDrink
     public string Quantity { get; set; } = "";
     public string Unit { get; set; } = "";
     public string Url { get; set; } = "";
+    public string Comment { get; set; } = "";
 }
 
 public sealed class MealIngredient

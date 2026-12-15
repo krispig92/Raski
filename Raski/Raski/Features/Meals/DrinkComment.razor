@@ -1,0 +1,8 @@
+@if (!string.IsNullOrWhiteSpace(Comment))
+{
+    <span class="drink-comment"><LinkifiedText Text="@Comment" /></span>
+}
+
+@code {
+    [Parameter] public string? Comment { get; set; }
+}

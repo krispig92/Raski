@@ -7,6 +7,10 @@
 <section class="card bring-card" aria-labelledby="@HeadingId">
     <div class="bring-header">
         <h2 id="@HeadingId">@Title</h2>
+        @if (items.Any(IsMine))
+        {
+            <span class="tag tag-accent">Du tar med</span>
+        }
         @HeaderContent
     </div>
     @if (!string.IsNullOrWhiteSpace(Description))
@@ -34,69 +38,75 @@
             <ul class="bring-list">
                 @foreach (var item in items)
                 {
-                    <li class="bring-item @(item.HasResponsible ? "" : "unassigned")">
-                        @if (editing is not null && editing.Id == item.Id)
-                        {
+                    @if (editing is not null && editing.Id == item.Id)
+                    {
+                        <li class="bring-item editing">
                             @EditorFields(editing, $"edit-{item.Id}")
-                            <div class="row-inline actions">
+                            <div class="row-inline edit-actions">
                                 <button type="button" class="btn btn-primary btn-sm" disabled="@isSaving" @onclick="SaveEditAsync">
                                     @(isSaving ? "Sparar…" : "Spara")
                                 </button>
                                 <button type="button" class="btn btn-secondary btn-sm" @onclick="CancelEdit">Avbryt</button>
-                            </div>
-                        }
-                        else
-                        {
-                            <span class="bring-info">
-                                <strong>@item.Name</strong>
-                                @if (item.Quantity > 1)
-                                {
-                                    <span class="muted"> × @item.Quantity</span>
-                                }
-                                @if (item.HasResponsible)
-                                {
-                                    <span class="muted">Ansvarig: @ResponsibleDisplay(item)</span>
-                                }
-                                else
-                                {
-                                    <span class="tag tag-accent">Ingen ansvarig</span>
-                                }
-                            </span>
-
-                            <span class="row-inline bring-actions">
-                                @if (CurrentUser is not null && item.ResponsibleUid != CurrentUser.Uid)
-                                {
-                                    <button type="button"
-                                            class="btn btn-secondary btn-sm"
-                                            aria-label="@($"Jag tar med {item.Name}")"
-                                            disabled="@isSaving"
-                                            @onclick="() => TakeAsync(item)">
-                                        Jag tar med
-                                    </button>
-                                }
+                                <span class="spacer"></span>
                                 <button type="button"
                                         class="btn btn-secondary btn-sm"
-                                        aria-label="@($"Lägg till {item.Name} på inköpslista")"
                                         disabled="@isSaving"
                                         @onclick="() => MoveToShoppingListAsync(item)">
-                                    Lägg till på inköpslista
+                                    Lägg på inköpslistan
                                 </button>
-                                <button type="button"
-                                        class="btn btn-secondary btn-sm"
-                                        aria-label="@($"Redigera {item.Name}")"
-                                        @onclick="() => StartEdit(item)">
-                                    Redigera
-                                </button>
-                                <button type="button"
-                                        class="btn btn-danger btn-sm"
-                                        aria-label="@($"Ta bort {item.Name}")"
-                                        disabled="@isSaving"
-                                        @onclick="() => deleting = item">
-                                    Ta bort
-                                </button>
-                            </span>
-                        }
-                    </li>
+                            </div>
+                        </li>
+                    }
+                    else
+                    {
+                        @* Tapping the row edits, like a meal opens; the ✎ button is the keyboard path. *@
+                        <li class="bring-item @(IsMine(item) ? "is-mine" : "")" @onclick="() => StartEdit(item)">
+                            <div class="bring-head">
+                                <p class="bring-title">
+                                    @item.Name
+                                    @if (item.Quantity > 1)
+                                    {
+                                        <span class="muted"> × @item.Quantity</span>
+                                    }
+                                </p>
+                                <div class="bring-actions">
+                                    <button type="button"
+                                            class="btn btn-icon btn-sm"
+                                            aria-label="@($"Redigera {item.Name}")"
+                                            @onclick="() => StartEdit(item)"
+                                            @onclick:stopPropagation="true">✎</button>
+                                    <button type="button"
+                                            class="btn btn-icon btn-sm btn-delete"
+                                            aria-label="@($"Ta bort {item.Name}")"
+                                            disabled="@isSaving"
+                                            @onclick="() => deleting = item"
+                                            @onclick:stopPropagation="true">✕</button>
+                                </div>
+                            </div>
+
+                            @if (item.HasResponsible)
+                            {
+                                <p class="muted">Ansvarig: @ResponsibleDisplay(item)</p>
+                            }
+                            else
+                            {
+                                <p class="row-inline unassigned-line">
+                                    <span class="tag tag-accent">Ingen ansvarig</span>
+                                    @if (CurrentUser is not null)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm"
+                                                aria-label="@($"Jag tar med {item.Name}")"
+                                                disabled="@isSaving"
+                                                @onclick="() => TakeAsync(item)"
+                                                @onclick:stopPropagation="true">
+                                            Jag tar med
+                                        </button>
+                                    }
+                                </p>
+                            }
+                        </li>
+                    }
                 }
             </ul>
         }
@@ -146,6 +156,9 @@
 
     [Parameter] public EventCallback OnMovedToShoppingList { get; set; }
 
+    /// <summary>Raised with the items the current user or their household brings, whenever the list changes.</summary>
+    [Parameter] public EventCallback<IReadOnlyList<BringItem>> OnMineChanged { get; set; }
+
     /// <summary>Bumped by the parent when items were added elsewhere so the list reloads.</summary>
     [Parameter] public int RefreshKey { get; set; }
 
@@ -170,6 +183,7 @@
     private List<BringItem> items = [];
     private List<TripMember> members = [];
     private IReadOnlyList<ResponsibleOption> responsibleOptions = [];
+    private HashSet<string> myKeys = [];
     private ItemForm draft = new();
     private ItemForm? editing;
     private BringItem? deleting;
@@ -199,7 +213,9 @@
 
             members = [.. (await membersTask).OrderBy(m => m.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
             items = [.. (await itemsTask).Where(i => i.SectionId == SectionId)];
-            responsibleOptions = await LoadResponsibleOptionsAsync();
+            SortItems();
+            await LoadResponsibleAsync();
+            await NotifyMineAsync();
         }
         catch (Exception ex)
         {
@@ -273,19 +289,31 @@
         return item.ResponsibleName;
     }
 
-    private async Task<IReadOnlyList<ResponsibleOption>> LoadResponsibleOptionsAsync()
+    private bool IsMine(BringItem item) =>
+        !string.IsNullOrEmpty(item.ResponsibleUid) && myKeys.Contains(item.ResponsibleUid);
+
+    private Task NotifyMineAsync() => OnMineChanged.InvokeAsync([.. items.Where(IsMine)]);
+
+    private async Task LoadResponsibleAsync()
     {
+        IReadOnlyList<Household> households;
         try
         {
-            var households = await HouseholdService.GetForMembersAsync(members.Select(m => m.Uid));
-            return ResponsibleOptions.Build(members, households);
+            households = await HouseholdService.GetForMembersAsync(members.Select(m => m.Uid));
         }
         catch (Exception ex)
         {
             ErrorReporting.Report(ex);
             // Members alone are still useful if households can't be read.
-            return ResponsibleOptions.Build(members, []);
+            households = [];
         }
+
+        responsibleOptions = ResponsibleOptions.Build(members, households);
+
+        var uid = CurrentUser?.Uid;
+        myKeys = string.IsNullOrEmpty(uid)
+            ? []
+            : ResponsibleOptions.KeysFor(uid, households.FirstOrDefault(h => h.MemberUids.Contains(uid)));
     }
 
     private BringItem ToItem(ItemForm form)
@@ -331,6 +359,14 @@
     }
 
     private void CancelEdit() => editing = null;
+
+    private void CloseEditorFor(BringItem item)
+    {
+        if (editing?.Id == item.Id)
+        {
+            editing = null;
+        }
+    }
 
     private async Task AddAsync()
     {
@@ -378,6 +414,12 @@
         });
     }
 
+    // Unassigned items first so it is obvious what still needs someone to bring it.
+    private void SortItems() =>
+        items = [.. items
+            .OrderBy(i => i.HasResponsible)
+            .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)];
+
     private async Task<bool> SaveAsync(BringItem item)
     {
         isSaving = true;
@@ -388,7 +430,8 @@
             item.Id = await BringItemService.SaveAsync(item);
             items.RemoveAll(i => i.Id == item.Id);
             items.Add(item);
-            items.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            SortItems();
+            await NotifyMineAsync();
             return true;
         }
         catch (Exception ex)
@@ -413,6 +456,8 @@
             await ShoppingListService.AddExtraAsync(Trip.Id, item.Name.Trim(), item.Quantity, "st", ExtraCategories.Other);
             await BringItemService.DeleteAsync(Trip.Id, item.Id);
             items.Remove(item);
+            CloseEditorFor(item);
+            await NotifyMineAsync();
             await OnMovedToShoppingList.InvokeAsync();
         }
         catch (Exception ex)
@@ -463,6 +508,8 @@
         {
             await BringItemService.DeleteAsync(Trip.Id, item.Id);
             items.Remove(item);
+            CloseEditorFor(item);
+            await NotifyMineAsync();
         }
         catch (Exception ex)
         {

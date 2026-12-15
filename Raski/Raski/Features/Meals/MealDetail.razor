@@ -67,6 +67,7 @@
                             {
                                 @drink.Name
                             }
+                            <DrinkComment Comment="@drink.Comment" />
                         </span>
                         @($"{drink.Quantity} {IngredientService.FormatUnit(drink.Unit, drink.Quantity)}".Trim())
                     </li>

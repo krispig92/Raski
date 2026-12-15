@@ -3,7 +3,7 @@
 }
 
 .day {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
 }
 
 .day-header {
@@ -11,9 +11,6 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    margin-bottom: var(--space-3);
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--border);
 }
 
 .day-header h3 {
@@ -34,8 +31,12 @@
     white-space: nowrap;
 }
 
+.day-body {
+    margin-top: var(--space-2);
+}
+
 .day-summary {
-    margin: 0 0 var(--space-3) 0;
+    margin: 0;
 }
 
 ul.day-summary {
@@ -50,28 +51,69 @@ ul.day-summary {
 }
 
 .no-meals {
-    margin: 0 0 var(--space-3) 0;
-}
-
-.meal {
-    margin-bottom: var(--space-3);
-    cursor: pointer;
-}
-
-.meal-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-bottom: var(--space-2);
-}
-
-.meal-head h4 {
     margin: 0;
 }
 
-.spacer {
+/* Meals are rows inside the day's card rather than cards of their own. The negative margin
+   lets the hover highlight reach a little past the text without touching the card's edge. */
+.meal {
+    margin: 0 calc(var(--space-2) * -1);
+    padding: var(--space-3) var(--space-2);
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+}
+
+/* A light hint, not a highlight: the "Ansvarig" line already says who cooks. */
+.meal.is-mine {
+    background: color-mix(in srgb, var(--accent) 4%, transparent);
+    box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Touch screens keep :hover after a tap, which left a meal looking selected on phones. */
+@media (hover: hover) and (pointer: fine) {
+    .meal:hover {
+        background: var(--surface-alt);
+    }
+
+    .meal.is-mine:hover {
+        background: color-mix(in srgb, var(--accent) 9%, transparent);
+    }
+}
+
+.meal > p {
+    margin: var(--space-1) 0 0;
+}
+
+/* The buttons never wrap: a long title wraps inside .meal-title instead. */
+.meal-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+
+.meal-title {
     flex: 1 1 auto;
+    min-width: 0;
+}
+
+.meal-title h4 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.meal-meta {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.meal-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: var(--space-1);
 }
 
 .backdrop {
@@ -88,13 +130,4 @@ ul.day-summary {
 
 .dialog {
     width: min(32rem, 100%);
-}
-
-.ingredient-tags {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: var(--space-2) 0 0 0;
-    padding: 0;
 }

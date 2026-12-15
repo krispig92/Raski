@@ -38,6 +38,7 @@
                             <span class="item-text">
                                 <DrinkName Drink="drink" />
                                 <span class="muted">@FormatAmount(drink.Quantity, drink.Unit)</span>
+                                <DrinkComment Comment="@drink.Comment" />
                             </span>
                             <button type="button"
                                     class="btn btn-icon btn-sm"
@@ -95,6 +96,14 @@
                            @bind:event="oninput" />
                 </div>
 
+                <div class="field comment">
+                    <input type="text"
+                           aria-label="Kommentar för ny dryck"
+                           placeholder="Kommentar (valfritt)"
+                           @bind="newDrink.Comment"
+                           @bind:event="oninput" />
+                </div>
+
                 <button type="button" class="btn btn-secondary add" @onclick="AddDrink">Lägg till</button>
             </div>
 
@@ -135,6 +144,7 @@
                     <li>
                         <DrinkName Drink="drink" />
                         <span>@FormatAmount(drink.Quantity, drink.Unit)</span>
+                        <DrinkComment Comment="@drink.Comment" />
                     </li>
                 }
             </ul>
@@ -224,6 +234,14 @@
                        inputmode="url"
                        placeholder="T.ex. till Systembolaget"
                        @bind="editDrink.Url"
+                       @bind:event="oninput" />
+            </label>
+
+            <label>
+                <span class="field-label">Kommentar (valfritt)</span>
+                <input type="text"
+                       placeholder="T.ex. köps på Systembolaget i Sälen"
+                       @bind="editDrink.Comment"
                        @bind:event="oninput" />
             </label>
 
@@ -359,7 +377,8 @@
             Name = d.Name,
             Quantity = d.Quantity,
             Unit = d.Unit,
-            Url = d.Url
+            Url = d.Url,
+            Comment = d.Comment
         }));
 
         newDrink = new MealDrink();
@@ -389,8 +408,8 @@
 
     // Text in the add fields counts as a change too, since "Avbryt" would lose it.
     private string EditState() =>
-        string.Join('\n', rows.Select(d => $"{d.Name}|{d.Quantity}|{d.Unit}|{d.Url}"))
-        + $"\n+{newDrink.Name}|{newDrink.Quantity}|{newDrink.Unit}|{newDrink.Url}";
+        string.Join('\n', rows.Select(d => $"{d.Name}|{d.Quantity}|{d.Unit}|{d.Url}|{d.Comment}"))
+        + $"\n+{newDrink.Name}|{newDrink.Quantity}|{newDrink.Unit}|{newDrink.Url}|{newDrink.Comment}";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -446,7 +465,8 @@
             Name = drink.Name,
             Quantity = drink.Quantity,
             Unit = drink.Unit,
-            Url = drink.Url
+            Url = drink.Url,
+            Comment = drink.Comment
         };
         editError = null;
         focusEditDialog = true;
@@ -470,6 +490,7 @@
         drink.Quantity = editDrink.Quantity;
         drink.Unit = editDrink.Unit;
         drink.Url = editDrink.Url.Trim();
+        drink.Comment = editDrink.Comment.Trim();
         CancelEditDrink();
     }
 
@@ -559,7 +580,8 @@
                 Name = d.Name.Trim(),
                 Quantity = d.Quantity.Trim(),
                 Unit = d.Unit.Trim(),
-                Url = d.Url.Trim()
+                Url = d.Url.Trim(),
+                Comment = d.Comment.Trim()
             })
             .ToList();
 

@@ -12,6 +12,7 @@
             Fel som har uppstått i appen, vanligast först. Ett tillfälle är en användning av appen
             där felet inträffade, även om det hände flera gånger. Markera ett fel som åtgärdat när
             rättningen är släppt. Det visas igen om det dyker upp i den versionen eller en senare.
+            Nätverksfel beror på användarens anslutning och visas för sig.
         </p>
     </div>
 </div>
@@ -52,6 +53,7 @@ else
             <span>Visa</span>
             <select @bind="statusFilter">
                 <option value="@StatusFilter.Open">Ej åtgärdade</option>
+                <option value="@StatusFilter.Network">Nätverksfel</option>
                 <option value="@StatusFilter.Resolved">Åtgärdade</option>
                 <option value="@StatusFilter.All">Alla</option>
             </select>
@@ -70,17 +72,26 @@ else
     else
     {
         var visible = VisibleGroups();
+        var hiddenNetwork = statusFilter == StatusFilter.Open ? HiddenNetworkGroups() : 0;
 
         if (visible.Count == 0)
         {
             <div class="empty-state card">
                 <p>@(groups.Count == 0 ? "Inga fel under perioden." : "Inga fel matchar filtret.")</p>
+                @if (hiddenNetwork > 0)
+                {
+                    <p class="muted">@hiddenNetwork nätverksfel finns under Visa: Nätverksfel.</p>
+                }
             </div>
         }
         else
         {
             <p class="muted" aria-live="polite">
                 @Plural(visible.Count, "fel", "fel") · @Plural(visible.Sum(g => g.Count), "tillfälle", "tillfällen")
+                @if (hiddenNetwork > 0)
+                {
+                    <text> · @hiddenNetwork nätverksfel visas inte</text>
+                }
             </p>
 
             <ul class="error-list">
@@ -94,6 +105,10 @@ else
 
                         <div class="row-inline">
                             <span class="tag">@SourceLabel(latest.Source)</span>
+                            @if (group.IsNetwork)
+                            {
+                                <span class="tag">Nätverksfel</span>
+                            }
                             @if (group.IsRecurring)
                             {
                                 <span class="tag tag-accent">Har kommit tillbaka</span>
@@ -204,6 +219,7 @@ else
     private enum StatusFilter
     {
         Open,
+        Network,
         Resolved,
         All
     }
@@ -287,27 +303,26 @@ else
         }
     }
 
-    private List<ErrorGroup> VisibleGroups()
+    // Network errors depend on the user's connection, not on Raski, so they are not counted as open.
+    private List<ErrorGroup> VisibleGroups() => statusFilter switch
     {
-        IEnumerable<ErrorGroup> result = groups;
+        StatusFilter.Open => [.. GroupsInVersion().Where(g => !g.IsResolved && !g.IsNetwork)],
+        StatusFilter.Network => [.. GroupsInVersion().Where(g => g.IsNetwork)],
+        StatusFilter.Resolved => [.. GroupsInVersion().Where(g => g.IsResolved)],
+        _ => [.. GroupsInVersion()]
+    };
 
-        if (selectedVersion.Length > 0)
-        {
-            result = result
+    private int HiddenNetworkGroups() => GroupsInVersion().Count(g => !g.IsResolved && g.IsNetwork);
+
+    private IEnumerable<ErrorGroup> GroupsInVersion() =>
+        selectedVersion.Length == 0
+            ? groups
+            : groups
                 .Select(g => g.Occurrences.Where(o => o.Version == selectedVersion).ToList() is { Count: > 0 } occurrences
                     ? new ErrorGroup { Fingerprint = g.Fingerprint, Occurrences = occurrences, Resolution = g.Resolution }
                     : null)
                 .OfType<ErrorGroup>()
                 .OrderByDescending(g => g.Count);
-        }
-
-        return statusFilter switch
-        {
-            StatusFilter.Open => [.. result.Where(g => !g.IsResolved)],
-            StatusFilter.Resolved => [.. result.Where(g => g.IsResolved)],
-            _ => [.. result]
-        };
-    }
 
     private async Task ResolveAsync(ErrorGroup group)
     {

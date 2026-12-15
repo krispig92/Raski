@@ -22,18 +22,25 @@
 | [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | Idé | – | 2026-12-06 |
 | [B-099](items/B-099-bugg-reducerad-rorelse-galler-aldrig.md) | Bugg: Reducerad rörelse gäller aldrig | Bugg | Idé | – | 2026-12-07 |
 | [B-103](items/B-103-planera-matforslag-pa-befintlig-maltid.md) | Planera matförslag på en befintlig måltid | Patch | Idé | – | 2026-12-11 |
-| [B-104](items/B-104-kommentar-pa-drycker.md) | Kommentar på drycker | Patch | Idé | – | 2026-12-11 |
 | [B-105](items/B-105-barn-i-frukostberakningen.md) | Barn i frukostberäkningen | Patch | Idé | – | 2026-12-11 |
 | [B-106](items/B-106-mangd-per-person-for-fika-och-ovrigt.md) | Mängd per person för fika och övrigt | Funktion | Idé | – | 2026-12-11 |
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
-| [B-114](items/B-114-dra-och-slapp-ingredienser-i-frukosten.md) | Dra och släpp ingredienser i frukosten | Patch | Idé | – | 2026-12-11 |
-| [B-124](items/B-124-felinsamling-med-adminvy.md) | Felinsamling med adminvy | Utveckling | Pågår | – | 2026-12-13 |
 
 ## Klara
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
+| [B-104](items/B-104-kommentar-pa-drycker.md) | Kommentar på drycker | Patch | – | 2026-12-15 | 1.2.3 |
+| [B-126](items/B-126-automatisk-kontroll-av-sarbara-paket.md) | Automatisk kontroll av sårbara paket | Utveckling | – | 2026-12-15 | 1.2.3 |
+| [B-131](items/B-131-meddelande-nar-appen-inte-kan-starta-utan-anslutning.md) | Meddelande när appen inte kan starta utan anslutning | Patch | – | 2026-12-15 | 1.2.3 |
+| [B-130](items/B-130-mark-startfel-fran-natverket-som-natverksfel.md) | Märk startfel från nätverket som nätverksfel | Utveckling | – | 2026-12-15 | 1.2.3 |
+| [B-129](items/B-129-bugg-inloggningen-tar-lang-tid.md) | Bugg: Inloggningen tar lång tid | Bugg | – | 2026-12-15 | 1.2.3 |
+| [B-128](items/B-128-saker-utan-ansvarig-overst-i-ta-med-hemifran.md) | Saker utan ansvarig överst i "Ta med hemifrån" | Patch | – | 2026-12-15 | 1.2.3 |
+| [B-127](items/B-127-dolj-ingredienserna-pa-maltidskorten.md) | Dölj ingredienserna på måltidskorten | Patch | – | 2026-12-15 | 1.2.3 |
+| [B-114](items/B-114-dra-och-slapp-ingredienser-i-frukosten.md) | Dra och släpp ingredienser i frukosten | Patch | – | 2026-12-15 | 1.2.3 |
+| [B-125](items/B-125-uppdatera-aspnetcore-paket-for-sarbarhet.md) | Uppdatera ASP.NET Core-paketen för sårbarhetsvarning | Utveckling | – | 2026-12-15 | 1.2.3 |
+| [B-124](items/B-124-felinsamling-med-adminvy.md) | Felinsamling med adminvy | Utveckling | – | 2026-12-13 | 1.2.2 |
 | [B-123](items/B-123-osorterad-inkopslista-med-dryck-som-egen-rubrik.md) | Osorterad inköpslista med Dryck som egen rubrik | Patch | – | 2026-12-13 | 1.2.2 |
 | [B-122](items/B-122-kompaktare-ingrediensrader-pa-maltid.md) | Kompaktare ingrediensrader på måltid | Patch | – | 2026-12-13 | 1.2.2 |
 | [B-121](items/B-121-tydligare-hopfallda-dagar-under-maltider.md) | Tydligare hopfällda dagar under Måltider | Patch | – | 2026-12-13 | 1.2.2 |

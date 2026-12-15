@@ -6,6 +6,7 @@
 - **Skapad:** 2026-12-11
 - **Klar:** 2026-12-11
 - **Önskemål:** bh2WLqDzgn81OxXSz1vX
+- **Önskat av:** Siri Widstrand
 
 ## Beskrivning
 Från användarfeedback: "En sammanställning längst ner av inskickade önskemål, så att man

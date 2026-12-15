@@ -6,6 +6,7 @@
 - **Skapad:** 2026-12-11
 - **Klar:** 2026-12-11
 - **Önskemål:** RULk3aQuOCHQIAvY397z
+- **Önskat av:** Siri Widstrand
 
 ## Beskrivning
 Från användarfeedback: "Jag vill kunna dölja information i ex 'Förslag på mat' och ta fram om

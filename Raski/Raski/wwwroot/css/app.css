@@ -66,3 +66,27 @@
     .loading-progress-text:after {
         content: var(--blazor-load-percentage-text, "Laddar");
     }
+
+/* Start failed because the startup files could not be downloaded (B-131). */
+
+#start-offline {
+    position: absolute;
+    inset: 20vh var(--space-4) auto var(--space-4);
+    max-width: 24rem;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.start-offline-title {
+    font-size: 1.25rem;
+}
+
+.start-failed .loading-progress,
+.start-failed .loading-progress-text {
+    display: none;
+}
+
+/* Blazor shows its error bar inline (style="display: block"), so !important is needed. */
+.start-failed #blazor-error-ui {
+    display: none !important;
+}

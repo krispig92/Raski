@@ -5,6 +5,7 @@
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
 - **Önskemål:** anZEnYJJoqCx9PF9WSdj
+- **Önskat av:** Hanna Krispinsson
 
 ## Beskrivning
 Från användarfeedback: "Räkna barn upp till 5 år som 0,5 vuxen. Barn över 5 år som hel

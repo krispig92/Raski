@@ -5,6 +5,7 @@
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
 - **Önskemål:** s8VdUzWdJVQgS2anPYAF
+- **Önskat av:** Siri Widstrand
 
 ## Beskrivning
 Från användarfeedback: "När man planerar in en måltid från förslagen kan man inte välja att
