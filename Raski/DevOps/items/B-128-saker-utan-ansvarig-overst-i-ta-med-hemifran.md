@@ -1,6 +1,6 @@
 # B-128: Saker utan ansvarig överst i "Ta med hemifrån"
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-15

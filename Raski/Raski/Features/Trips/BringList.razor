@@ -199,6 +199,7 @@
 
             members = [.. (await membersTask).OrderBy(m => m.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
             items = [.. (await itemsTask).Where(i => i.SectionId == SectionId)];
+            SortItems();
             responsibleOptions = await LoadResponsibleOptionsAsync();
         }
         catch (Exception ex)
@@ -378,6 +379,12 @@
         });
     }
 
+    // Unassigned items first so it is obvious what still needs someone to bring it.
+    private void SortItems() =>
+        items = [.. items
+            .OrderBy(i => i.HasResponsible)
+            .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)];
+
     private async Task<bool> SaveAsync(BringItem item)
     {
         isSaving = true;
@@ -388,7 +395,7 @@
             item.Id = await BringItemService.SaveAsync(item);
             items.RemoveAll(i => i.Id == item.Id);
             items.Add(item);
-            items.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            SortItems();
             return true;
         }
         catch (Exception ex)
