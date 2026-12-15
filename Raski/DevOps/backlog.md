@@ -29,6 +29,8 @@
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
 | [B-126](items/B-126-automatisk-kontroll-av-sarbara-paket.md) | Automatisk kontroll av sårbara paket | Utveckling | Idé | – | 2026-12-13 |
 | [B-129](items/B-129-bugg-inloggningen-tar-lang-tid.md) | Bugg: Inloggningen tar lång tid | Bugg | Idé | – | 2026-12-15 |
+| [B-130](items/B-130-mark-startfel-fran-natverket-som-natverksfel.md) | Märk startfel från nätverket som nätverksfel | Utveckling | Idé | – | 2026-12-15 |
+| [B-131](items/B-131-meddelande-nar-appen-inte-kan-starta-utan-anslutning.md) | Meddelande när appen inte kan starta utan anslutning | Patch | Idé | – | 2026-12-15 |
 
 ## Klara
 
