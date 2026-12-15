@@ -28,13 +28,13 @@
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
 | [B-126](items/B-126-automatisk-kontroll-av-sarbara-paket.md) | Automatisk kontroll av sårbara paket | Utveckling | Idé | – | 2026-12-13 |
-| [B-127](items/B-127-dolj-ingredienserna-pa-maltidskorten.md) | Dölj ingredienserna på måltidskorten | Patch | Pågår | – | 2026-12-15 |
 | [B-128](items/B-128-saker-utan-ansvarig-overst-i-ta-med-hemifran.md) | Saker utan ansvarig överst i "Ta med hemifrån" | Patch | Idé | – | 2026-12-15 |
 
 ## Klara
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
+| [B-127](items/B-127-dolj-ingredienserna-pa-maltidskorten.md) | Dölj ingredienserna på måltidskorten | Patch | – | 2026-12-15 | |
 | [B-114](items/B-114-dra-och-slapp-ingredienser-i-frukosten.md) | Dra och släpp ingredienser i frukosten | Patch | – | 2026-12-15 | |
 | [B-125](items/B-125-uppdatera-aspnetcore-paket-for-sarbarhet.md) | Uppdatera ASP.NET Core-paketen för sårbarhetsvarning | Utveckling | – | 2026-12-15 | |
 | [B-124](items/B-124-felinsamling-med-adminvy.md) | Felinsamling med adminvy | Utveckling | – | 2026-12-13 | 1.2.2 |

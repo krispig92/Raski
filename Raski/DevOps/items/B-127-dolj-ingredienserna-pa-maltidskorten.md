@@ -1,9 +1,10 @@
 # B-127: Dölj ingredienserna på måltidskorten
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-15
+- **Klar:** 2026-12-15
 
 ## Beskrivning
 När man öppnar en dag under Måltider visar varje måltidskort alla ingredienser som taggar.
@@ -26,17 +27,17 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
 överblick, och kunna klicka på en måltid när jag vill se ingredienserna.
 
 ## Acceptanskriterier
-- [ ] Måltidskorten under en dag i Måltider visar inte längre ingredienserna.
-- [ ] Ansvarig och dryck visas som tidigare.
-- [ ] Typ och Recept står som en liten rad ovanför titeln.
-- [ ] Redigera och Ta bort är ikonknappar (✎ och ✕) med `aria-label` som innehåller måltidens namn.
-- [ ] ✕ är dämpat röd, inte lika skarp som `btn-danger`.
-- [ ] Knapparna står alltid bredvid varandra till höger om titeln, även när titeln är lång.
-- [ ] Varje dag är ett eget kort, både utfälld och hopfälld, och måltiderna är rader i kortet.
-- [ ] Hela måltidsraden går att klicka på och markeras när muspekaren är över den, men bara
+- [x] Måltidskorten under en dag i Måltider visar inte längre ingredienserna.
+- [x] Ansvarig och dryck visas som tidigare.
+- [x] Typ och Recept står som en liten rad ovanför titeln.
+- [x] Redigera och Ta bort är ikonknappar (✎ och ✕) med `aria-label` som innehåller måltidens namn.
+- [x] ✕ är dämpat röd, inte lika skarp som `btn-danger`.
+- [x] Knapparna står alltid bredvid varandra till höger om titeln, även när titeln är lång.
+- [x] Varje dag är ett eget kort, både utfälld och hopfälld, och måltiderna är rader i kortet.
+- [x] Hela måltidsraden går att klicka på och markeras när muspekaren är över den, men bara
   på enheter med mus. På telefonen markeras inte raden.
-- [ ] Ta bort frågar fortfarande om bekräftelse i en dialog.
-- [ ] Klick på måltiden öppnar popupen som fortfarande visar ingredienserna med mängder.
+- [x] Ta bort frågar fortfarande om bekräftelse i en dialog.
+- [x] Klick på måltiden öppnar popupen som fortfarande visar ingredienserna med mängder.
 
 ## Öppna frågor
 - Ska kortet visa antalet ingredienser (t.ex. "5 ingredienser") som en ledtråd? Inte med i
