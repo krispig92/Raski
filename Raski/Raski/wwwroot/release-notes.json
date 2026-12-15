@@ -1,4 +1,20 @@
 [
+  { "version": "1.2.3", "date": "2026-12-15",
+    "highlights": [
+      "Lugnare Måltider: varje dag är ett kort med måltiderna som rader, ingredienserna visas när du öppnar en måltid och dina egna måltider är markerade.",
+      "Tydligare Ta med hemifrån: det som ingen tar med står överst, och rutan Vem tar med visar det du själv tar med.",
+      "Snabbare start: appen visas direkt när du redan är inloggad.",
+      "Buggfixar och små förbättringar."
+    ],
+    "notes": [
+      "Under Måltider är varje dag ett kort med måltiderna som rader. Ingredienserna visas när du öppnar en måltid, och måltider du ansvarar för är svagt markerade.",
+      "Under Ta med hemifrån står saker som ingen tar med överst, och listan ser ut som måltiderna. Rutan Vem tar med visar det du själv tar med.",
+      "Ingredienserna i frukosten kan flyttas med drag och släpp efter ett tryck på Ändra ordning.",
+      "Drycker kan ha en kommentar, som också visas i inköpslistan.",
+      "Appen startar snabbare när du redan är inloggad.",
+      "Kan appen inte starta för att anslutningen saknas får du veta det, och appen startar om av sig själv när nätet är tillbaka."
+    ]
+  },
   { "version": "1.2.2", "date": "2026-12-13",
     "highlights": [
       "Bättre överblick under Måltider: när en dag är hopfälld ser du varje måltid på en egen rad och vem som ansvarar för den.",
