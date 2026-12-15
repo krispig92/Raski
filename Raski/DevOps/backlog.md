@@ -27,7 +27,7 @@
 | [B-106](items/B-106-mangd-per-person-for-fika-och-ovrigt.md) | Mängd per person för fika och övrigt | Funktion | Idé | – | 2026-12-11 |
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
-| [B-114](items/B-114-dra-och-slapp-ingredienser-i-frukosten.md) | Dra och släpp ingredienser i frukosten | Patch | Idé | – | 2026-12-11 |
+| [B-114](items/B-114-dra-och-slapp-ingredienser-i-frukosten.md) | Dra och släpp ingredienser i frukosten | Patch | Pågår | – | 2026-12-11 |
 | [B-126](items/B-126-automatisk-kontroll-av-sarbara-paket.md) | Automatisk kontroll av sårbara paket | Utveckling | Idé | – | 2026-12-13 |
 
 ## Klara

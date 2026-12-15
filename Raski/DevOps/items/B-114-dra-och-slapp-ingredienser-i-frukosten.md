@@ -1,6 +1,6 @@
 # B-114: Dra och släpp ingredienser i frukosten
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-11

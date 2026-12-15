@@ -1,8 +1,10 @@
 ﻿@inject IBreakfastService BreakfastService
 @inject IIngredientService IngredientService
 @inject IErrorReportingService ErrorReporting
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
-<section class="card breakfast" aria-labelledby="breakfast-heading">
+<section class="card breakfast" aria-labelledby="breakfast-heading" @ref="section">
     <div class="breakfast-header">
         <h2 id="breakfast-heading">Frukost</h2>
         @if (!isEditing && !isLoading)
@@ -23,10 +25,15 @@
 
             @if (rows.Count > 0)
             {
-                <ul class="item-list">
-                    @foreach (var row in rows)
+                <ul class="item-list" data-reorder-list="breakfast">
+                    @foreach (var (row, index) in rows.Select((r, i) => (r, i)))
                     {
-                        <li>
+                        <li @key="row">
+                            <button type="button"
+                                    class="btn btn-icon btn-sm"
+                                    data-reorder-handle
+                                    aria-label="@($"Flytta {row.Name}, rad {index + 1} av {rows.Count}")"
+                                    title="Dra eller använd pil upp och ner för att flytta">⋮⋮</button>
                             <span class="item-text">
                                 <span class="name">@row.Name</span>
                                 <span class="muted">@FormatRow(row)</span>
@@ -42,6 +49,7 @@
                         </li>
                     }
                 </ul>
+                <span class="visually-hidden" role="status">@reorderStatus</span>
             }
 
             @* No <form>: Enter picks a suggestion in AutoComplete and must not add the row as well. *@
@@ -263,6 +271,12 @@
     private bool isSaving;
     private string? errorMessage;
 
+    private ElementReference section;
+    private IJSObjectReference? reorderModule;
+    private IJSObjectReference? reorderHandle;
+    private DotNetObjectReference<BreakfastPanel>? selfRef;
+    private string reorderStatus = "";
+
     private const int CollapsedCount = 4;
 
     private bool IsCollapsed => !isExpanded && breakfast.Ingredients.Count > CollapsedCount;
@@ -312,6 +326,7 @@
 
         newIngredient = new IngredientRow();
         ingredientError = null;
+        reorderStatus = "";
         savedState = EditState();
         isEditing = true;
     }
@@ -342,6 +357,21 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            try
+            {
+                selfRef = DotNetObjectReference.Create(this);
+                reorderModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/reorder-interop.js");
+                reorderHandle = await reorderModule.InvokeAsync<IJSObjectReference>("init", section, selfRef);
+            }
+            catch (JSException ex)
+            {
+                // Editing still works without reordering.
+                ErrorReporting.Report(ex);
+            }
+        }
+
         // Focus inside the dialog so Escape reaches it and screen readers start there.
         if (focusEditDialog)
         {
@@ -417,6 +447,21 @@
         {
             CancelEditIngredient();
         }
+    }
+
+    [JSInvokable]
+    public void OnReorder(string list, int from, int to)
+    {
+        if (!isEditing || from < 0 || from >= rows.Count || to < 0 || to >= rows.Count || from == to)
+        {
+            return;
+        }
+
+        var row = rows[from];
+        rows.RemoveAt(from);
+        rows.Insert(to, row);
+        reorderStatus = $"{row.Name} flyttad till rad {to + 1} av {rows.Count}.";
+        StateHasChanged();
     }
 
     private string FormatRow(IngredientRow row) =>
@@ -519,4 +564,26 @@
 
     private static string FormatAmount(decimal amount) =>
         amount.ToString("0.##", Swedish);
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (reorderHandle is not null)
+            {
+                await reorderHandle.InvokeVoidAsync("dispose");
+                await reorderHandle.DisposeAsync();
+            }
+
+            if (reorderModule is not null)
+            {
+                await reorderModule.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+
+        selfRef?.Dispose();
+    }
 }
