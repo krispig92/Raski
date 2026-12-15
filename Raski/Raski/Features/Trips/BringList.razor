@@ -34,67 +34,69 @@
             <ul class="bring-list">
                 @foreach (var item in items)
                 {
-                    <li class="bring-item @(item.HasResponsible ? "" : "unassigned")">
+                    var isMine = IsMine(item);
+                    <li class="bring-item @(item.HasResponsible ? "" : "unassigned") @(isMine ? "is-mine" : "")">
                         @if (editing is not null && editing.Id == item.Id)
                         {
                             @EditorFields(editing, $"edit-{item.Id}")
-                            <div class="row-inline actions">
+                            <div class="row-inline edit-actions">
                                 <button type="button" class="btn btn-primary btn-sm" disabled="@isSaving" @onclick="SaveEditAsync">
                                     @(isSaving ? "Sparar…" : "Spara")
                                 </button>
                                 <button type="button" class="btn btn-secondary btn-sm" @onclick="CancelEdit">Avbryt</button>
-                            </div>
-                        }
-                        else
-                        {
-                            <span class="bring-info">
-                                <strong>@item.Name</strong>
-                                @if (item.Quantity > 1)
-                                {
-                                    <span class="muted"> × @item.Quantity</span>
-                                }
-                                @if (item.HasResponsible)
-                                {
-                                    <span class="muted">Ansvarig: @ResponsibleDisplay(item)</span>
-                                }
-                                else
-                                {
-                                    <span class="tag tag-accent">Ingen ansvarig</span>
-                                }
-                            </span>
-
-                            <span class="row-inline bring-actions">
-                                @if (CurrentUser is not null && item.ResponsibleUid != CurrentUser.Uid)
-                                {
-                                    <button type="button"
-                                            class="btn btn-secondary btn-sm"
-                                            aria-label="@($"Jag tar med {item.Name}")"
-                                            disabled="@isSaving"
-                                            @onclick="() => TakeAsync(item)">
-                                        Jag tar med
-                                    </button>
-                                }
+                                <span class="spacer"></span>
                                 <button type="button"
                                         class="btn btn-secondary btn-sm"
-                                        aria-label="@($"Lägg till {item.Name} på inköpslista")"
                                         disabled="@isSaving"
                                         @onclick="() => MoveToShoppingListAsync(item)">
-                                    Lägg till på inköpslista
-                                </button>
-                                <button type="button"
-                                        class="btn btn-secondary btn-sm"
-                                        aria-label="@($"Redigera {item.Name}")"
-                                        @onclick="() => StartEdit(item)">
-                                    Redigera
+                                    Lägg på inköpslistan
                                 </button>
                                 <button type="button"
                                         class="btn btn-danger btn-sm"
-                                        aria-label="@($"Ta bort {item.Name}")"
                                         disabled="@isSaving"
                                         @onclick="() => deleting = item">
                                     Ta bort
                                 </button>
-                            </span>
+                            </div>
+                        }
+                        else
+                        {
+                            var status = StatusText(item, isMine);
+                            <button type="button"
+                                    class="bring-info"
+                                    aria-label="@($"{item.Name}{QuantityText(item)}, {status}. Redigera")"
+                                    @onclick="() => StartEdit(item)">
+                                <span>
+                                    <strong>@item.Name</strong>
+                                    @if (item.Quantity > 1)
+                                    {
+                                        <span class="muted"> × @item.Quantity</span>
+                                    }
+                                </span>
+                                @if (!item.HasResponsible)
+                                {
+                                    <span class="tag tag-accent">@status</span>
+                                }
+                                else if (isMine)
+                                {
+                                    <span class="mine-label">@status</span>
+                                }
+                                else
+                                {
+                                    <span class="muted">@status</span>
+                                }
+                            </button>
+
+                            @if (CurrentUser is not null && !item.HasResponsible)
+                            {
+                                <button type="button"
+                                        class="btn btn-secondary btn-sm"
+                                        aria-label="@($"Jag tar med {item.Name}")"
+                                        disabled="@isSaving"
+                                        @onclick="() => TakeAsync(item)">
+                                    Jag tar med
+                                </button>
+                            }
                         }
                     </li>
                 }
@@ -170,6 +172,7 @@
     private List<BringItem> items = [];
     private List<TripMember> members = [];
     private IReadOnlyList<ResponsibleOption> responsibleOptions = [];
+    private HashSet<string> myKeys = [];
     private ItemForm draft = new();
     private ItemForm? editing;
     private BringItem? deleting;
@@ -200,7 +203,7 @@
             members = [.. (await membersTask).OrderBy(m => m.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
             items = [.. (await itemsTask).Where(i => i.SectionId == SectionId)];
             SortItems();
-            responsibleOptions = await LoadResponsibleOptionsAsync();
+            await LoadResponsibleAsync();
         }
         catch (Exception ex)
         {
@@ -274,19 +277,43 @@
         return item.ResponsibleName;
     }
 
-    private async Task<IReadOnlyList<ResponsibleOption>> LoadResponsibleOptionsAsync()
+    private bool IsMine(BringItem item) =>
+        !string.IsNullOrEmpty(item.ResponsibleUid) && myKeys.Contains(item.ResponsibleUid);
+
+    private string StatusText(BringItem item, bool isMine)
     {
+        if (!item.HasResponsible)
+        {
+            return "Ingen ansvarig";
+        }
+
+        return isMine && item.ResponsibleUid == CurrentUser?.Uid
+            ? "Du tar med"
+            : $"{ResponsibleDisplay(item)} tar med";
+    }
+
+    private static string QuantityText(BringItem item) => item.Quantity > 1 ? $" × {item.Quantity}" : "";
+
+    private async Task LoadResponsibleAsync()
+    {
+        IReadOnlyList<Household> households;
         try
         {
-            var households = await HouseholdService.GetForMembersAsync(members.Select(m => m.Uid));
-            return ResponsibleOptions.Build(members, households);
+            households = await HouseholdService.GetForMembersAsync(members.Select(m => m.Uid));
         }
         catch (Exception ex)
         {
             ErrorReporting.Report(ex);
             // Members alone are still useful if households can't be read.
-            return ResponsibleOptions.Build(members, []);
+            households = [];
         }
+
+        responsibleOptions = ResponsibleOptions.Build(members, households);
+
+        var uid = CurrentUser?.Uid;
+        myKeys = string.IsNullOrEmpty(uid)
+            ? []
+            : ResponsibleOptions.KeysFor(uid, households.FirstOrDefault(h => h.MemberUids.Contains(uid)));
     }
 
     private BringItem ToItem(ItemForm form)
@@ -332,6 +359,14 @@
     }
 
     private void CancelEdit() => editing = null;
+
+    private void CloseEditorFor(BringItem item)
+    {
+        if (editing?.Id == item.Id)
+        {
+            editing = null;
+        }
+    }
 
     private async Task AddAsync()
     {
@@ -420,6 +455,7 @@
             await ShoppingListService.AddExtraAsync(Trip.Id, item.Name.Trim(), item.Quantity, "st", ExtraCategories.Other);
             await BringItemService.DeleteAsync(Trip.Id, item.Id);
             items.Remove(item);
+            CloseEditorFor(item);
             await OnMovedToShoppingList.InvokeAsync();
         }
         catch (Exception ex)
@@ -470,6 +506,7 @@
         {
             await BringItemService.DeleteAsync(Trip.Id, item.Id);
             items.Remove(item);
+            CloseEditorFor(item);
         }
         catch (Exception ex)
         {

@@ -34,6 +34,12 @@
     border-left-color: var(--accent);
 }
 
+/* Light tint, like the user's own meals: "Du tar med" already says it in words. */
+.bring-item.is-mine {
+    background: color-mix(in srgb, var(--accent) 6%, var(--surface-alt));
+}
+
+/* The whole row opens the editor, so it is a button without button chrome. */
 .bring-info {
     display: flex;
     flex-direction: column;
@@ -41,11 +47,35 @@
     gap: var(--space-1);
     flex: 1 1 12rem;
     min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     overflow-wrap: anywhere;
+    cursor: pointer;
 }
 
-.bring-actions {
+.bring-info:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+}
+
+.mine-label {
+    font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .bring-info:hover strong {
+        text-decoration: underline;
+    }
+}
+
+.edit-actions {
     flex-wrap: wrap;
+    width: 100%;
 }
 
 .bring-form {
