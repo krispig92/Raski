@@ -37,17 +37,17 @@ behöver vänta på en spinner varje gång.
 - [ ] `getRedirectResult` körs bara när en inloggning med redirect faktiskt har startats.
 - [ ] Spinnern "Loggar in…" släpps så fort profilen är känd. Skrivningen av `lastLoginAt`/profil
       och övertagandet av inbjudningar och väntande medlemskap väntas inte in.
+- [ ] En återkommande användare får profilen från cachen och väntar inte på något
+      Firestore-anrop. Profilen hämtas sedan från servern och uppdateras om den har ändrats
+      (t.ex. adminflagga, tema eller onboarding).
 - [ ] Fel i bakgrundsstegen rapporteras via `ErrorReporting` och hindrar inte inloggningen.
 - [ ] Första inloggningen fungerar som förut: `users/{uid}` skapas och onboarding visas.
-- [ ] Inbjudningar och väntande medlemskap tas fortfarande över, och resan syns i listan utan
-      att sidan behöver laddas om.
+- [ ] Inbjudningar och väntande medlemskap tas fortfarande över. Har användaren lagts till i
+      någon resa hämtar startsidan resorna igen, så att resan syns utan att sidan laddas om.
 - [ ] Inloggning med redirect (reserv när popup blockeras) fungerar fortfarande.
 
 ## Öppna frågor
-- Kan profilen läsas från cachen först (`getDocFromCache`) med servern som komplement, så att
-  en återkommande användare inte väntar på något nätverksanrop alls?
-- Ska startsidan uppdateras när övertagandet av inbjudningar/medlemskap är klart i bakgrunden,
-  eller räcker realtidslyssnaren på resorna?
+- Inga just nu.
 
 ## Tekniska noteringar
 - `Services/AuthService.cs`: `InitializeAsync` (redirect-kontrollen) och
@@ -67,3 +67,11 @@ behöver vänta på en spinner varje gång.
 ## Beslut
 - 2026-12-15: Typ Bugg, bekräftad av användaren. Symptomet är spinnern "Loggar in…", inte
   Blazors laddningscirkel.
+- 2026-12-15: Profilen läses från cachen först (`getDocFromCache`) och därefter från servern.
+  Finns den inte i cachen (första inloggningen, ny enhet eller rensad cache) väntas
+  serveranropet in som i dag.
+- 2026-12-15: Startsidan (`TripList`) hämtar inte resorna i realtid, utan en gång med
+  `GetMyTripsAsync`. När övertagandet i bakgrunden faktiskt har lagt till användaren i en resa
+  skickar `AuthService` en händelse, och `TripList` hämtar då resorna igen. Det händer bara vid
+  inloggning efter en inbjudan, så i övrigt blir det ingen extra hämtning. En reselista i
+  realtid vore en större ändring och ingår inte här.
