@@ -156,6 +156,9 @@
 
     [Parameter] public EventCallback OnMovedToShoppingList { get; set; }
 
+    /// <summary>Raised with the items the current user or their household brings, whenever the list changes.</summary>
+    [Parameter] public EventCallback<IReadOnlyList<BringItem>> OnMineChanged { get; set; }
+
     /// <summary>Bumped by the parent when items were added elsewhere so the list reloads.</summary>
     [Parameter] public int RefreshKey { get; set; }
 
@@ -212,6 +215,7 @@
             items = [.. (await itemsTask).Where(i => i.SectionId == SectionId)];
             SortItems();
             await LoadResponsibleAsync();
+            await NotifyMineAsync();
         }
         catch (Exception ex)
         {
@@ -287,6 +291,8 @@
 
     private bool IsMine(BringItem item) =>
         !string.IsNullOrEmpty(item.ResponsibleUid) && myKeys.Contains(item.ResponsibleUid);
+
+    private Task NotifyMineAsync() => OnMineChanged.InvokeAsync([.. items.Where(IsMine)]);
 
     private async Task LoadResponsibleAsync()
     {
@@ -425,6 +431,7 @@
             items.RemoveAll(i => i.Id == item.Id);
             items.Add(item);
             SortItems();
+            await NotifyMineAsync();
             return true;
         }
         catch (Exception ex)
@@ -450,6 +457,7 @@
             await BringItemService.DeleteAsync(Trip.Id, item.Id);
             items.Remove(item);
             CloseEditorFor(item);
+            await NotifyMineAsync();
             await OnMovedToShoppingList.InvokeAsync();
         }
         catch (Exception ex)
@@ -501,6 +509,7 @@
             await BringItemService.DeleteAsync(Trip.Id, item.Id);
             items.Remove(item);
             CloseEditorFor(item);
+            await NotifyMineAsync();
         }
         catch (Exception ex)
         {

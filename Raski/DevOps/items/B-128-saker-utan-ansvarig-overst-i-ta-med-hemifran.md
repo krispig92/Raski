@@ -39,6 +39,10 @@ vad jag kan ta på mig.
 - [x] Ett tryck på raden öppnar redigeringsläget, som även har "Lägg på inköpslistan".
 - [x] Sektionernas rubrikknappar är ikonknappar (↑ ↓ ✎ ✕) i stället för text.
 - [x] Hovereffekt på raden bara med mus, inte på telefonen.
+- [x] Rutan "Vem tar med" överst på fliken visar under texten en kort lista "Du tar med" med
+  allt man själv eller ens hushåll ansvarar för i "Ta med hemifrån": namn, antal och sektionens
+  namn för egna sektioner. Listan uppdateras direkt när man tar på sig, ändrar eller tar bort
+  en sak. Har man inget visas "Du har inte tagit på dig något att ta med än."
 
 ## Öppna frågor
 - När någon trycker "Jag tar med" flyttas saken ner i listan. Räcker det, eller behövs en
@@ -61,3 +65,6 @@ vad jag kan ta på mig.
   designmönster. Den orange vänsterkanten på saker utan ansvarig tas bort så att den
   inte förväxlas med markeringen av egna saker; taggen "Ingen ansvarig" finns kvar.
   `btn-delete` flyttas till `theme.css` som global klass.
+- 2026-12-15: Utökat med en sammanfattning av det man själv tar med i rutan "Vem tar med", så
+  att man lätt ser sitt ansvar. Listorna rapporterar sina egna saker till rutan, så ingen extra
+  läsning mot Firestore behövs. Görs inom B-128 eftersom objektet inte är släppt.

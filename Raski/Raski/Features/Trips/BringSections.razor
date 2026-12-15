@@ -5,12 +5,39 @@
 <section class="card bring-intro" aria-labelledby="bring-intro-heading">
     <h2 id="bring-intro-heading">Vem tar med</h2>
     <p class="muted">Gemensamma saker som alla har nytta av på resan.</p>
+
+    @if (MyItems.Count > 0)
+    {
+        <div class="my-bring">
+            <h3 id="my-bring-heading">Du tar med</h3>
+            <ul class="my-bring-list" aria-labelledby="my-bring-heading">
+                @foreach (var (item, sectionName) in MyItems)
+                {
+                    <li>
+                        @item.Name
+                        @if (item.Quantity > 1)
+                        {
+                            <span class="muted"> × @item.Quantity</span>
+                        }
+                        @if (sectionName is not null)
+                        {
+                            <span class="muted"> · @sectionName</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+    else if (AllListsReported)
+    {
+        <p class="muted my-bring-empty">Du har inte tagit på dig något att ta med än.</p>
+    }
 </section>
 
 <h2 class="bring-group-heading">Ta med hemifrån</h2>
 <p class="muted">Det här tar någon med sig hemifrån.</p>
 
-<BringList Trip="Trip" Title="Allmänt" RefreshKey="bringRefreshKey" OnMovedToShoppingList="() => extrasRefreshKey++" />
+<BringList Trip="Trip" Title="Allmänt" RefreshKey="bringRefreshKey" OnMovedToShoppingList="() => extrasRefreshKey++" OnMineChanged="mine => SetMine(DefaultSectionId, mine)" />
 
 @if (errorMessage is not null)
 {
@@ -24,7 +51,7 @@
         var index = i;
         var section = sections[i];
 
-        <BringList @key="section.Id" Trip="Trip" SectionId="@section.Id" Title="@section.Name" OnMovedToShoppingList="() => extrasRefreshKey++">
+        <BringList @key="section.Id" Trip="Trip" SectionId="@section.Id" Title="@section.Name" OnMovedToShoppingList="() => extrasRefreshKey++" OnMineChanged="mine => SetMine(section.Id, mine)">
             <HeaderContent>
                 @if (renaming is not null && renaming.Id == section.Id)
                 {
@@ -147,6 +174,26 @@
     private string? errorMessage;
     private string? loadedTripId;
 
+    private const string DefaultSectionId = "";
+
+    // Each list reports what the user brings, so the summary follows edits without reading Firestore again.
+    private readonly Dictionary<string, IReadOnlyList<BringItem>> mineBySection = [];
+
+    private bool AllListsReported =>
+        !isLoading && mineBySection.ContainsKey(DefaultSectionId) && sections.All(s => mineBySection.ContainsKey(s.Id));
+
+    private List<(BringItem Item, string? SectionName)> MyItems =>
+    [
+        .. (mineBySection.GetValueOrDefault(DefaultSectionId) ?? [])
+            .OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(i => (i, (string?)null)),
+        .. sections.SelectMany(s => (mineBySection.GetValueOrDefault(s.Id) ?? [])
+            .OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(i => (i, (string?)s.Name)))
+    ];
+
+    private void SetMine(string sectionId, IReadOnlyList<BringItem> mine) => mineBySection[sectionId] = mine;
+
     protected override async Task OnParametersSetAsync()
     {
         if (loadedTripId == Trip.Id)
@@ -157,6 +204,7 @@
         loadedTripId = Trip.Id;
         isLoading = true;
         errorMessage = null;
+        mineBySection.Clear();
 
         try
         {
@@ -317,6 +365,7 @@
         if (ok)
         {
             sections.Remove(section);
+            mineBySection.Remove(section.Id);
         }
     }
 
