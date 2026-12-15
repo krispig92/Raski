@@ -65,8 +65,8 @@ ul.day-summary {
 
 /* A light hint, not a highlight: the "Ansvarig" line already says who cooks. */
 .meal.is-mine {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-    box-shadow: inset 3px 0 0 var(--accent);
+    background: color-mix(in srgb, var(--accent) 4%, transparent);
+    box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 /* Touch screens keep :hover after a tap, which left a meal looking selected on phones. */
@@ -76,7 +76,7 @@ ul.day-summary {
     }
 
     .meal.is-mine:hover {
-        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        background: color-mix(in srgb, var(--accent) 9%, transparent);
     }
 }
 

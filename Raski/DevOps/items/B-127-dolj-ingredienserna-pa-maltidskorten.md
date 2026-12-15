@@ -36,7 +36,8 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
 - [x] Varje dag är ett eget kort, både utfälld och hopfälld, och måltiderna är rader i kortet.
 - [x] Hela måltidsraden går att klicka på och markeras när muspekaren är över den, men bara
   på enheter med mus. På telefonen markeras inte raden.
-- [x] En måltid som jag är ansvarig för har en svag orange ton och en smal accentlinje till vänster.
+- [x] En måltid som jag är ansvarig för har en mycket svag orange ton och en tunn, dämpad
+  accentlinje till vänster.
 - [x] Ta bort frågar fortfarande om bekräftelse i en dialog.
 - [x] Klick på måltiden öppnar popupen som fortfarande visar ingredienserna med mängder.
 
@@ -69,3 +70,5 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
   (`@media (hover: hover) and (pointer: fine)`), eftersom den fastnade efter tryck på telefonen.
 - 2026-12-15: Efter att objektet blev klart lades en svag markering av egna måltider till i
   samma objekt, eftersom det inte var släppt (användarens önskemål).
+- 2026-12-15: Markeringen av egna måltider gjordes mer subtil efter test (bakgrund 4 % i
+  stället för 8 %, linje 2 px med 55 % accent i stället för 3 px full accent).
