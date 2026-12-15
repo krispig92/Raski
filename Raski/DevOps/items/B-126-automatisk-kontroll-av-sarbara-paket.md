@@ -1,9 +1,10 @@
 # B-126: Automatisk kontroll av sårbara paket
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Utveckling
 - **Prioritet:** –
 - **Skapad:** 2026-12-13
+- **Klar:** 2026-12-15
 
 ## Beskrivning
 Sårbarheten i `Microsoft.Extensions.Validation` (B-125) upptäcktes bara för att en
