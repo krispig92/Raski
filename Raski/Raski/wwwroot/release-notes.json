@@ -1,9 +1,8 @@
 [
   { "version": "1.2.3", "date": "2026-12-15",
     "highlights": [
-      "Lugnare Måltider: varje dag är ett kort med måltiderna som rader, ingredienserna visas när du öppnar en måltid och dina egna måltider är markerade.",
-      "Tydligare Ta med hemifrån: det som ingen tar med står överst, och rutan Vem tar med visar det du själv tar med.",
-      "Snabbare start: appen visas direkt när du redan är inloggad.",
+      "Förbättrad användarupplevelse för Måltider och Ta med hemifrån.",
+      "Snabbare start när du redan är inloggad.",
       "Buggfixar och små förbättringar."
     ],
     "notes": [
