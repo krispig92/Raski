@@ -3,7 +3,11 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
-    getAuth,
+    initializeAuth,
+    indexedDBLocalPersistence,
+    browserLocalPersistence,
+    browserSessionPersistence,
+    browserPopupRedirectResolver,
     GoogleAuthProvider,
     signInWithPopup,
     signInWithRedirect,
@@ -19,6 +23,7 @@ import {
     collection,
     doc,
     getDoc,
+    getDocFromCache,
     getDocs,
     setDoc,
     addDoc,
@@ -44,14 +49,44 @@ let db = null;
 const subscriptions = new Map();
 let subscriptionCounter = 0;
 
+/* ------------------------------------------------------------- startup ---- */
+
+// Milliseconds since navigation start, logged once so slow sign-ins can be measured on a device (B-129).
+const startupMarks = [];
+let startupLogged = false;
+
+export function markStartup(label) {
+    startupMarks.push([label, Math.round(performance.now())]);
+}
+
+export function logStartup() {
+    if (startupLogged) {
+        return;
+    }
+
+    startupLogged = true;
+    console.info(`[Raski] Start (ms sedan sidladdning): ${startupMarks.map(([label, ms]) => `${label} ${ms}`).join(" · ")}`);
+}
+
+markStartup("firebase-moduler");
+
 export function initialize(config) {
     if (app) {
         return;
     }
 
     app = initializeApp(config);
-    auth = getAuth(app);
+    auth = createAuth(app);
     db = createFirestore(app);
+}
+
+// getAuth() registers the popup/redirect resolver, which on mobile browsers and Safari loads an
+// iframe from authDomain before the first auth state is delivered. Sign-in goes through Google
+// Identity Services, so the resolver is only passed to the popup/redirect fallback when used.
+function createAuth(firebaseApp) {
+    return initializeAuth(firebaseApp, {
+        persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence]
+    });
 }
 
 // Persistent cache lets previously loaded data render instantly, and long-polling
@@ -92,7 +127,7 @@ export async function signInWithGoogle() {
     provider.setCustomParameters({ prompt: "select_account" });
 
     try {
-        const result = await signInWithPopup(auth, provider);
+        const result = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
         return mapUser(result.user);
     } catch (error) {
         // Popups are blocked in several mobile browsers and in-app webviews.
@@ -104,7 +139,8 @@ export async function signInWithGoogle() {
         ];
 
         if (fallbackCodes.includes(error?.code)) {
-            await signInWithRedirect(auth, provider);
+            setRedirectPending(true);
+            await signInWithRedirect(auth, provider, browserPopupRedirectResolver);
             return null;
         }
 
@@ -166,8 +202,38 @@ export async function renderGoogleButton(element, clientId, dotNetRef) {
     });
 }
 
+// Without a resolver on the auth instance a redirect result is only picked up here, so the
+// flag tells a return from Google apart from an ordinary start, which then skips the iframe.
+const redirectPendingKey = "raski-redirect-pending";
+
+function setRedirectPending(pending) {
+    try {
+        if (pending) {
+            sessionStorage.setItem(redirectPendingKey, "1");
+        } else {
+            sessionStorage.removeItem(redirectPendingKey);
+        }
+    } catch {
+        // Storage blocked; the redirect cannot be completed either way.
+    }
+}
+
+function isRedirectPending() {
+    try {
+        return sessionStorage.getItem(redirectPendingKey) === "1";
+    } catch {
+        return false;
+    }
+}
+
 export async function completeRedirectSignIn() {
-    const result = await getRedirectResult(auth);
+    if (!isRedirectPending()) {
+        return null;
+    }
+
+    setRedirectPending(false);
+    const result = await getRedirectResult(auth, browserPopupRedirectResolver);
+    markStartup("redirect-inloggning");
     return mapUser(result?.user);
 }
 
@@ -183,7 +249,13 @@ export function currentUser() {
 // Pushes auth state changes into C#. Returns a handle used to unsubscribe.
 export function listenToAuthState(dotNetRef, methodName) {
     const handle = `auth-${++subscriptionCounter}`;
+    let first = true;
     const unsubscribe = onAuthStateChanged(auth, user => {
+        if (first) {
+            first = false;
+            markStartup("inloggningsstatus");
+        }
+
         dotNetRef.invokeMethodAsync(methodName, mapUser(user));
     });
 
@@ -200,6 +272,16 @@ function withId(snapshot) {
 export async function getDocument(path) {
     const snapshot = await getDoc(doc(requireDb(), path));
     return snapshot.exists() ? withId(snapshot) : null;
+}
+
+// Reads only the local cache; null when the document is not cached or the cache is unavailable.
+export async function getCachedDocument(path) {
+    try {
+        const snapshot = await getDocFromCache(doc(requireDb(), path));
+        return snapshot.exists() ? withId(snapshot) : null;
+    } catch {
+        return null;
+    }
 }
 
 export async function setDocument(path, data, merge) {

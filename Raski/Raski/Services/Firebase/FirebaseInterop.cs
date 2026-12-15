@@ -66,6 +66,10 @@ public sealed class FirebaseInterop(IJSRuntime jsRuntime, FirebaseOptions option
     public Task<T?> GetDocumentAsync<T>(string path, CancellationToken ct = default) =>
         InvokeAsync<T?>("getDocument", ct, path);
 
+    /// <summary>Reads the document from the local Firestore cache only; null when it is not cached.</summary>
+    public Task<T?> GetCachedDocumentAsync<T>(string path, CancellationToken ct = default) =>
+        InvokeAsync<T?>("getCachedDocument", ct, path);
+
     public Task SetDocumentAsync(string path, object data, bool merge = true, CancellationToken ct = default) =>
         InvokeVoidAsync("setDocument", ct, path, data, merge);
 
@@ -92,6 +96,16 @@ public sealed class FirebaseInterop(IJSRuntime jsRuntime, FirebaseOptions option
 
     public Task<List<T>> QueryAsync<T>(string collectionPath, FirestoreQuery? query = null, CancellationToken ct = default) =>
         InvokeAsync<List<T>>("queryCollection", ct, collectionPath, query);
+
+    /* -------------------------------------------------------------- startup -- */
+
+    /// <summary>Records a startup step, in milliseconds since navigation start.</summary>
+    public Task MarkStartupAsync(string label) =>
+        InvokeVoidAsync("markStartup", CancellationToken.None, label);
+
+    /// <summary>Writes the recorded startup steps to the browser console, once per page load.</summary>
+    public Task LogStartupAsync() =>
+        InvokeVoidAsync("logStartup", CancellationToken.None);
 
     /* ----------------------------------------------------------- listeners -- */
 

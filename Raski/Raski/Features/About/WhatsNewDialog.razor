@@ -61,7 +61,8 @@
 
     private async Task CheckAsync()
     {
-        if (checkedForUid || AuthService.Current is not { NeedsOnboarding: false } user)
+        // A cached LastSeenVersion may be stale if the news was seen on another device.
+        if (checkedForUid || !AuthService.IsProfileConfirmed || AuthService.Current is not { NeedsOnboarding: false } user)
         {
             return;
         }

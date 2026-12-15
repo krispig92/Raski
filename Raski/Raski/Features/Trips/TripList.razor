@@ -1,5 +1,7 @@
 @page "/"
+@implements IDisposable
 @inject ITripService TripService
+@inject IAuthService AuthService
 @inject NavigationManager Navigation
 @inject IErrorReportingService ErrorReporting
 
@@ -71,6 +73,13 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        // Invitations are claimed in the background after sign-in and may add trips once loaded.
+        AuthService.MembershipsChanged += OnMembershipsChanged;
+        await LoadTripsAsync();
+    }
+
+    private async Task LoadTripsAsync()
+    {
         try
         {
             trips = [.. await TripService.GetMyTripsAsync()];
@@ -78,6 +87,7 @@ else
             var today = DateOnly.FromDateTime(DateTime.Now);
             upcomingTrips = [.. trips.Where(t => t.EndDate >= today).OrderBy(t => t.StartDate)];
             pastTrips = [.. trips.Where(t => t.EndDate < today).OrderByDescending(t => t.StartDate)];
+            errorMessage = null;
         }
         catch (Exception ex)
         {
@@ -89,6 +99,14 @@ else
             isLoading = false;
         }
     }
+
+    private void OnMembershipsChanged() => _ = InvokeAsync(async () =>
+    {
+        await LoadTripsAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => AuthService.MembershipsChanged -= OnMembershipsChanged;
 
     private static string FormatRange(Trip trip)
     {

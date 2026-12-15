@@ -1,6 +1,6 @@
 # B-129: Bugg: Inloggningen tar lång tid
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Bugg
 - **Prioritet:** –
 - **Skapad:** 2026-12-15
@@ -75,3 +75,16 @@ behöver vänta på en spinner varje gång.
   skickar `AuthService` en händelse, och `TripList` hämtar då resorna igen. Det händer bara vid
   inloggning efter en inbjudan, så i övrigt blir det ingen extra hämtning. En reselista i
   realtid vore en större ändring och ingår inte här.
+- 2026-12-15: Firebase-SDK:n (10.12.5) visar att `getAuth()` registrerar popup-/redirect-resolvern,
+  och på mobilwebbläsare, Safari och iOS (`_shouldInitProactively`) väntar auth-initieringen på
+  att en iframe från `authDomain` laddas innan första inloggningsstatusen levereras. Auth skapas
+  därför med `initializeAuth` utan resolver, och `browserPopupRedirectResolver` skickas bara med
+  till popup/redirect, som är reserv bakom Google Identity Services-knappen i båda miljöerna.
+- 2026-12-15: Mätningen skrivs till webbläsarens konsol en gång per sidladdning
+  (`[Raski] Start (ms sedan sidladdning): …`). Bakgrundsstegen mäts också, så samma rad visar både
+  när appen visas och när den gamla ordningen hade släppt spinnern.
+- 2026-12-15: Profilen byggs nu med `UserDocument.ToModel()`, så att även alkoholval och datum
+  följer med i den inloggade profilen (de saknades tidigare).
+- 2026-12-15: `ThemeService` och nyhetsdialogen väntar tills profilen är bekräftad från servern
+  (`IAuthService.IsProfileConfirmed`), eftersom tema och senast sedda version kan ha ändrats på en
+  annan enhet sedan cachen skrevs.
