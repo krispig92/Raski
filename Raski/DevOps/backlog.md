@@ -28,12 +28,12 @@
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
 | [B-126](items/B-126-automatisk-kontroll-av-sarbara-paket.md) | Automatisk kontroll av sårbara paket | Utveckling | Pågår | – | 2026-12-13 |
-| [B-131](items/B-131-meddelande-nar-appen-inte-kan-starta-utan-anslutning.md) | Meddelande när appen inte kan starta utan anslutning | Patch | Pågår | – | 2026-12-15 |
 
 ## Klara
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
+| [B-131](items/B-131-meddelande-nar-appen-inte-kan-starta-utan-anslutning.md) | Meddelande när appen inte kan starta utan anslutning | Patch | – | 2026-12-15 | |
 | [B-130](items/B-130-mark-startfel-fran-natverket-som-natverksfel.md) | Märk startfel från nätverket som nätverksfel | Utveckling | – | 2026-12-15 | |
 | [B-129](items/B-129-bugg-inloggningen-tar-lang-tid.md) | Bugg: Inloggningen tar lång tid | Bugg | – | 2026-12-15 | |
 | [B-128](items/B-128-saker-utan-ansvarig-overst-i-ta-med-hemifran.md) | Saker utan ansvarig överst i "Ta med hemifrån" | Patch | – | 2026-12-15 | |
