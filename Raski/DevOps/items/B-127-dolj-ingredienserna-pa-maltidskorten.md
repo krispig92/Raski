@@ -36,6 +36,7 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
 - [x] Varje dag är ett eget kort, både utfälld och hopfälld, och måltiderna är rader i kortet.
 - [x] Hela måltidsraden går att klicka på och markeras när muspekaren är över den, men bara
   på enheter med mus. På telefonen markeras inte raden.
+- [x] En måltid som jag är ansvarig för har en svag orange ton och en smal accentlinje till vänster.
 - [x] Ta bort frågar fortfarande om bekräftelse i en dialog.
 - [x] Klick på måltiden öppnar popupen som fortfarande visar ingredienserna med mängder.
 
@@ -53,6 +54,7 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
 - Dagen är en `section class="card day"`, som förslags- och dryckespanelerna. Måltiderna är
   `article class="meal"` utan eget kort, med `border-top` som avdelare. Formuläret för att
   skapa eller redigera en måltid (`MealForm`) är fortfarande ett kort inuti dagen.
+- Egna måltider får klassen `is-mine` utifrån `IsMine`, samma som styr taggen "Du lagar".
 - `Features/Meals/MealList.razor.css`: ta bort reglerna för `.ingredient-tags`.
 - `Features/Meals/MealDetail.razor` (popupen) är oförändrad.
 - Ingen ändring i datamodell, tjänster eller Firestore-regler.
@@ -65,3 +67,5 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
 - 2026-12-15: Varje dag blir ett kort med måltiderna som rader, i samma objekt.
 - 2026-12-15: Hover-markeringen på måltidsraden visas bara med mus
   (`@media (hover: hover) and (pointer: fine)`), eftersom den fastnade efter tryck på telefonen.
+- 2026-12-15: Efter att objektet blev klart lades en svag markering av egna måltider till i
+  samma objekt, eftersom det inte var släppt (användarens önskemål).

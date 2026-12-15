@@ -107,7 +107,7 @@
                         }
                         else
                         {
-                            <article class="meal"
+                            <article class="meal @(IsMine(meal) ? "is-mine" : "")"
                                      role="button"
                                      tabindex="0"
                                      @onclick="() => ShowDetail(meal)">
