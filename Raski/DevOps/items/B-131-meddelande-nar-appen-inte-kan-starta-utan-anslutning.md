@@ -27,8 +27,7 @@ jag kan försöka igen när jag har nät.
 - [x] Felet rapporteras fortfarande via `error-capture.js`.
 
 ## Öppna frågor
-- Ska appen själv försöka igen när webbläsaren säger att den är online igen (`online`-händelsen)?
-  Implementerat som förslag: sidan laddas om när `online` kommer medan meddelandet visas.
+- Inga.
 
 ## Tekniska noteringar
 - `wwwroot/index.html`: `#blazor-error-ui` och laddningscirkeln. Blazor startar automatiskt via
@@ -57,3 +56,5 @@ jag kan försöka igen när jag har nät.
 
 ## Beslut
 - 2026-12-15: Typ Patch, bekräftad av användaren.
+- 2026-12-15: Appen laddar om sidan av sig själv när webbläsaren säger att nätet är tillbaka
+  (`online`-händelsen) medan meddelandet visas. Bekräftat av användaren.
