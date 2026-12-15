@@ -1,9 +1,10 @@
 # B-130: Märk startfel från nätverket som nätverksfel
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Utveckling
 - **Prioritet:** –
 - **Skapad:** 2026-12-15
+- **Klar:** 2026-12-15
 
 ## Beskrivning
 När appen inte kan hämta sina startfiler, till exempel för att wifi eller VPN kopplar om eller
