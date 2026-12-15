@@ -1,9 +1,10 @@
 # B-114: Dra och släpp ingredienser i frukosten
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
+- **Klar:** 2026-12-15
 - **Önskemål:** uHqUo4NQfFRWFxTh5qTa
 - **Önskat av:** Hanna W
 
@@ -18,12 +19,12 @@ Som resenär som planerar frukosten vill jag kunna dra en ingrediens till en ny 
 så att frukosten står i en ordning som är logisk för mig.
 
 ## Acceptanskriterier
-- [ ] I redigeringsläget finns en knapp "Ändra ordning" under texten om frukosten (när listan har minst två rader). Den visar ett draghandtag (⋮⋮) på varje rad i stället för ✎/✕, och "Klar med ordningen" tar tillbaka ✎/✕.
-- [ ] Man drar i handtaget för att flytta raden uppåt eller nedåt.
-- [ ] Dragningen fungerar både med mus och med touch på mobilen, och sidan scrollar inte medan man drar i handtaget.
-- [ ] Den nya ordningen sparas med "Spara frukost" och visas i samma ordning i visningsläget och efter omladdning; "Avbryt" ångrar även flyttarna.
-- [ ] Ingrediens, mängd, enhet och "Mängd gäller" följer med raden när den flyttas, också i fält som har en öppen förslagslista.
-- [ ] Handtaget går att nå med tangentbordet och flyttar raden med pil upp/ner, och det har en `aria-label` som anger ingrediens och position (t.ex. "Flytta Ost, rad 2 av 5").
+- [x] I redigeringsläget finns en knapp "Ändra ordning" under texten om frukosten (när listan har minst två rader). Den visar ett draghandtag (⋮⋮) på varje rad i stället för ✎/✕, och "Klar med ordningen" tar tillbaka ✎/✕.
+- [x] Man drar i handtaget för att flytta raden uppåt eller nedåt.
+- [x] Dragningen fungerar både med mus och med touch på mobilen, och sidan scrollar inte medan man drar i handtaget.
+- [x] Den nya ordningen sparas med "Spara frukost" och visas i samma ordning i visningsläget och efter omladdning; "Avbryt" ångrar även flyttarna.
+- [x] Ingrediens, mängd, enhet och "Mängd gäller" följer med raden när den flyttas, också i fält som har en öppen förslagslista.
+- [x] Handtaget går att nå med tangentbordet och flyttar raden med pil upp/ner, och det har en `aria-label` som anger ingrediens och position (t.ex. "Flytta Ost, rad 2 av 5").
 
 ## Öppna frågor
 - Inga just nu.
