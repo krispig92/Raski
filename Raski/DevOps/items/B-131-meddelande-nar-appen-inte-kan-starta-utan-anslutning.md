@@ -1,6 +1,6 @@
 # B-131: Meddelande när appen inte kan starta utan anslutning
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-15
@@ -18,16 +18,17 @@ Som användare vill jag få veta att appen inte kunde starta för att anslutning
 jag kan försöka igen när jag har nät.
 
 ## Acceptanskriterier
-- [ ] Misslyckas starten för att en startfil inte gick att hämta visas ett meddelande på
+- [x] Misslyckas starten för att en startfil inte gick att hämta visas ett meddelande på
       svenska, t.ex. "Ingen anslutning. Kontrollera nätet och försök igen.", med knappen
       "Försök igen" som laddar om sidan.
-- [ ] Blazors vanliga felruta visas inte samtidigt.
-- [ ] Meddelandet fungerar i ljust och mörkt tema och följer designsystemet.
-- [ ] Andra fel vid starten visar den vanliga felrutan som i dag.
-- [ ] Felet rapporteras fortfarande via `error-capture.js`.
+- [x] Blazors vanliga felruta visas inte samtidigt.
+- [x] Meddelandet fungerar i ljust och mörkt tema och följer designsystemet.
+- [x] Andra fel vid starten visar den vanliga felrutan som i dag.
+- [x] Felet rapporteras fortfarande via `error-capture.js`.
 
 ## Öppna frågor
 - Ska appen själv försöka igen när webbläsaren säger att den är online igen (`online`-händelsen)?
+  Implementerat som förslag: sidan laddas om när `online` kommer medan meddelandet visas.
 
 ## Tekniska noteringar
 - `wwwroot/index.html`: `#blazor-error-ui` och laddningscirkeln. Blazor startar automatiskt via
@@ -39,6 +40,20 @@ jag kan försöka igen när jag har nät.
 - Service workern (`service-worker.published.js`) cachar startfilerna i den publicerade appen;
   kontrollera att offline-start fortfarande fungerar när filerna finns i cachen.
 - Relaterat: B-130 (märk startfel från nätverket), B-049 (appen laddar om ofta på mobilen).
+- Genomfört: `blazor.webassembly.js` har `autostart="false"` och startas från ett skript i
+  `index.html`. Prov i Chrome med blockerade startfiler visade att en misslyckad start inte
+  alltid avvisar `Blazor.start()`. Skriptet räknar därför starten som misslyckad när något av
+  detta händer: `Blazor.start()` avvisas, en ohanterad `Failed to start platform` kommer,
+  Blazor visar sin felruta, eller laddningen står still under 100 % i 5 sekunder efter ett
+  nätverksfel (dotnet kan hänga utan andra tecken). Har ett nätverksfel setts under starten,
+  eller är webbläsaren offline, visas `#start-offline`, annars den vanliga felrutan.
+- Ett enda misslyckat hämtförsök av en förladdad fil räcker för att Blazor ska ge upp, eftersom
+  dotnet inte hämtar om förladdade filer.
+- Ett SRI-fel (filen ändrad efter en deploy) ger också `Failed to fetch` och visas därför som
+  ingen anslutning. Omladdningen löser det ändå.
+- `error-capture.js` har fått `raskiErrorCapture.report(error)` för fel som fångas, och sparar
+  samma fel bara en gång före start, eftersom startfelet kan komma både som avvisning och som
+  ohanterad rejection.
 
 ## Beslut
 - 2026-12-15: Typ Patch, bekräftad av användaren.

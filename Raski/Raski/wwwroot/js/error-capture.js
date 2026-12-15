@@ -43,8 +43,18 @@
         } catch (e) { }
     }
 
+    // The start error that index.html catches and reports can also surface as an unhandled
+    // rejection, so the same error is kept once until Blazor runs.
+    var seenBeforeStart = {};
+
     function capture(report) {
         if (isNoise(report)) return;
+
+        if (!sink) {
+            var key = report.name + '\n' + report.message;
+            if (seenBeforeStart[key]) return;
+            seenBeforeStart[key] = true;
+        }
 
         if (sink) {
             deliver(report);
@@ -78,6 +88,10 @@
     });
 
     window.raskiErrorCapture = {
+        // For errors that are caught, and so never reach the listeners above, but still count.
+        report: function (error) {
+            capture(create('rejection', error, '', ''));
+        },
         connect: function (dotNetRef) {
             sink = dotNetRef;
             var queued = pending;

@@ -28,7 +28,7 @@
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
 | [B-126](items/B-126-automatisk-kontroll-av-sarbara-paket.md) | Automatisk kontroll av sårbara paket | Utveckling | Pågår | – | 2026-12-13 |
-| [B-131](items/B-131-meddelande-nar-appen-inte-kan-starta-utan-anslutning.md) | Meddelande när appen inte kan starta utan anslutning | Patch | Idé | – | 2026-12-15 |
+| [B-131](items/B-131-meddelande-nar-appen-inte-kan-starta-utan-anslutning.md) | Meddelande när appen inte kan starta utan anslutning | Patch | Pågår | – | 2026-12-15 |
 
 ## Klara
 
