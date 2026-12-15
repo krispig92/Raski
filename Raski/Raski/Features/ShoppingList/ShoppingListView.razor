@@ -375,6 +375,10 @@ else
                     {
                         <span class="item-amount">@FormatAmounts(item)</span>
                     }
+                    @foreach (var comment in item.Comments)
+                    {
+                        <span class="item-comment"><LinkifiedText Text="@comment" /></span>
+                    }
                 </span>
             </label>
 

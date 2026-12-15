@@ -1,6 +1,6 @@
 # B-104: Kommentar på drycker
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
@@ -23,7 +23,8 @@ Som deltagare vill jag kunna skriva en kommentar på en dryck (t.ex. "till barne
 - [ ] Kommentaren visas i inköpslistan vid varan.
 
 ## Öppna frågor
-- Ska kommentaren synas i inköpslistan, eller bara på måltiden och dryckespanelen?
+- ~~Ska kommentaren synas i inköpslistan, eller bara på måltiden och dryckespanelen?~~ Ja, se
+  beslut 2026-12-15.
 
 ## Tekniska noteringar
 - Modell `MealDrink` i `Models/Meal.cs` används både för måltidens och resans drycker.
@@ -35,3 +36,7 @@ Som deltagare vill jag kunna skriva en kommentar på en dryck (t.ex. "till barne
 
 ## Beslut
 - 2026-12-11: Skapat från önskemål i appen.
+- 2026-12-15: Kommentaren visas även i inköpslistan, som en liten text under varan. Har flera
+  drycker på samma rad olika kommentarer visas var och en på en egen rad. Samma lilla text under
+  drycken används på måltiden och i dryckespanelen. Totalsumman för resan visar ingen kommentar,
+  eftersom den slår ihop drycker från flera måltider.
