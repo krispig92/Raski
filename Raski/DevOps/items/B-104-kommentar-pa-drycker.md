@@ -6,6 +6,7 @@
 - **Skapad:** 2026-12-11
 - **Klar:** 2026-12-15
 - **Önskemål:** BEIufsoLE9TxVZLgbaci
+- **Önskat av:** Hanna Krispinsson
 
 ## Beskrivning
 Från användarfeedback: "Lägg till kommentar till dryck."

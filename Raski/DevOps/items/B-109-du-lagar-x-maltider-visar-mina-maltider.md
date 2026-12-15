@@ -5,6 +5,7 @@
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
 - **Önskemål:** hfNQrevzgkLYaRZ4MXj4
+- **Önskat av:** Siri Widstrand
 
 ## Beskrivning
 Från användarfeedback: "När man klickar i översikten på 'Du lagar X måltider' så vill jag

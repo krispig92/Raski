@@ -5,6 +5,7 @@
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
 - **Önskemål:** 8pUQbWyxrHBiX0KFCA33
+- **Önskat av:** Siri Widstrand
 
 ## Beskrivning
 Från användarfeedback: "En beräkningssnurra där man kan räkna ihop ex hur mycket havregryn som

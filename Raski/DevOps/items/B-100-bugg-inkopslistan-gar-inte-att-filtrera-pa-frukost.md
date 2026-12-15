@@ -6,6 +6,7 @@
 - **Skapad:** 2026-12-11
 - **Klar:** 2026-12-11
 - **Önskemål:** KhtRmMZ3ne6Gt3HbJRuw
+- **Önskat av:** Siri Widstrand
 
 ## Beskrivning
 När man lägger till varor på resans frukost och sedan filtrerar inköpslistan på taggen

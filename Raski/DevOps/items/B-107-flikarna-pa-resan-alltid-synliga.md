@@ -5,6 +5,7 @@
 - **Prioritet:** –
 - **Skapad:** 2026-12-11
 - **Önskemål:** mlwYfKXipeYAx72TVFyg, DiDofgIqqWRAI9jQrc6D
+- **Önskat av:** Siri Widstrand, Siri Widstrand
 
 ## Beskrivning
 Från användarfeedback:
