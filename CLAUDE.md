@@ -25,4 +25,11 @@ Det som står här går före motsvarande Copilot-/VS-regler ovan.
 - **Commits** valideras av commitlint (`.githooks/commit-msg`, Conventional Commits). Ämnesraden
   skrivs på svenska med typ enligt backlog-typen (Funktion/Patch → `feat`, Bugg → `fix`,
   Utveckling → `chore`/`docs`/`refactor`/`ci` …) och med `(B-XXX)` sist när det finns ett objekt.
+- **Release ("dags för release"):** börja alltid med en sammanfattning och vänta på att
+  användaren godkänner den innan något görs i git. Sammanfattningen visar version och
+  höjning, vilka objekt som ingår per typ och vilka `Utveckling`-objekt som följer med utan
+  release notes. Den visar också hela den föreslagna posten i `release-notes.json`
+  (`highlights` och `notes`) ordagrant. Skapa release-branchen, merga till `main` och tagga först
+  efter godkännandet, med användarens ändringar av texten. Gör releasen i en egen worktree,
+  `.claude/worktrees/release-vX.Y.Z`, eftersom huvudmappen står på `develop`.
 - **Miljö:** Windows. Både PowerShell och Git Bash finns; `node`, `dotnet` och `gh` är installerade.
