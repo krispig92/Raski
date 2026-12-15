@@ -193,7 +193,10 @@ public sealed class ErrorReportingService(
         string? route,
         string? occurredAt)
     {
-        var fingerprint = ErrorFingerprint.Compute(source, type, message, location);
+        var isNetwork = ErrorFingerprint.IsNetworkFailure(message);
+        var fingerprint = isNetwork
+            ? ErrorFingerprint.ComputeNetwork(source, location)
+            : ErrorFingerprint.Compute(source, type, message, location);
 
         lock (_lock)
         {
@@ -207,6 +210,7 @@ public sealed class ErrorReportingService(
         {
             Fingerprint = fingerprint,
             Source = ErrorReportDocument.ToFirestore(source),
+            Category = isNetwork ? ErrorReportDocument.ToFirestore(ErrorCategory.Network) : null,
             Type = Truncate(type, 200),
             Message = Truncate(ErrorFingerprint.Scrub(message), 2000),
             Stack = Truncate(ErrorFingerprint.Scrub(stack), 8000),
@@ -296,6 +300,11 @@ public sealed class ErrorReportingService(
     {
         public string Fingerprint { get; init; } = "";
         public string Source { get; init; } = "";
+
+        // Left out for ordinary errors, like reports from before categories existed.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Category { get; init; }
+
         public string Type { get; init; } = "";
         public string Message { get; init; } = "";
         public string Stack { get; init; } = "";

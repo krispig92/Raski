@@ -16,6 +16,19 @@ internal static partial class ErrorFingerprint
         return Fnv1a64(key).ToString("x16", CultureInfo.InvariantCulture);
     }
 
+    /// <summary>
+    /// One outage gives the same group whatever file failed and however the browser words it. A
+    /// JavaScript failure is the app failing to start or load, so where it happened does not matter.
+    /// </summary>
+    public static string ComputeNetwork(ErrorSource source, string location)
+    {
+        var place = source == ErrorSource.JavaScript ? "" : NormalizeLocation(location);
+        return Fnv1a64(string.Join('|', "network", source, place)).ToString("x16", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>A request that failed before it reached the server, in any of the browsers' wordings.</summary>
+    public static bool IsNetworkFailure(string message) => NetworkFailurePattern().IsMatch(message);
+
     /// <summary>The first frame from Raski's own code, or else the first frame at all.</summary>
     public static string TopFrame(string stack)
     {
@@ -66,6 +79,15 @@ internal static partial class ErrorFingerprint
 
         return hash;
     }
+
+    // Chromium: "Failed to fetch", also for dynamic imports. Firefox: "NetworkError when attempting
+    // to fetch resource", "error loading dynamically imported module". Safari: "Load failed",
+    // "Importing a module script failed". Blazor: "download '…' failed 0" (status 0 = no response).
+    // Firebase Auth: "auth/network-request-failed".
+    [GeneratedRegex(
+        @"Failed to fetch|NetworkError when attempting to fetch|error loading dynamically imported module|\bLoad failed\b|Importing a module script failed|download '[^']*' failed 0\b|auth/network-request-failed",
+        RegexOptions.IgnoreCase)]
+    private static partial Regex NetworkFailurePattern();
 
     [GeneratedRegex(@"[\w.+-]+@[\w-]+(\.[\w-]+)+")]
     private static partial Regex EmailPattern();

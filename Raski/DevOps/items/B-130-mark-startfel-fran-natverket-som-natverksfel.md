@@ -1,6 +1,6 @@
 # B-130: Märk startfel från nätverket som nätverksfel
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Utveckling
 - **Prioritet:** –
 - **Skapad:** 2026-12-15
@@ -22,18 +22,19 @@ Som admin vill jag se vilka fel som beror på nätverket så att jag kan lägga 
 beror på appen.
 
 ## Acceptanskriterier
-- [ ] Fel där en hämtning misslyckas på nätverksnivå (`Failed to fetch`, `download … failed 0`,
+- [x] Fel där en hämtning misslyckas på nätverksnivå (`Failed to fetch`, `download … failed 0`,
       `Failed to fetch dynamically imported module`, `NetworkError` i Firefox och
       `Load failed` i Safari) märks som nätverksfel när de sparas.
-- [ ] `/admin/fel` visar nätverksfel med en egen tagg och tar inte med dem i antalet öppna fel.
+- [x] `/admin/fel` visar nätverksfel med en egen tagg och tar inte med dem i antalet öppna fel.
       De går fortfarande att se.
-- [ ] Ett och samma avbrott vid starten ger en grupp och inte tre, så att olika filnamn med hash
+- [x] Ett och samma avbrott vid starten ger en grupp och inte tre, så att olika filnamn med hash
       inte ger nya fingeravtryck.
-- [ ] Andra fel påverkas inte.
+- [x] Andra fel påverkas inte.
 
 ## Öppna frågor
 - Ska nätverksfel sparas alls, eller räcker en räknare per dag? De säger något om hur ofta
-  användarna har problem att starta appen.
+  användarna har problem att starta appen. Tills vidare sparas de som vanliga rapporter, högst
+  en per session, eftersom acceptanskriterierna förutsätter att de går att se.
 
 ## Tekniska noteringar
 - `wwwroot/js/error-capture.js` fångar felen före start och skickar dem till
@@ -45,6 +46,16 @@ beror på appen.
   `_framework/` bör tas bort innan det räknas fram.
 - `firestore.rules` för `errorReports` kan behöva tillåta det nya fältet.
 - Relaterat: B-124 (felinsamling), B-131 (meddelande när appen inte kan starta).
+- Genomfört: `ErrorFingerprint.IsNetworkFailure` klassar på meddelandet (även Safaris
+  `Importing a module script failed`, Firefox `error loading dynamically imported module` och
+  Firebase `auth/network-request-failed`; `download … failed 404` räknas inte). Nätverksfel får
+  `category: "network"` och ett eget fingeravtryck (`ComputeNetwork`): för JavaScript-fel bara
+  källan, för .NET-fel källan och platsen. Hela starten blir då en grupp, och eftersom samma
+  fingeravtryck bara rapporteras en gång per session blir det en rapport. Vanliga fel skrivs
+  utan `category`, precis som förut. Regeln tillåter bara `category == 'network'`.
+- `/admin/fel`: taggen Nätverksfel, valet Visa: Nätverksfel, och Ej åtgärdade visar inte
+  nätverksfel men räknar dem i en rad ("N nätverksfel visas inte"). Gamla rapporter utan
+  `category` klassas inte om.
 
 ## Beslut
 - 2026-12-15: Typ Utveckling, bekräftad av användaren.

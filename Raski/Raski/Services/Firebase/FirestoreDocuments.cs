@@ -140,6 +140,7 @@ internal sealed class ErrorReportDocument
     [JsonPropertyName("id")] public string Id { get; set; } = "";
     [JsonPropertyName("fingerprint")] public string? Fingerprint { get; set; }
     [JsonPropertyName("source")] public string? Source { get; set; }
+    [JsonPropertyName("category")] public string? Category { get; set; }
     [JsonPropertyName("type")] public string? Type { get; set; }
     [JsonPropertyName("message")] public string? Message { get; set; }
     [JsonPropertyName("stack")] public string? Stack { get; set; }
@@ -157,6 +158,12 @@ internal sealed class ErrorReportDocument
         _ => "unhandled"
     };
 
+    public static string ToFirestore(ErrorCategory category) => category switch
+    {
+        ErrorCategory.Network => "network",
+        _ => "app"
+    };
+
     public ErrorReport ToModel() => new()
     {
         Id = Id,
@@ -167,6 +174,7 @@ internal sealed class ErrorReportDocument
             "js" => ErrorSource.JavaScript,
             _ => ErrorSource.Unhandled
         },
+        Category = Category == "network" ? ErrorCategory.Network : ErrorCategory.App,
         Type = Type ?? "",
         Message = Message ?? "",
         Stack = Stack ?? "",
