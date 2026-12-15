@@ -33,7 +33,8 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
 - [ ] ✕ är dämpat röd, inte lika skarp som `btn-danger`.
 - [ ] Knapparna står alltid bredvid varandra till höger om titeln, även när titeln är lång.
 - [ ] Varje dag är ett eget kort, både utfälld och hopfälld, och måltiderna är rader i kortet.
-- [ ] Hela måltidsraden går att klicka på och markeras när muspekaren är över den.
+- [ ] Hela måltidsraden går att klicka på och markeras när muspekaren är över den, men bara
+  på enheter med mus. På telefonen markeras inte raden.
 - [ ] Ta bort frågar fortfarande om bekräftelse i en dialog.
 - [ ] Klick på måltiden öppnar popupen som fortfarande visar ingredienserna med mängder.
 
@@ -61,3 +62,5 @@ Som resedeltagare vill jag se en ren lista över dagens måltider så att jag sn
 - 2026-12-15: Typ och Recept flyttas ovanför titeln (användaren valde det bland tre
   layoutförslag), och ✕ får en dämpad röd ton.
 - 2026-12-15: Varje dag blir ett kort med måltiderna som rader, i samma objekt.
+- 2026-12-15: Hover-markeringen på måltidsraden visas bara med mus
+  (`@media (hover: hover) and (pointer: fine)`), eftersom den fastnade efter tryck på telefonen.

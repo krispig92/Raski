@@ -63,8 +63,11 @@ ul.day-summary {
     cursor: pointer;
 }
 
-.meal:hover {
-    background: var(--surface-alt);
+/* Touch screens keep :hover after a tap, which left a meal looking selected on phones. */
+@media (hover: hover) and (pointer: fine) {
+    .meal:hover {
+        background: var(--surface-alt);
+    }
 }
 
 .meal > p {
@@ -109,8 +112,10 @@ ul.day-summary {
     border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
 }
 
-.btn-delete:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--danger) 10%, transparent);
+@media (hover: hover) and (pointer: fine) {
+    .btn-delete:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--danger) 10%, transparent);
+    }
 }
 
 .backdrop {
