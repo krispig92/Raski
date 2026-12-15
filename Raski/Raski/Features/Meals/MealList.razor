@@ -112,23 +112,28 @@
                                      tabindex="0"
                                      @onclick="() => ShowDetail(meal)">
                                 <div class="meal-head">
-                                    <span class="tag tag-accent">@meal.Type.ToSwedish()</span>
-                                    <h4>@meal.Title</h4>
-                                    @if (!string.IsNullOrWhiteSpace(meal.RecipeUrl))
-                                    {
-                                        <span class="tag" title="Recept finns">Recept</span>
-                                    }
-                                    <div class="spacer"></div>
-                                    <button type="button"
-                                            class="btn btn-icon btn-sm"
-                                            aria-label="@($"Redigera {meal.Title}")"
-                                            @onclick="() => StartEdit(meal)"
-                                            @onclick:stopPropagation="true">✎</button>
-                                    <button type="button"
-                                            class="btn btn-icon btn-sm"
-                                            aria-label="@($"Ta bort {meal.Title}")"
-                                            @onclick="() => deleting = meal"
-                                            @onclick:stopPropagation="true">✕</button>
+                                    <div class="meal-title">
+                                        <p class="meal-meta">
+                                            <span>@meal.Type.ToSwedish()</span>
+                                            @if (!string.IsNullOrWhiteSpace(meal.RecipeUrl))
+                                            {
+                                                <span title="Recept finns">· Recept</span>
+                                            }
+                                        </p>
+                                        <h4>@meal.Title</h4>
+                                    </div>
+                                    <div class="meal-actions">
+                                        <button type="button"
+                                                class="btn btn-icon btn-sm"
+                                                aria-label="@($"Redigera {meal.Title}")"
+                                                @onclick="() => StartEdit(meal)"
+                                                @onclick:stopPropagation="true">✎</button>
+                                        <button type="button"
+                                                class="btn btn-icon btn-sm btn-delete"
+                                                aria-label="@($"Ta bort {meal.Title}")"
+                                                @onclick="() => deleting = meal"
+                                                @onclick:stopPropagation="true">✕</button>
+                                    </div>
                                 </div>
 
                                 @if (meal.HasResponsible)

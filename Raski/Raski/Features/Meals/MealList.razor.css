@@ -58,20 +58,47 @@ ul.day-summary {
     cursor: pointer;
 }
 
+/* The buttons never wrap: a long title wraps inside .meal-title instead. */
 .meal-head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-2);
     margin-bottom: var(--space-2);
 }
 
-.meal-head h4 {
-    margin: 0;
+.meal-title {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
-.spacer {
-    flex: 1 1 auto;
+.meal-title h4 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.meal-meta {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.meal-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: var(--space-1);
+}
+
+/* Softer than btn-danger: a red hint without competing with the meal itself. */
+.btn-delete {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+.btn-delete:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
 .backdrop {
