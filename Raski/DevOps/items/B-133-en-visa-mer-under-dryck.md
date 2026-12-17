@@ -1,9 +1,10 @@
 # B-133: En "Visa mer" under Dryck
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-17
+- **Klar:** 2026-12-17
 
 ## Beskrivning
 Med B-132 (släppt i 1.3.0) fick både listan med dryck för resan och totallistan under Dryck var
