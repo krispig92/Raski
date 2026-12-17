@@ -1,9 +1,10 @@
 # B-098: Aktivitetslogg på resan
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Funktion
 - **Prioritet:** –
 - **Skapad:** 2026-12-06
+- **Klar:** 2026-12-17
 
 ## Beskrivning
 En händelselogg per resa som i en lista visar vad deltagarna har gjort, så att man snabbt ser
