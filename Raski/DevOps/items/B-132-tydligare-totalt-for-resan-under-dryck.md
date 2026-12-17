@@ -1,9 +1,10 @@
 # B-132: Tydligare "Totalt för resan" under Dryck
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-17
+- **Klar:** 2026-12-17
 
 ## Beskrivning
 Under Dryck på fliken Måltider är det inte tydligt att listan "Totalt för resan" även räknar med
