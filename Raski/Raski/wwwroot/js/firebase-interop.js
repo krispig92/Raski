@@ -21,6 +21,7 @@ import {
     persistentLocalCache,
     persistentMultipleTabManager,
     collection,
+    collectionGroup,
     doc,
     getDoc,
     getDocFromCache,
@@ -322,6 +323,18 @@ export async function batchSet(operations) {
     await batch.commit();
 }
 
+// Adds several documents with generated ids atomically, e.g. the activity entries of one change (B-098).
+export async function addDocuments(collectionPath, documents) {
+    const batch = writeBatch(requireDb());
+    const reference = collection(requireDb(), collectionPath);
+
+    for (const data of documents) {
+        batch.set(doc(reference), data);
+    }
+
+    await batch.commit();
+}
+
 // Deletes documents in batches below Firestore's limit of 500 writes per batch.
 export async function batchDelete(paths) {
     for (let start = 0; start < paths.length; start += 450) {
@@ -376,6 +389,13 @@ function buildConstraints(spec) {
 
 export async function queryCollection(collectionPath, spec) {
     const reference = collection(requireDb(), collectionPath);
+    const snapshot = await getDocs(query(reference, ...buildConstraints(spec)));
+    return snapshot.docs.map(withId);
+}
+
+// Queries every collection with this id, whichever document it lives under.
+export async function queryCollectionGroup(collectionId, spec) {
+    const reference = collectionGroup(requireDb(), collectionId);
     const snapshot = await getDocs(query(reference, ...buildConstraints(spec)));
     return snapshot.docs.map(withId);
 }

@@ -138,7 +138,7 @@
         }
         else
         {
-            <ul class="breakfast-list">
+            <ul class="breakfast-list @(!drinksExpanded && drinks.Count > CollapsedCount ? "collapsed" : "")" id="trip-drinks-list">
                 @foreach (var drink in drinks)
                 {
                     <li>
@@ -148,9 +148,20 @@
                     </li>
                 }
             </ul>
+
+            @if (drinks.Count > CollapsedCount)
+            {
+                <button type="button"
+                        class="btn btn-primary btn-sm show-more"
+                        aria-expanded="@(drinksExpanded ? "true" : "false")"
+                        aria-controls="trip-drinks-list"
+                        @onclick="() => drinksExpanded = !drinksExpanded">
+                    @(drinksExpanded ? "Visa mindre" : $"Visa mer ({drinks.Count - CollapsedCount})")
+                </button>
+            }
         }
 
-        <h3 class="totals-heading">Totalt för resan</h3>
+        <h3 class="totals-heading">Totalt för resan <span class="totals-scope">(inkl. måltider)</span></h3>
         var totals = Totals();
         @if (totals.Count == 0)
         {
@@ -158,7 +169,7 @@
         }
         else
         {
-            <ul class="breakfast-list">
+            <ul class="breakfast-list @(!totalsExpanded && totals.Count > CollapsedCount ? "collapsed" : "")" id="trip-drinks-totals">
                 @foreach (var total in totals)
                 {
                     <li>
@@ -171,6 +182,17 @@
                     </li>
                 }
             </ul>
+
+            @if (totals.Count > CollapsedCount)
+            {
+                <button type="button"
+                        class="btn btn-primary btn-sm show-more"
+                        aria-expanded="@(totalsExpanded ? "true" : "false")"
+                        aria-controls="trip-drinks-totals"
+                        @onclick="() => totalsExpanded = !totalsExpanded">
+                    @(totalsExpanded ? "Visa mindre" : $"Visa mer ({totals.Count - CollapsedCount})")
+                </button>
+            }
         }
     }
 </section>
@@ -292,6 +314,10 @@
     private bool isLoading = true;
     private bool isEditing;
     private bool isSaving;
+
+    private const int CollapsedCount = 4;
+    private bool drinksExpanded;
+    private bool totalsExpanded;
     private string? errorMessage;
 
     protected override async Task OnParametersSetAsync()

@@ -13,7 +13,8 @@ public sealed class ShoppingListService(
     ITripService tripService,
     IIngredientService ingredientService,
     ITripDrinkService tripDrinkService,
-    IAuthService authService) : IShoppingListService
+    IAuthService authService,
+    IActivityService activity) : IShoppingListService
 {
     private static string StatePath(string tripId) => $"trips/{tripId}/shoppingState";
     private static string ExtrasPath(string tripId) => $"trips/{tripId}/shoppingExtras";
@@ -196,7 +197,8 @@ public sealed class ShoppingListService(
             ["createdByUid"] = authService.Current?.Uid ?? ""
         };
 
-        await interop.AddDocumentAsync(ExtrasPath(tripId), data, ct);
+        var extraId = await interop.AddDocumentAsync(ExtrasPath(tripId), data, ct);
+        activity.Log(tripId, new ActivityDraft(ActivityTypes.ShoppingAdded, extraId, ingredient.Name));
     }
 
     public async Task UpdateExtraAsync(string tripId, IReadOnlyList<string> extraIds, string name, decimal? amount, string unit, string category, CancellationToken ct = default)
@@ -219,13 +221,28 @@ public sealed class ShoppingListService(
 
         await interop.UpdateDocumentAsync($"{ExtrasPath(tripId)}/{extraIds[0]}", data, ct);
 
+        // Duplicates folded into the first row are part of the edit, not removals of their own.
         foreach (var extraId in extraIds.Skip(1))
         {
-            await DeleteExtraAsync(tripId, extraId, ct);
+            await DeleteExtraDocumentsAsync(tripId, extraId, ct);
         }
+
+        activity.Log(tripId, new ActivityDraft(ActivityTypes.ShoppingUpdated, extraIds[0], ingredient.Name));
     }
 
     public async Task DeleteExtraAsync(string tripId, string extraId, CancellationToken ct = default)
+    {
+        var before = await interop.TryGetDocumentPreferCacheAsync<ShoppingExtraDocument>($"{ExtrasPath(tripId)}/{extraId}", ct);
+
+        await DeleteExtraDocumentsAsync(tripId, extraId, ct);
+
+        if (before is not null)
+        {
+            activity.Log(tripId, new ActivityDraft(ActivityTypes.ShoppingDeleted, extraId, before.Name ?? ""));
+        }
+    }
+
+    private async Task DeleteExtraDocumentsAsync(string tripId, string extraId, CancellationToken ct)
     {
         await interop.DeleteDocumentAsync($"{ExtrasPath(tripId)}/{extraId}", ct);
         await interop.DeleteDocumentAsync($"{StatePath(tripId)}/{ExtraStateKey(extraId)}", ct);
@@ -317,7 +334,7 @@ public sealed class ShoppingListService(
         }
     }
 
-    public Task SetCheckedAsync(string tripId, string ingredientId, bool isChecked, CancellationToken ct = default)
+    public async Task SetCheckedAsync(string tripId, string ingredientId, bool isChecked, CancellationToken ct = default)
     {
         var data = new Dictionary<string, object?>
         {
@@ -326,7 +343,28 @@ public sealed class ShoppingListService(
             ["checkedAt"] = isChecked ? FirestoreFormat.UtcNow() : null
         };
 
-        return interop.SetDocumentAsync($"{StatePath(tripId)}/{ingredientId}", data, ct: ct);
+        await interop.SetDocumentAsync($"{StatePath(tripId)}/{ingredientId}", data, ct: ct);
+
+        activity.Log(tripId, async () =>
+            [new ActivityDraft(
+                isChecked ? ActivityTypes.ShoppingChecked : ActivityTypes.ShoppingUnchecked,
+                ingredientId,
+                await RowNameAsync(ingredientId))]);
+    }
+
+    // Rows are keyed by ingredient id, or by name for ingredients outside the register.
+    private async Task<string> RowNameAsync(string key)
+    {
+        const string namePrefix = "name:";
+
+        if (key.StartsWith(namePrefix, StringComparison.Ordinal))
+        {
+            var name = key[namePrefix.Length..];
+            return name.Length > 0 ? char.ToUpper(name[0]) + name[1..] : name;
+        }
+
+        var ingredients = await ingredientService.GetAllAsync();
+        return ingredients.FirstOrDefault(i => i.Id == key)?.Name ?? key;
     }
 
     public Task SetCarAsync(string tripId, string ingredientId, string? carId, CancellationToken ct = default)

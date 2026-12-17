@@ -570,6 +570,8 @@ html.reordering * {
     color: var(--danger);
     border-radius: var(--radius-sm);
     padding: var(--space-3);
+    /* Firebase messages can contain long unbroken links. */
+    overflow-wrap: anywhere;
 }
 
 .warning-banner {

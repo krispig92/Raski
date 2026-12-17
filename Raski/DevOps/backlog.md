@@ -19,7 +19,6 @@
 | [B-090](items/B-090-push-notiser.md) | Push-notiser | Funktion | Idé | – | 2026-11-25 |
 | [B-096](items/B-096-flytta-repot-till-privat-github-konto.md) | Flytta repot till privat GitHub-konto | Utveckling | Idé | – | 2026-12-02 |
 | [B-097](items/B-097-diskansvariga-pa-maltider.md) | Diskansvariga på måltider | Patch | Idé | – | 2026-12-02 |
-| [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | Idé | – | 2026-12-06 |
 | [B-099](items/B-099-bugg-reducerad-rorelse-galler-aldrig.md) | Bugg: Reducerad rörelse gäller aldrig | Bugg | Idé | – | 2026-12-07 |
 | [B-103](items/B-103-planera-matforslag-pa-befintlig-maltid.md) | Planera matförslag på en befintlig måltid | Patch | Idé | – | 2026-12-11 |
 | [B-105](items/B-105-barn-i-frukostberakningen.md) | Barn i frukostberäkningen | Patch | Idé | – | 2026-12-11 |
@@ -31,6 +30,8 @@
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
+| [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | – | 2026-12-17 | 1.3.0 |
+| [B-132](items/B-132-tydligare-totalt-for-resan-under-dryck.md) | Tydligare "Totalt för resan" under Dryck | Patch | – | 2026-12-17 | 1.3.0 |
 | [B-104](items/B-104-kommentar-pa-drycker.md) | Kommentar på drycker | Patch | – | 2026-12-15 | 1.2.3 |
 | [B-126](items/B-126-automatisk-kontroll-av-sarbara-paket.md) | Automatisk kontroll av sårbara paket | Utveckling | – | 2026-12-15 | 1.2.3 |
 | [B-131](items/B-131-meddelande-nar-appen-inte-kan-starta-utan-anslutning.md) | Meddelande när appen inte kan starta utan anslutning | Patch | – | 2026-12-15 | 1.2.3 |

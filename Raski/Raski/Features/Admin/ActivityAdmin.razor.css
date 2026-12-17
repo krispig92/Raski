@@ -1,0 +1,38 @@
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0 var(--space-3);
+}
+
+.activity-day {
+    margin-bottom: var(--space-4);
+}
+
+.activity-day-title {
+    margin: 0 0 var(--space-2);
+    font-size: 1rem;
+}
+
+.activity-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.activity-row {
+    padding: var(--space-3);
+}
+
+.activity-row + .activity-row {
+    border-top: 1px solid var(--border);
+}
+
+.activity-text,
+.activity-meta {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.activity-meta {
+    font-size: 0.85rem;
+}
