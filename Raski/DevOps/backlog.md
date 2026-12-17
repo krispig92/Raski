@@ -25,6 +25,7 @@
 | [B-106](items/B-106-mangd-per-person-for-fika-och-ovrigt.md) | Mängd per person för fika och övrigt | Funktion | Idé | – | 2026-12-11 |
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
+| [B-133](items/B-133-en-visa-mer-under-dryck.md) | En "Visa mer" under Dryck | Patch | Pågår | – | 2026-12-17 |
 
 ## Klara
 
