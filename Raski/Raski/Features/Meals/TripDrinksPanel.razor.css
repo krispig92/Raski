@@ -15,7 +15,33 @@
 }
 
 .totals-heading {
-    margin: var(--space-4) 0 var(--space-2) 0;
+    margin: var(--space-5) 0 var(--space-2) 0;
+    font-size: 1.2rem;
+}
+
+.totals-scope {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.show-more {
+    margin-top: var(--space-2);
+}
+
+/* Shows the first rows in full and half of the next one, faded out like the breakfast list. */
+.breakfast-list.collapsed {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.breakfast-list.collapsed li:nth-child(5) {
+    max-height: 0.75rem;
+    overflow: hidden;
+}
+
+.breakfast-list.collapsed li:nth-child(n + 6) {
+    display: none;
 }
 
 .alcohol-summary {
