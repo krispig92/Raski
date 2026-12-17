@@ -3,7 +3,7 @@ using Raski.Services.Firebase;
 
 namespace Raski.Services;
 
-public sealed class TripService(FirebaseInterop interop, IAuthService authService) : ITripService
+public sealed class TripService(FirebaseInterop interop, IAuthService authService, IActivityService activity) : ITripService
 {
     private string CurrentUid =>
         authService.Current?.Uid ?? throw new InvalidOperationException("Ingen användare är inloggad.");
@@ -28,12 +28,20 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
         return trip is { IsDeleted: false } ? trip : null;
     }
 
-    public Task DeleteAsync(string tripId, CancellationToken ct = default) =>
-        interop.UpdateDocumentAsync($"trips/{tripId}", new
+    public async Task DeleteAsync(string tripId, CancellationToken ct = default)
+    {
+        await interop.UpdateDocumentAsync($"trips/{tripId}", new
         {
             deletedAt = FirestoreFormat.UtcNow(),
             deletedBy = CurrentUid
         }, ct);
+
+        activity.Log(tripId, async () =>
+        {
+            var trip = await interop.TryGetDocumentPreferCacheAsync<TripDocument>($"trips/{tripId}");
+            return [new ActivityDraft(ActivityTypes.TripDeleted, tripId, trip?.Name ?? "")];
+        });
+    }
 
     public async Task<string> CreateAsync(Trip trip, CancellationToken ct = default)
     {
@@ -65,11 +73,16 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
             alcohol = profile.Alcohol?.ToFirestore()
         }, ct: ct);
 
+        activity.Log(tripId, new ActivityDraft(ActivityTypes.TripCreated, tripId, trip.Name));
         return tripId;
     }
 
-    public Task UpdateAsync(Trip trip, CancellationToken ct = default) =>
-        interop.UpdateDocumentAsync($"trips/{trip.Id}", new
+    public async Task UpdateAsync(Trip trip, CancellationToken ct = default)
+    {
+        var path = $"trips/{trip.Id}";
+        var before = (await interop.TryGetDocumentPreferCacheAsync<TripDocument>(path, ct))?.ToModel();
+
+        await interop.UpdateDocumentAsync(path, new
         {
             name = trip.Name,
             destination = trip.Destination,
@@ -80,6 +93,48 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
             endDate = FirestoreFormat.ToIso(trip.EndDate),
             notes = trip.Notes ?? ""
         }, ct);
+
+        activity.ForgetTrip(trip.Id);
+
+        if (before is not null && ChangedFields(before, trip) is { Count: > 0 } fields)
+        {
+            activity.Log(trip.Id, new ActivityDraft(ActivityTypes.TripUpdated, trip.Id, trip.Name, Items: fields));
+        }
+    }
+
+    private static List<string> ChangedFields(Trip before, Trip after)
+    {
+        static bool Differs(string? a, string? b) => (a ?? "").Trim() != (b ?? "").Trim();
+
+        var fields = new List<string>();
+
+        if (Differs(before.Name, after.Name))
+        {
+            fields.Add("namn");
+        }
+
+        if (Differs(before.Destination, after.Destination) || Differs(before.DestinationUrl, after.DestinationUrl))
+        {
+            fields.Add("resmål");
+        }
+
+        if (before.StartDate != after.StartDate || before.EndDate != after.EndDate)
+        {
+            fields.Add("datum");
+        }
+
+        if (Differs(before.AccommodationUrl, after.AccommodationUrl) || Differs(before.AccommodationPhone, after.AccommodationPhone))
+        {
+            fields.Add("boende");
+        }
+
+        if (Differs(before.Notes, after.Notes))
+        {
+            fields.Add("anteckningar");
+        }
+
+        return fields;
+    }
 
     public async Task<IReadOnlyList<TripMember>> GetMembersAsync(string tripId, CancellationToken ct = default)
     {
@@ -120,6 +175,8 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
             }, ct: ct);
 
             await interop.AddToArrayAsync($"trips/{tripId}", "memberUids", existing.Id, ct);
+            activity.Log(tripId, new ActivityDraft(ActivityTypes.MemberAdded, existing.Id,
+                string.IsNullOrWhiteSpace(existing.DisplayName) ? existing.Email ?? emailKey : existing.DisplayName));
             return true;
         }
 
@@ -138,6 +195,8 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
 
         await interop.AddToArrayAsync($"trips/{tripId}", "pendingEmails", emailKey, ct);
 
+        activity.Log(tripId, new ActivityDraft(
+            ActivityTypes.MemberAdded, TripMember.PendingId(emailKey), string.IsNullOrEmpty(name) ? emailKey : name));
         return false;
     }
 
@@ -155,6 +214,12 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
 
     public async Task RemoveMemberAsync(string tripId, string uid, CancellationToken ct = default)
     {
+        // Logged first: someone who removes themselves can no longer write to the trip afterwards.
+        var member = await interop.TryGetDocumentPreferCacheAsync<TripMemberDocument>($"trips/{tripId}/members/{uid}", ct);
+        await activity.LogNowAsync(tripId, new ActivityDraft(
+            ActivityTypes.MemberRemoved, uid,
+            string.IsNullOrWhiteSpace(member?.DisplayName) ? member?.Email ?? "" : member.DisplayName));
+
         if (TripMember.IsPendingId(uid))
         {
             await interop.RemoveFromArrayAsync($"trips/{tripId}", "pendingEmails", uid[TripMember.PendingPrefix.Length..], ct);

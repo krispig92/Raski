@@ -1,0 +1,212 @@
+@page "/admin/aktivitet"
+@using System.Globalization
+@inject IActivityService ActivityService
+@inject IAuthService AuthService
+@inject IErrorReportingService ErrorReporting
+
+<PageTitle>Aktivitet – Raski™</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Aktivitet</h1>
+        <p class="muted">
+            Vad deltagarna har gjort på resorna, senast först. Ändringar av samma slag som samma
+            person gör inom några minuter visas på en rad. Händelser sparas till en månad efter
+            att resan slutat.
+        </p>
+    </div>
+</div>
+
+@if (!AuthService.IsGlobalAdmin)
+{
+    <div class="empty-state card">
+        <p><strong>Du saknar behörighet.</strong></p>
+        <p>Bara globala admins kan se aktiviteten.</p>
+        <a class="btn btn-secondary" href="">Till mina resor</a>
+    </div>
+}
+else
+{
+    <div class="filters">
+        <label class="field">
+            <span>Resa</span>
+            <select value="@selectedTripId" @onchange="OnTripChangedAsync" disabled="@isLoading">
+                <option value="">Alla resor</option>
+                @foreach (var trip in trips)
+                {
+                    <option value="@trip.Id">@trip.Name</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    @if (errorMessage is not null)
+    {
+        <div class="error-banner" role="alert">@errorMessage</div>
+    }
+
+    @if (isLoading && groups.Count == 0)
+    {
+        <p class="muted">Hämtar aktivitet…</p>
+    }
+    else if (groups.Count == 0)
+    {
+        <div class="empty-state card">
+            <p>Ingen aktivitet än.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var day in groups.GroupBy(g => DateOnly.FromDateTime(g.CreatedAt.ToLocalTime().DateTime)))
+        {
+            <section class="activity-day" aria-labelledby="@($"day-{day.Key:yyyyMMdd}")">
+                <h2 class="activity-day-title" id="@($"day-{day.Key:yyyyMMdd}")">@DayLabel(day.Key)</h2>
+
+                <ul class="card activity-list">
+                    @foreach (var group in day)
+                    {
+                        <li class="activity-row" @key="group.Latest.Id">
+                            <p class="activity-text">
+                                <strong>@group.Latest.ActorName</strong> @ActivityText.Describe(group)
+                            </p>
+                            <p class="muted activity-meta">
+                                <time datetime="@group.CreatedAt.ToString("O", CultureInfo.InvariantCulture)">@TimeLabel(group)</time>
+                                @if (selectedTripId.Length == 0 && group.Latest.TripName.Length > 0)
+                                {
+                                    <text> · @group.Latest.TripName</text>
+                                }
+                                @if (group.Entries.Count > 1)
+                                {
+                                    <text> · @group.Entries.Count ändringar</text>
+                                }
+                            </p>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (hasMore)
+        {
+            <button type="button" class="btn btn-secondary" disabled="@isLoading" @onclick="LoadMoreAsync">
+                @(isLoading ? "Hämtar…" : "Visa fler")
+            </button>
+        }
+    }
+
+    @if (deletedExpired > 0)
+    {
+        <p class="muted">@deletedExpired gamla händelser rensades bort.</p>
+    }
+}
+
+@code {
+    private const int PageSize = 300;
+    private static readonly CultureInfo Swedish = CultureInfo.GetCultureInfo("sv-SE");
+
+    private sealed record TripOption(string Id, string Name);
+
+    private List<ActivityEntry> entries = [];
+    private IReadOnlyList<ActivityGroup> groups = [];
+    private List<TripOption> trips = [];
+    private string selectedTripId = "";
+    private int limit = PageSize;
+    private bool hasMore;
+    private bool isLoading = true;
+    private int deletedExpired;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthService.IsGlobalAdmin)
+        {
+            isLoading = false;
+            return;
+        }
+
+        await LoadAsync();
+        await DeleteExpiredAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            entries = [.. await ActivityService.GetRecentAsync(selectedTripId.Length > 0 ? selectedTripId : null, limit)];
+            hasMore = entries.Count >= limit;
+            groups = ActivityGroup.Merge(entries);
+
+            // The trip list only grows, so switching to one trip keeps the others selectable.
+            trips = [.. trips
+                .Concat(entries.Select(e => new TripOption(e.TripId, e.TripName.Length > 0 ? e.TripName : e.TripId)))
+                .DistinctBy(t => t.Id)
+                .OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)];
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            errorMessage = $"Kunde inte hämta aktiviteten. {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // Firestore's automatic deletion (TTL) needs a paid plan, so expired entries are removed here.
+    private async Task DeleteExpiredAsync()
+    {
+        try
+        {
+            deletedExpired = await ActivityService.DeleteExpiredAsync();
+        }
+        catch (Exception ex)
+        {
+            // The log still works; the entries are removed on a later visit.
+            ErrorReporting.Report(ex);
+        }
+    }
+
+    private async Task OnTripChangedAsync(ChangeEventArgs e)
+    {
+        selectedTripId = e.Value?.ToString() ?? "";
+        limit = PageSize;
+        await LoadAsync();
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        limit += PageSize;
+        await LoadAsync();
+    }
+
+    private static string DayLabel(DateOnly day)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+
+        if (day == today)
+        {
+            return "Idag";
+        }
+
+        if (day == today.AddDays(-1))
+        {
+            return "Igår";
+        }
+
+        var format = day.Year == today.Year ? "dddd d MMMM" : "dddd d MMMM yyyy";
+        var label = day.ToString(format, Swedish);
+        return char.ToUpper(label[0], Swedish) + label[1..];
+    }
+
+    // A merged row shows when the changes started and ended.
+    private static string TimeLabel(ActivityGroup group)
+    {
+        var end = group.CreatedAt.ToLocalTime().ToString("HH:mm", Swedish);
+        var start = group.Entries[^1].CreatedAt.ToLocalTime().ToString("HH:mm", Swedish);
+        return start == end ? end : $"{start}–{end}";
+    }
+}

@@ -3,7 +3,7 @@ using Raski.Services.Firebase;
 
 namespace Raski.Services;
 
-public sealed class MealSuggestionService(FirebaseInterop interop, IAuthService authService) : IMealSuggestionService
+public sealed class MealSuggestionService(FirebaseInterop interop, IAuthService authService, IActivityService activity) : IMealSuggestionService
 {
     // Kept apart from meals so suggestions never reach the shopping list or day views.
     private static string CollectionPath(string tripId) => $"trips/{tripId}/suggestions";
@@ -34,13 +34,37 @@ public sealed class MealSuggestionService(FirebaseInterop interop, IAuthService 
             data["createdAt"] = FirestoreFormat.UtcNow();
             data["createdByUid"] = authService.Current?.Uid ?? "";
 
-            return await interop.AddDocumentAsync(CollectionPath(suggestion.TripId), data, ct);
+            var suggestionId = await interop.AddDocumentAsync(CollectionPath(suggestion.TripId), data, ct);
+            activity.Log(suggestion.TripId, new ActivityDraft(ActivityTypes.SuggestionCreated, suggestionId, suggestion.Title));
+            return suggestionId;
         }
 
-        await interop.SetDocumentAsync($"{CollectionPath(suggestion.TripId)}/{suggestion.Id}", data, ct: ct);
+        var path = $"{CollectionPath(suggestion.TripId)}/{suggestion.Id}";
+        var before = (await interop.TryGetDocumentPreferCacheAsync<MealSuggestionDocument>(path, ct))?.ToModel(suggestion.TripId);
+
+        await interop.SetDocumentAsync(path, data, ct: ct);
+
+        if (before is not null
+            && (before.Title.Trim() != suggestion.Title.Trim()
+                || before.RecipeUrl.Trim() != suggestion.RecipeUrl.Trim()
+                || before.Comment.Trim() != suggestion.Comment.Trim()))
+        {
+            activity.Log(suggestion.TripId, new ActivityDraft(ActivityTypes.SuggestionUpdated, suggestion.Id, suggestion.Title));
+        }
+
         return suggestion.Id;
     }
 
-    public Task DeleteAsync(string tripId, string suggestionId, CancellationToken ct = default) =>
-        interop.DeleteDocumentAsync($"{CollectionPath(tripId)}/{suggestionId}", ct);
+    public async Task DeleteAsync(string tripId, string suggestionId, CancellationToken ct = default)
+    {
+        var path = $"{CollectionPath(tripId)}/{suggestionId}";
+        var before = await interop.TryGetDocumentPreferCacheAsync<MealSuggestionDocument>(path, ct);
+
+        await interop.DeleteDocumentAsync(path, ct);
+
+        if (before is not null)
+        {
+            activity.Log(tripId, new ActivityDraft(ActivityTypes.SuggestionDeleted, suggestionId, before.Title ?? ""));
+        }
+    }
 }

@@ -6,7 +6,7 @@ using Raski.Services.Firebase;
 
 namespace Raski.Services;
 
-public sealed class MealService(FirebaseInterop interop, IAuthService authService) : IMealService
+public sealed class MealService(FirebaseInterop interop, IAuthService authService, IActivityService activity) : IMealService
 {
     private static string CollectionPath(string tripId) => $"trips/{tripId}/meals";
 
@@ -109,15 +109,51 @@ public sealed class MealService(FirebaseInterop interop, IAuthService authServic
             data["createdAt"] = FirestoreFormat.UtcNow();
             data["createdByUid"] = authService.Current?.Uid ?? "";
 
-            return await interop.AddDocumentAsync(CollectionPath(meal.TripId), data, ct);
+            var mealId = await interop.AddDocumentAsync(CollectionPath(meal.TripId), data, ct);
+            activity.Log(meal.TripId, [.. ActivityDiff.Meal(null, WithId(meal, mealId))]);
+            return mealId;
         }
 
-        await interop.SetDocumentAsync($"{CollectionPath(meal.TripId)}/{meal.Id}", data, ct: ct);
+        var path = $"{CollectionPath(meal.TripId)}/{meal.Id}";
+        var before = await interop.TryGetDocumentPreferCacheAsync<MealDocument>(path, ct);
+
+        await interop.SetDocumentAsync(path, data, ct: ct);
+
+        if (before is not null)
+        {
+            activity.Log(meal.TripId, [.. ActivityDiff.Meal(before.ToModel(meal.TripId), meal)]);
+        }
+
         return meal.Id;
     }
 
-    public Task DeleteAsync(string tripId, string mealId, CancellationToken ct = default) =>
-        interop.DeleteDocumentAsync($"{CollectionPath(tripId)}/{mealId}", ct);
+    private static Meal WithId(Meal meal, string id) => new()
+    {
+        Id = id,
+        TripId = meal.TripId,
+        Date = meal.Date,
+        Type = meal.Type,
+        Title = meal.Title,
+        Responsibles = meal.Responsibles,
+        RecipeUrl = meal.RecipeUrl,
+        Comment = meal.Comment,
+        Ingredients = meal.Ingredients,
+        Drinks = meal.Drinks
+    };
+
+    public async Task DeleteAsync(string tripId, string mealId, CancellationToken ct = default)
+    {
+        var path = $"{CollectionPath(tripId)}/{mealId}";
+        var before = (await interop.TryGetDocumentPreferCacheAsync<MealDocument>(path, ct))?.ToModel(tripId);
+
+        await interop.DeleteDocumentAsync(path, ct);
+
+        if (before is not null)
+        {
+            activity.Log(tripId, new ActivityDraft(
+                ActivityTypes.MealDeleted, mealId, before.Title, ActivityText.MealContext(before.Type, before.Date)));
+        }
+    }
 }
 
 /// <summary>

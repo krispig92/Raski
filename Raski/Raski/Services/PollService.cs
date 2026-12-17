@@ -9,7 +9,7 @@ namespace Raski.Services;
 /// subcollections (one document each) so concurrent additions and votes
 /// never overwrite each other.
 /// </summary>
-public sealed class PollService(FirebaseInterop interop, IAuthService authService) : IPollService
+public sealed class PollService(FirebaseInterop interop, IAuthService authService, IActivityService activity) : IPollService
 {
     private static string CollectionPath(string tripId) => $"trips/{tripId}/polls";
     private static string PollPath(string tripId, string pollId) => $"{CollectionPath(tripId)}/{pollId}";
@@ -52,16 +52,54 @@ public sealed class PollService(FirebaseInterop interop, IAuthService authServic
         var order = 0;
         foreach (var text in optionTexts)
         {
-            await AddOptionAsync(poll.TripId, pollId, text, order++, ct);
+            await AddOptionDocumentAsync(poll.TripId, pollId, text, order++, ct);
         }
 
+        activity.Log(poll.TripId, new ActivityDraft(ActivityTypes.PollCreated, pollId, poll.Question));
         return pollId;
     }
 
-    public Task UpdateAsync(Poll poll, CancellationToken ct = default) =>
-        interop.SetDocumentAsync(PollPath(poll.TripId, poll.Id), PollData(poll), ct: ct);
+    public async Task UpdateAsync(Poll poll, CancellationToken ct = default)
+    {
+        var path = PollPath(poll.TripId, poll.Id);
+        var before = (await interop.TryGetDocumentPreferCacheAsync<PollDocument>(path, ct))?.ToModel(poll.TripId);
+
+        await interop.SetDocumentAsync(path, PollData(poll), ct: ct);
+
+        if (before is null)
+        {
+            return;
+        }
+
+        var drafts = new List<ActivityDraft>();
+
+        if (before.Question.Trim() != poll.Question.Trim()
+            || before.AllowMultiple != poll.AllowMultiple
+            || (poll.AllowMultiple && before.MaxChoices != poll.MaxChoices)
+            || before.AllowCustomOptions != poll.AllowCustomOptions
+            || before.OneVotePerHousehold != poll.OneVotePerHousehold
+            || before.Deadline != poll.Deadline)
+        {
+            drafts.Add(new(ActivityTypes.PollUpdated, poll.Id, poll.Question));
+        }
+
+        if (before.IsClosed != poll.IsClosed)
+        {
+            drafts.Add(new(poll.IsClosed ? ActivityTypes.PollClosed : ActivityTypes.PollReopened, poll.Id, poll.Question));
+        }
+
+        activity.Log(poll.TripId, [.. drafts]);
+    }
 
     public async Task<PollOption> AddOptionAsync(string tripId, string pollId, string text, int order, CancellationToken ct = default)
+    {
+        var option = await AddOptionDocumentAsync(tripId, pollId, text, order, ct);
+        activity.Log(tripId, async () =>
+            [new ActivityDraft(ActivityTypes.PollOptionAdded, pollId, await QuestionAsync(tripId, pollId), Items: [option.Text])]);
+        return option;
+    }
+
+    private async Task<PollOption> AddOptionDocumentAsync(string tripId, string pollId, string text, int order, CancellationToken ct)
     {
         var option = new PollOption
         {
@@ -84,16 +122,40 @@ public sealed class PollService(FirebaseInterop interop, IAuthService authServic
         return option;
     }
 
-    public Task UpdateOptionAsync(string tripId, string pollId, PollOption option, CancellationToken ct = default) =>
-        interop.SetDocumentAsync($"{OptionsPath(tripId, pollId)}/{option.Id}", new Dictionary<string, object?>
+    public async Task UpdateOptionAsync(string tripId, string pollId, PollOption option, CancellationToken ct = default)
+    {
+        var path = $"{OptionsPath(tripId, pollId)}/{option.Id}";
+        var before = await interop.TryGetDocumentPreferCacheAsync<PollOptionDocument>(path, ct);
+
+        await interop.SetDocumentAsync(path, new Dictionary<string, object?>
         {
             ["text"] = option.Text.Trim(),
             ["order"] = option.Order,
             ["updatedAt"] = FirestoreFormat.UtcNow()
         }, ct: ct);
 
-    public Task DeleteOptionAsync(string tripId, string pollId, string optionId, CancellationToken ct = default) =>
-        interop.DeleteDocumentAsync($"{OptionsPath(tripId, pollId)}/{optionId}", ct);
+        // Saving the poll rewrites every option's order; only a new text is worth logging.
+        if (before?.Text is { } oldText && oldText.Trim() != option.Text.Trim())
+        {
+            activity.Log(tripId, async () =>
+                [new ActivityDraft(ActivityTypes.PollOptionRenamed, pollId, await QuestionAsync(tripId, pollId),
+                    Items: [$"{oldText.Trim()} till {option.Text.Trim()}"])]);
+        }
+    }
+
+    public async Task DeleteOptionAsync(string tripId, string pollId, string optionId, CancellationToken ct = default)
+    {
+        var path = $"{OptionsPath(tripId, pollId)}/{optionId}";
+        var before = await interop.TryGetDocumentPreferCacheAsync<PollOptionDocument>(path, ct);
+
+        await interop.DeleteDocumentAsync(path, ct);
+
+        if (before is not null)
+        {
+            activity.Log(tripId, async () =>
+                [new ActivityDraft(ActivityTypes.PollOptionRemoved, pollId, await QuestionAsync(tripId, pollId), Items: [before.Text ?? ""])]);
+        }
+    }
 
     public async Task<PollVote?> VoteAsync(string tripId, string pollId, IReadOnlyCollection<string> optionIds, string? householdId = null, CancellationToken ct = default)
     {
@@ -102,7 +164,16 @@ public sealed class PollService(FirebaseInterop interop, IAuthService authServic
 
         if (optionIds.Count == 0)
         {
+            var hadVote = await interop.TryGetDocumentPreferCacheAsync<PollVoteDocument>(path, ct) is not null;
+
             await interop.DeleteDocumentAsync(path, ct);
+
+            if (hadVote)
+            {
+                activity.Log(tripId, async () =>
+                    [new ActivityDraft(ActivityTypes.PollVoteRemoved, pollId, await QuestionAsync(tripId, pollId))]);
+            }
+
             return null;
         }
 
@@ -128,11 +199,42 @@ public sealed class PollService(FirebaseInterop interop, IAuthService authServic
 
         await interop.SetDocumentAsync(path, data, merge: false, ct: ct);
 
+        activity.Log(tripId, async () =>
+        {
+            var options = await interop.QueryAsync<PollOptionDocument>(OptionsPath(tripId, pollId));
+            var texts = options
+                .Where(o => vote.OptionIds.Contains(o.Id))
+                .OrderBy(o => o.Order)
+                .Select(o => o.Text ?? "")
+                .ToList();
+
+            return [new ActivityDraft(ActivityTypes.PollVoted, pollId, await QuestionAsync(tripId, pollId), Items: texts)];
+        });
+
         return vote;
     }
 
-    public Task DeleteVoteAsync(string tripId, string pollId, string voterUid, CancellationToken ct = default) =>
-        interop.DeleteDocumentAsync($"{VotesPath(tripId, pollId)}/{voterUid}", ct);
+    public async Task DeleteVoteAsync(string tripId, string pollId, string voterUid, CancellationToken ct = default)
+    {
+        var path = $"{VotesPath(tripId, pollId)}/{voterUid}";
+        var before = await interop.TryGetDocumentPreferCacheAsync<PollVoteDocument>(path, ct);
+
+        await interop.DeleteDocumentAsync(path, ct);
+
+        if (before is null)
+        {
+            return;
+        }
+
+        var own = voterUid == authService.Current?.Uid;
+
+        activity.Log(tripId, async () =>
+            [new ActivityDraft(
+                own ? ActivityTypes.PollVoteRemoved : ActivityTypes.PollOtherVoteDeleted,
+                pollId,
+                await QuestionAsync(tripId, pollId),
+                Items: own ? null : [before.VoterName ?? ""])]);
+    }
 
     public async Task DeleteAsync(Poll poll, CancellationToken ct = default)
     {
@@ -142,7 +244,11 @@ public sealed class PollService(FirebaseInterop interop, IAuthService authServic
         await Task.WhenAll(votes.Select(v => interop.DeleteDocumentAsync($"{VotesPath(poll.TripId, poll.Id)}/{v.Id}", ct)));
         await Task.WhenAll(options.Select(o => interop.DeleteDocumentAsync($"{OptionsPath(poll.TripId, poll.Id)}/{o.Id}", ct)));
         await interop.DeleteDocumentAsync(PollPath(poll.TripId, poll.Id), ct);
+        activity.Log(poll.TripId, new ActivityDraft(ActivityTypes.PollDeleted, poll.Id, poll.Question));
     }
+
+    private async Task<string> QuestionAsync(string tripId, string pollId) =>
+        (await interop.TryGetDocumentPreferCacheAsync<PollDocument>(PollPath(tripId, pollId)))?.Question ?? "";
 
     private Dictionary<string, object?> PollData(Poll poll) => new()
     {

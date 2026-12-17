@@ -70,6 +70,22 @@ public sealed class FirebaseInterop(IJSRuntime jsRuntime, FirebaseOptions option
     public Task<T?> GetCachedDocumentAsync<T>(string path, CancellationToken ct = default) =>
         InvokeAsync<T?>("getCachedDocument", ct, path);
 
+    /// <summary>
+    /// Reads the local cache first and the server only when the document is not cached. Null when
+    /// it cannot be read, e.g. offline, so a lookup on the side never fails the caller.
+    /// </summary>
+    public async Task<T?> TryGetDocumentPreferCacheAsync<T>(string path, CancellationToken ct = default) where T : class
+    {
+        try
+        {
+            return await GetCachedDocumentAsync<T>(path, ct) ?? await GetDocumentAsync<T>(path, ct);
+        }
+        catch (JSException)
+        {
+            return null;
+        }
+    }
+
     public Task SetDocumentAsync(string path, object data, bool merge = true, CancellationToken ct = default) =>
         InvokeVoidAsync("setDocument", ct, path, data, merge);
 
@@ -91,11 +107,19 @@ public sealed class FirebaseInterop(IJSRuntime jsRuntime, FirebaseOptions option
     public Task BatchSetAsync(IEnumerable<FirestoreWrite> writes, CancellationToken ct = default) =>
         InvokeVoidAsync("batchSet", ct, writes.ToArray());
 
+    /// <summary>Adds the documents with generated ids in one atomic batch.</summary>
+    public Task AddDocumentsAsync(string collectionPath, IEnumerable<object> documents, CancellationToken ct = default) =>
+        InvokeVoidAsync("addDocuments", ct, collectionPath, documents.ToArray());
+
     public Task BatchDeleteAsync(IEnumerable<string> paths, CancellationToken ct = default) =>
         InvokeVoidAsync("batchDelete", ct, paths.ToArray());
 
     public Task<List<T>> QueryAsync<T>(string collectionPath, FirestoreQuery? query = null, CancellationToken ct = default) =>
         InvokeAsync<List<T>>("queryCollection", ct, collectionPath, query);
+
+    /// <summary>Queries all collections with the id, e.g. every trip's activity.</summary>
+    public Task<List<T>> QueryCollectionGroupAsync<T>(string collectionId, FirestoreQuery? query = null, CancellationToken ct = default) =>
+        InvokeAsync<List<T>>("queryCollectionGroup", ct, collectionId, query);
 
     /* -------------------------------------------------------------- startup -- */
 

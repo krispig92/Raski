@@ -1,6 +1,6 @@
 # B-098: Aktivitetslogg på resan
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Funktion
 - **Prioritet:** –
 - **Skapad:** 2026-12-06
@@ -38,7 +38,7 @@ inne så att jag hänger med i planeringen utan att behöva leta igenom alla fli
 - [ ] Avbockningar på inköpslistan loggas.
 - [ ] Täta ändringar av samma slag av samma person slås ihop till en rad, men alla ändringar
       syns i raden (t.ex. "Tobias la till Makaroner, Ost och Mjölk på inköpslistan").
-- [ ] Händelser tas bort automatiskt en månad efter resans slutdatum.
+- [ ] Händelser tas bort en månad efter resans slutdatum (av adminvyn, se tekniska noteringar).
 
 ### Steg 2: alla deltagare
 - [ ] Varje resa har en aktivitetslogg som alla deltagare på resan kan se.
@@ -60,11 +60,7 @@ inne så att jag hänger med i planeringen utan att behöva leta igenom alla fli
 - Vad betyder "sedan jag loggade in senast"? `lastLoginAt` uppdateras bara vid inloggning, och i en
   installerad PWA är man inloggad i veckor. Förslaget är i stället "sedan jag senast tittade på
   loggen" per resa.
-- Hur långt tidsfönster ska gälla för att slå ihop ändringar (t.ex. 5 minuter)?
-- Ska ihopslagningen göras vid visning (enklast, varje ändring är en egen händelse i Firestore)
-  eller vid skrivning? Förslaget är vid visning.
 - Ska man kunna klicka på en händelse för att komma till måltiden eller omröstningen?
-- Ska borttagna saker visas med sitt gamla namn ("Emil tog bort Tacos på fredag")?
 
 ## Tekniska noteringar
 - Ny subcollection `trips/{tripId}/activity/{activityId}`, med `tripId` även som fält så att
@@ -93,11 +89,19 @@ inne så att jag hänger med i planeringen utan att behöva leta igenom alla fli
   kunna ändra eller ta bort händelser. Kontrollera även vilka fält en deltagare får skriva på sitt
   eget member-dokument.
 - Gallring en månad efter resans slut: varje händelse får fältet `expireAt` (resans slutdatum
-  + 1 månad) och en TTL-policy i Firestore på collection group `activity` tar bort dokumenten
-  automatiskt, utan egen backend. TTL-policyn sätts med `gcloud firestore fields ttls update`
-  i både test och produktion. Kontrollera att TTL fungerar på projektets nuvarande plan.
-  Ändras resans datum efteråt räknas `expireAt` inte om för gamla händelser; det räcker att
-  nya händelser får det nya datumet, eller att `TripService` uppdaterar dem vid datumbyte.
+  + 1 månad, ISO-datum). TTL-policyer i Firestore kräver Blaze-planen, som projektet inte har,
+  så adminvyn tar bort utgångna händelser (`collectionGroup('activity')` med
+  `expireAt < idag`) när den öppnas. Ändras resans datum efteråt räknas `expireAt` inte om för
+  händelser som redan skrivits.
+- Implementation i steg 1: `ActivityService` skriver händelserna i bakgrunden efter ändringen
+  (inte i samma batch), så att loggen aldrig gör en ändring långsammare eller får den att
+  misslyckas. Läget före ändringen läses från Firestores lokala cache
+  (`FirebaseInterop.TryGetDocumentPreferCacheAsync`) för att räkna fram vad som ändrats och
+  visa borttagna sakers namn. Texter och ihopslagning finns i `Models/Activity.cs`
+  (`ActivityText`, `ActivityGroup`), diffen för måltider, frukost och dryck i
+  `Services/ActivityDiff.cs` och adminvyn i `Features/Admin/ActivityAdmin.razor`.
+- Loggas inte i steg 1: bil för en rad på inköpslistan, barn som följer med eller inte,
+  personliga dryckesval och behörighet att hantera policyer.
 - Händelsetexterna byggs i klienten utifrån `type` och fälten, inte som färdig text i Firestore,
   så att formuleringar kan ändras i efterhand.
 - Relaterat: [B-090](B-090-push-notiser.md) (samma händelser kan trigga notiser),
@@ -112,3 +116,7 @@ inne så att jag hänger med i planeringen utan att behöva leta igenom alla fli
 - 2026-12-17: Avbockningar på inköpslistan loggas. Täta ändringar slås ihop till en rad, men
   alla ändringar ska synas. Händelser sparas till en månad efter resans slut. Var loggen ska
   visas för deltagarna avgörs efter att adminvyn har prövats.
+- 2026-12-17: Ändringar slås ihop om det går högst 3 minuter mellan dem, vid visning (varje
+  ändring sparas som en egen händelse). Borttagna saker visas med sitt gamla namn.
+- 2026-12-17: Gallringen görs av adminvyn i stället för med TTL, eftersom TTL kräver
+  Blaze-planen.

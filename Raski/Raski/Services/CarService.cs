@@ -6,7 +6,7 @@ using Raski.Services.Firebase;
 
 namespace Raski.Services;
 
-public sealed class CarService(FirebaseInterop interop) : ICarService
+public sealed class CarService(FirebaseInterop interop, IActivityService activity) : ICarService
 {
     private static string CarsPath(string tripId) => $"trips/{tripId}/cars";
 
@@ -45,14 +45,31 @@ public sealed class CarService(FirebaseInterop interop) : ICarService
         }
     }
 
-    public Task<string> AddAsync(string tripId, string name, IReadOnlyList<string> memberUids, CancellationToken ct = default) =>
-        interop.AddDocumentAsync(CarsPath(tripId), ToData(name, memberUids), ct);
+    public async Task<string> AddAsync(string tripId, string name, IReadOnlyList<string> memberUids, CancellationToken ct = default)
+    {
+        var carId = await interop.AddDocumentAsync(CarsPath(tripId), ToData(name, memberUids), ct);
+        activity.Log(tripId, new ActivityDraft(ActivityTypes.CarAdded, carId, name));
+        return carId;
+    }
 
-    public Task UpdateAsync(string tripId, Car car, CancellationToken ct = default) =>
-        interop.UpdateDocumentAsync($"{CarsPath(tripId)}/{car.Id}", ToData(car.Name, car.MemberUids), ct);
+    public async Task UpdateAsync(string tripId, Car car, CancellationToken ct = default)
+    {
+        await interop.UpdateDocumentAsync($"{CarsPath(tripId)}/{car.Id}", ToData(car.Name, car.MemberUids), ct);
+        activity.Log(tripId, new ActivityDraft(ActivityTypes.CarUpdated, car.Id, car.Name));
+    }
 
-    public Task DeleteAsync(string tripId, string carId, CancellationToken ct = default) =>
-        interop.DeleteDocumentAsync($"{CarsPath(tripId)}/{carId}", ct);
+    public async Task DeleteAsync(string tripId, string carId, CancellationToken ct = default)
+    {
+        var path = $"{CarsPath(tripId)}/{carId}";
+        var before = await interop.TryGetDocumentPreferCacheAsync<CarDocument>(path, ct);
+
+        await interop.DeleteDocumentAsync(path, ct);
+
+        if (before is not null)
+        {
+            activity.Log(tripId, new ActivityDraft(ActivityTypes.CarDeleted, carId, before.Name ?? ""));
+        }
+    }
 
     private static Dictionary<string, object?> ToData(string name, IReadOnlyList<string> memberUids) => new()
     {

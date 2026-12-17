@@ -19,7 +19,7 @@
 | [B-090](items/B-090-push-notiser.md) | Push-notiser | Funktion | Idé | – | 2026-11-25 |
 | [B-096](items/B-096-flytta-repot-till-privat-github-konto.md) | Flytta repot till privat GitHub-konto | Utveckling | Idé | – | 2026-12-02 |
 | [B-097](items/B-097-diskansvariga-pa-maltider.md) | Diskansvariga på måltider | Patch | Idé | – | 2026-12-02 |
-| [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | Idé | – | 2026-12-06 |
+| [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | Pågår | – | 2026-12-06 |
 | [B-099](items/B-099-bugg-reducerad-rorelse-galler-aldrig.md) | Bugg: Reducerad rörelse gäller aldrig | Bugg | Idé | – | 2026-12-07 |
 | [B-103](items/B-103-planera-matforslag-pa-befintlig-maltid.md) | Planera matförslag på en befintlig måltid | Patch | Idé | – | 2026-12-11 |
 | [B-105](items/B-105-barn-i-frukostberakningen.md) | Barn i frukostberäkningen | Patch | Idé | – | 2026-12-11 |

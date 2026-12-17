@@ -7,7 +7,7 @@ namespace Raski.Services;
 /// Policies live in trips/{tripId}/policies. Acceptances are stored as a map
 /// on the policy document keyed by uid so each member only touches their own key.
 /// </summary>
-public sealed class TripPolicyService(FirebaseInterop interop, IAuthService authService) : ITripPolicyService
+public sealed class TripPolicyService(FirebaseInterop interop, IAuthService authService, IActivityService activity) : ITripPolicyService
 {
     private static string CollectionPath(string tripId) => $"trips/{tripId}/policies";
     private static string PolicyPath(string tripId, string policyId) => $"{CollectionPath(tripId)}/{policyId}";
@@ -39,6 +39,7 @@ public sealed class TripPolicyService(FirebaseInterop interop, IAuthService auth
         policy.CreatedAt = now;
         policy.UpdatedAt = now;
         policy.AcceptedBy = [];
+        activity.Log(policy.TripId, new ActivityDraft(ActivityTypes.PolicyCreated, policy.Id, policy.Title));
         return policy.Id;
     }
 
@@ -59,6 +60,7 @@ public sealed class TripPolicyService(FirebaseInterop interop, IAuthService auth
         await interop.SetDocumentAsync(PolicyPath(policy.TripId, policy.Id), data, merge: false, ct: ct);
         policy.UpdatedAt = now;
         policy.AcceptedBy = [];
+        activity.Log(policy.TripId, new ActivityDraft(ActivityTypes.PolicyUpdated, policy.Id, policy.Title));
     }
 
     public async Task AcceptAsync(TripPolicy policy, CancellationToken ct = default)
@@ -72,8 +74,12 @@ public sealed class TripPolicyService(FirebaseInterop interop, IAuthService auth
         }, merge: true, ct: ct);
 
         policy.AcceptedBy[uid] = now;
+        activity.Log(policy.TripId, new ActivityDraft(ActivityTypes.PolicyAccepted, policy.Id, policy.Title));
     }
 
-    public Task DeleteAsync(TripPolicy policy, CancellationToken ct = default) =>
-        interop.DeleteDocumentAsync(PolicyPath(policy.TripId, policy.Id), ct);
+    public async Task DeleteAsync(TripPolicy policy, CancellationToken ct = default)
+    {
+        await interop.DeleteDocumentAsync(PolicyPath(policy.TripId, policy.Id), ct);
+        activity.Log(policy.TripId, new ActivityDraft(ActivityTypes.PolicyDeleted, policy.Id, policy.Title));
+    }
 }

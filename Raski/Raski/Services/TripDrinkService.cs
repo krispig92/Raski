@@ -3,7 +3,7 @@ using Raski.Services.Firebase;
 
 namespace Raski.Services;
 
-public sealed class TripDrinkService(FirebaseInterop interop, IAuthService authService) : ITripDrinkService
+public sealed class TripDrinkService(FirebaseInterop interop, IAuthService authService, IActivityService activity) : ITripDrinkService
 {
     // A trip has exactly one shared drink list, so it lives in a fixed document.
     private static string DocumentPath(string tripId) => $"trips/{tripId}/drinks/default";
@@ -14,8 +14,10 @@ public sealed class TripDrinkService(FirebaseInterop interop, IAuthService authS
         return document?.Drinks?.Select(d => d.ToModel()).ToList() ?? [];
     }
 
-    public Task SaveAsync(string tripId, IReadOnlyList<MealDrink> drinks, CancellationToken ct = default)
+    public async Task SaveAsync(string tripId, IReadOnlyList<MealDrink> drinks, CancellationToken ct = default)
     {
+        var before = await interop.TryGetDocumentPreferCacheAsync<TripDrinksDocument>(DocumentPath(tripId), ct);
+
         var items = drinks
             .Where(d => !string.IsNullOrWhiteSpace(d.Name))
             .Select(d => new
@@ -36,6 +38,13 @@ public sealed class TripDrinkService(FirebaseInterop interop, IAuthService authS
             ["updatedByUid"] = authService.Current?.Uid ?? ""
         };
 
-        return interop.SetDocumentAsync(DocumentPath(tripId), data, merge: false, ct: ct);
+        await interop.SetDocumentAsync(DocumentPath(tripId), data, merge: false, ct: ct);
+
+        var changes = ActivityDiff.Compare(
+            ActivityDiff.Lines(before?.Drinks?.Select(d => d.ToModel()) ?? []),
+            ActivityDiff.Lines(drinks));
+
+        activity.Log(tripId, [.. ActivityDiff.List(changes, "drinks",
+            ActivityTypes.TripDrinksAdded, ActivityTypes.TripDrinksRemoved, ActivityTypes.TripDrinksChanged)]);
     }
 }

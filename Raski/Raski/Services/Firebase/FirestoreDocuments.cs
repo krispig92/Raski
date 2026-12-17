@@ -556,3 +556,35 @@ internal sealed class InviteDocument
     [JsonPropertyName("email")] public string? Email { get; set; }
     [JsonPropertyName("invitedByUid")] public string? InvitedByUid { get; set; }
 }
+
+internal sealed class ActivityDocument
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("tripId")] public string? TripId { get; set; }
+    [JsonPropertyName("tripName")] public string? TripName { get; set; }
+    [JsonPropertyName("type")] public string? Type { get; set; }
+    [JsonPropertyName("actorUid")] public string? ActorUid { get; set; }
+    [JsonPropertyName("actorName")] public string? ActorName { get; set; }
+    [JsonPropertyName("createdAt")] public string? CreatedAt { get; set; }
+    [JsonPropertyName("targetId")] public string? TargetId { get; set; }
+    [JsonPropertyName("targetName")] public string? TargetName { get; set; }
+    [JsonPropertyName("context")] public string? Context { get; set; }
+    [JsonPropertyName("items")] public List<string>? Items { get; set; }
+
+    public ActivityEntry ToModel() => new()
+    {
+        Id = Id,
+        TripId = TripId ?? "",
+        TripName = TripName ?? "",
+        Type = Type ?? "",
+        ActorUid = ActorUid ?? "",
+        ActorName = ActorName ?? "",
+        CreatedAt = DateTimeOffset.TryParse(CreatedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at)
+            ? at
+            : default,
+        TargetId = TargetId ?? "",
+        TargetName = TargetName ?? "",
+        Context = Context ?? "",
+        Items = Items ?? []
+    };
+}
