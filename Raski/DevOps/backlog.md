@@ -30,8 +30,8 @@
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
-| [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | – | 2026-12-17 | |
-| [B-132](items/B-132-tydligare-totalt-for-resan-under-dryck.md) | Tydligare "Totalt för resan" under Dryck | Patch | – | 2026-12-17 | |
+| [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | – | 2026-12-17 | 1.3.0 |
+| [B-132](items/B-132-tydligare-totalt-for-resan-under-dryck.md) | Tydligare "Totalt för resan" under Dryck | Patch | – | 2026-12-17 | 1.3.0 |
 | [B-104](items/B-104-kommentar-pa-drycker.md) | Kommentar på drycker | Patch | – | 2026-12-15 | 1.2.3 |
 | [B-126](items/B-126-automatisk-kontroll-av-sarbara-paket.md) | Automatisk kontroll av sårbara paket | Utveckling | – | 2026-12-15 | 1.2.3 |
 | [B-131](items/B-131-meddelande-nar-appen-inte-kan-starta-utan-anslutning.md) | Meddelande när appen inte kan starta utan anslutning | Patch | – | 2026-12-15 | 1.2.3 |
