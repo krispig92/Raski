@@ -49,7 +49,7 @@ else
     {
         <p class="muted">Hämtar aktivitet…</p>
     }
-    else if (groups.Count == 0)
+    else if (groups.Count == 0 && errorMessage is null)
     {
         <div class="empty-state card">
             <p>Ingen aktivitet än.</p>
@@ -148,7 +148,10 @@ else
         catch (Exception ex)
         {
             ErrorReporting.Report(ex);
-            errorMessage = $"Kunde inte hämta aktiviteten. {ex.Message}";
+            // Right after a deploy Firestore may still be building the indexes the log needs.
+            errorMessage = ex.Message.Contains("index is not ready", StringComparison.OrdinalIgnoreCase)
+                ? "Databasen förbereder fortfarande aktivitetsloggen. Försök igen om några minuter."
+                : $"Kunde inte hämta aktiviteten. {ex.Message}";
         }
         finally
         {
