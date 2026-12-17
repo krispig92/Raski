@@ -35,6 +35,10 @@ inne så att jag hänger med i planeringen utan att behöva leta igenom alla fli
       alla resor, med resans namn, vem, vad och när, och med filtrering per resa.
 - [ ] Bara globala admins kan läsa loggen i steg 1 (Firestore-regler).
 - [ ] Ingen förändring syns för vanliga användare utöver att händelserna skrivs.
+- [ ] Avbockningar på inköpslistan loggas.
+- [ ] Täta ändringar av samma slag av samma person slås ihop till en rad, men alla ändringar
+      syns i raden (t.ex. "Tobias la till Makaroner, Ost och Mjölk på inköpslistan").
+- [ ] Händelser tas bort automatiskt en månad efter resans slutdatum.
 
 ### Steg 2: alla deltagare
 - [ ] Varje resa har en aktivitetslogg som alla deltagare på resan kan se.
@@ -51,17 +55,16 @@ inne så att jag hänger med i planeringen utan att behöva leta igenom alla fli
 - [ ] Loggen fungerar på mobil och uppfyller tillgänglighetskraven.
 
 ## Öppna frågor
-- Var ska loggen visas för deltagarna i steg 2: egen flik på resan, ett kort på översikten ("Senaste händelser") eller båda?
+- Var ska loggen visas för deltagarna i steg 2: egen flik på resan, ett kort på översikten
+  ("Senaste händelser") eller båda? Avgörs efter att adminvyn har prövats.
 - Vad betyder "sedan jag loggade in senast"? `lastLoginAt` uppdateras bara vid inloggning, och i en
   installerad PWA är man inloggad i veckor. Förslaget är i stället "sedan jag senast tittade på
   loggen" per resa.
-- Ska täta ändringar slås ihop (t.ex. tio ingredienser tillagda på samma måltid inom några minuter
-  → en rad)?
-- Hur länge ska händelser sparas: alltid, ett visst antal per resa eller tills resan är slut?
+- Hur långt tidsfönster ska gälla för att slå ihop ändringar (t.ex. 5 minuter)?
+- Ska ihopslagningen göras vid visning (enklast, varje ändring är en egen händelse i Firestore)
+  eller vid skrivning? Förslaget är vid visning.
 - Ska man kunna klicka på en händelse för att komma till måltiden eller omröstningen?
 - Ska borttagna saker visas med sitt gamla namn ("Emil tog bort Tacos på fredag")?
-- Ska avbockningar i inköpslistan loggas, eller blir det för mycket brus (många bockar under
-  själva handlandet)? Kan prövas i adminvyn i steg 1.
 
 ## Tekniska noteringar
 - Ny subcollection `trips/{tripId}/activity/{activityId}`, med `tripId` även som fält så att
@@ -89,6 +92,12 @@ inne så att jag hänger med i planeringen utan att behöva leta igenom alla fli
   läsa. I steg 2 får deltagare läsa och skapa med `actorUid == request.auth.uid` och ska inte
   kunna ändra eller ta bort händelser. Kontrollera även vilka fält en deltagare får skriva på sitt
   eget member-dokument.
+- Gallring en månad efter resans slut: varje händelse får fältet `expireAt` (resans slutdatum
+  + 1 månad) och en TTL-policy i Firestore på collection group `activity` tar bort dokumenten
+  automatiskt, utan egen backend. TTL-policyn sätts med `gcloud firestore fields ttls update`
+  i både test och produktion. Kontrollera att TTL fungerar på projektets nuvarande plan.
+  Ändras resans datum efteråt räknas `expireAt` inte om för gamla händelser; det räcker att
+  nya händelser får det nya datumet, eller att `TripService` uppdaterar dem vid datumbyte.
 - Händelsetexterna byggs i klienten utifrån `type` och fälten, inte som färdig text i Firestore,
   så att formuleringar kan ändras i efterhand.
 - Relaterat: [B-090](B-090-push-notiser.md) (samma händelser kan trigga notiser),
@@ -100,3 +109,6 @@ inne så att jag hänger med i planeringen utan att behöva leta igenom alla fli
 - 2026-12-17: Loggen byggs först som en adminvy på `/admin` för att testa hur den fungerar,
   och lyfts sedan till alla deltagare. Röster visar vad man röstade på ("Hanna röstade Ja på
   …"), och tillagda rader på inköpslistan loggas.
+- 2026-12-17: Avbockningar på inköpslistan loggas. Täta ändringar slås ihop till en rad, men
+  alla ändringar ska synas. Händelser sparas till en månad efter resans slut. Var loggen ska
+  visas för deltagarna avgörs efter att adminvyn har prövats.
