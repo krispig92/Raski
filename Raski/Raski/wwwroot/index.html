@@ -8,12 +8,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Raski&trade;</title>
     <base href="/" />
-    <script>
-        // Set at runtime so index.html stays unmodified after publish (service worker integrity hashes).
-        if (location.hostname.endsWith('.github.io')) {
-            document.querySelector('base').setAttribute('href', '/Raski/');
-        }
-    </script>
     <script src="js/error-capture.js"></script>
     <link rel="preload" id="webassembly" />
     <link rel="stylesheet" href="css/theme.css" />
