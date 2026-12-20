@@ -1,4 +1,10 @@
 [
+  { "version": "1.3.1", "date": "2026-12-20",
+    "notes": [
+      "Frukosten räknas inte längre på resans första dag. När du skapar eller redigerar en resa väljer du om det blir frukost den första och den sista dagen.",
+      "Försnacks finns som måltidstyp och visas mellan lunch och förrätt."
+    ]
+  },
   { "version": "1.3.0", "date": "2026-12-17",
     "notes": [
       "Under Dryck syns det tydligare att Totalt för resan även räknar med dryck från måltiderna, och långa dryckeslistor fälls ihop med Visa mer."
