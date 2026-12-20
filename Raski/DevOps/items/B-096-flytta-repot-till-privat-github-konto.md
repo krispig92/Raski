@@ -1,9 +1,10 @@
 # B-096: Flytta repot till privat GitHub-konto
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Utveckling
 - **Prioritet:** –
 - **Skapad:** 2026-12-02
+- **Klar:** 2026-12-20
 
 ## Beskrivning
 Repot låg på jobbkontot (`tobiasexsitec/Raski`) men är ett privat projekt. Det flyttas till det
@@ -23,6 +24,7 @@ fristående från mitt jobbkonto och finns kvar oavsett anställning.
   repot.
 - [ ] Push till `develop` publicerar testmiljön och push till `main` publicerar produktion från
   det nya repot.
+  Test är provat med en deploy av feature-branchen; prod provas vid nästa release.
 - [x] Merge-inställningar (rebase för feature-PR:er, merge commit för release/hotfix) är kvar.
 - [x] Lokala klonen pekar på det nya repot (`git remote set-url origin ...`) och SSH-nyckel/
   host-alias för det privata kontot fungerar.
