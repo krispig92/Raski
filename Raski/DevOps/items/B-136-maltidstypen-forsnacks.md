@@ -1,6 +1,6 @@
 # B-136: Måltidstypen Försnacks
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-20
