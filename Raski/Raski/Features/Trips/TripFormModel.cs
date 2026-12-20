@@ -33,6 +33,10 @@ public sealed class TripFormModel
     [Required(ErrorMessage = "Ange slutdatum.")]
     public DateTime EndDate { get; set; } = DateTime.Today.AddDays(2);
 
+    public bool BreakfastOnFirstDay { get; set; }
+
+    public bool BreakfastOnLastDay { get; set; } = true;
+
     [StringLength(MaxNotesLength, ErrorMessage = "Övrig info får vara högst 20 000 tecken.")]
     public string Notes { get; set; } = "";
 

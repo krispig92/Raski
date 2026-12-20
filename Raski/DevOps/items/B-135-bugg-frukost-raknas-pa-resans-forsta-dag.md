@@ -1,6 +1,6 @@
 # B-135: Bugg: Frukost räknas på resans första dag
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Bugg
 - **Prioritet:** –
 - **Skapad:** 2026-12-20

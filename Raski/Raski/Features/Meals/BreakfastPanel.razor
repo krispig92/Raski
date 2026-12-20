@@ -146,7 +146,7 @@
         }
         else
         {
-            <p class="muted">Totalt för @Travelers resenärer och @Days dagar:</p>
+            <p class="muted">Totalt för @Travelers resenärer och @Days frukostdagar:</p>
             <ul class="breakfast-list @(IsCollapsed ? "collapsed" : "")" id="breakfast-list">
                 @foreach (var ingredient in breakfast.Ingredients)
                 {
@@ -299,7 +299,7 @@
     private bool IsCollapsed => !isExpanded && breakfast.Ingredients.Count > CollapsedCount;
 
     private int Travelers => Trip.MemberUids.Count;
-    private int Days => Trip.Days().Count();
+    private int Days => Trip.BreakfastDays();
 
     protected override async Task OnParametersSetAsync()
     {

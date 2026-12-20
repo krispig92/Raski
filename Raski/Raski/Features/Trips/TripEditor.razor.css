@@ -4,6 +4,24 @@
     grid-template-columns: 1fr;
 }
 
+.breakfast-days {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    border: 0;
+}
+
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-weight: 400;
+    color: var(--text);
+}
+
 .actions {
     margin-top: var(--space-4);
 }

@@ -67,6 +67,18 @@ else
             </div>
         </div>
 
+        <fieldset class="breakfast-days">
+            <legend class="field-label">Gemensam frukost</legend>
+            <label class="check-row">
+                <InputCheckbox @bind-Value="model.BreakfastOnFirstDay" />
+                Frukost första dagen
+            </label>
+            <label class="check-row">
+                <InputCheckbox @bind-Value="model.BreakfastOnLastDay" />
+                Frukost sista dagen
+            </label>
+        </fieldset>
+
         <div class="field">
             <label for="notes">Övrig info</label>
             <InputTextArea id="notes" @bind-Value="model.Notes" @oninput="OnNotesInput" maxlength="@TripFormModel.MaxNotesLength" aria-describedby="notes-counter" placeholder="Boende, transport, allergier…" />
@@ -174,6 +186,8 @@ else
         {
             model.StartDate = DateTime.Today;
             model.EndDate = DateTime.Today.AddDays(2);
+            model.BreakfastOnFirstDay = false;
+            model.BreakfastOnLastDay = true;
             return;
         }
 
@@ -197,6 +211,8 @@ else
             model.AccommodationPhone = trip.AccommodationPhone ?? "";
             model.StartDate = trip.StartDate.ToDateTime(TimeOnly.MinValue);
             model.EndDate = trip.EndDate.ToDateTime(TimeOnly.MinValue);
+            model.BreakfastOnFirstDay = trip.BreakfastOnFirstDay;
+            model.BreakfastOnLastDay = trip.BreakfastOnLastDay;
             model.Notes = trip.Notes ?? "";
         }
         catch (Exception ex)
@@ -233,6 +249,8 @@ else
             AccommodationPhone = string.IsNullOrWhiteSpace(model.AccommodationPhone) ? null : model.AccommodationPhone.Trim(),
             StartDate = DateOnly.FromDateTime(model.StartDate),
             EndDate = DateOnly.FromDateTime(model.EndDate),
+            BreakfastOnFirstDay = model.BreakfastOnFirstDay,
+            BreakfastOnLastDay = model.BreakfastOnLastDay,
             Notes = string.IsNullOrWhiteSpace(model.Notes) ? null : model.Notes.Trim()
         };
 
