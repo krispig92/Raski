@@ -15,20 +15,20 @@ Som utvecklare av Raski vill jag ha repot på mitt privata GitHub-konto så att 
 fristående från mitt jobbkonto och finns kvar oavsett anställning.
 
 ## Acceptanskriterier
-- [ ] Repot finns på det privata kontot med all historik, alla brancher (`main`, `develop`
+- [x] Repot finns på det privata kontot med all historik, alla brancher (`main`, `develop`
   m.fl.) och alla taggar (`vX.Y.Z`).
-- [ ] Issues, PR:er och releaser följer med (eller har medvetet valts bort).
-- [ ] GitHub Actions-secrets (`FIREBASE_SERVICE_ACCOUNT_RASKI`,
+- [x] Issues, PR:er och releaser följer med (eller har medvetet valts bort).
+- [x] GitHub Actions-secrets (`FIREBASE_SERVICE_ACCOUNT_RASKI`,
   `FIREBASE_SERVICE_ACCOUNT_RASKI_TEST`) och environments (`production`, `test`) finns i det nya
   repot.
 - [ ] Push till `develop` publicerar testmiljön och push till `main` publicerar produktion från
   det nya repot.
-- [ ] Merge-inställningar (rebase för feature-PR:er, merge commit för release/hotfix) är kvar.
-- [ ] Lokala klonen pekar på det nya repot (`git remote set-url origin ...`) och SSH-nyckel/
+- [x] Merge-inställningar (rebase för feature-PR:er, merge commit för release/hotfix) är kvar.
+- [x] Lokala klonen pekar på det nya repot (`git remote set-url origin ...`) och SSH-nyckel/
   host-alias för det privata kontot fungerar.
-- [ ] Jobbkontot har inte längre åtkomst, eller har bara den åtkomst som medvetet valts.
-- [ ] Referenser till det gamla repot/kontot i dokumentation är uppdaterade där de är relevanta.
-- [ ] GitHub Pages är borttaget: Pages-jobben i prod-workflowet, `github.io`-hanteringen i
+- [x] Jobbkontot har inte längre åtkomst, eller har bara den åtkomst som medvetet valts.
+- [x] Referenser till det gamla repot/kontot i dokumentation är uppdaterade där de är relevanta.
+- [x] GitHub Pages är borttaget: Pages-jobben i prod-workflowet, `github.io`-hanteringen i
   `index.html`, Pages på repot och environmentet `github-pages`.
 
 ## Öppna frågor
@@ -74,3 +74,4 @@ fristående från mitt jobbkonto och finns kvar oavsett anställning.
   Pages städas bort i samma objekt. Den gamla `github.io`-adressen får sluta fungera utan
   flyttbanner; användarna informeras direkt.
 - 2026-12-20: Commits i repot görs med `krispig92`:s noreply-adress.
+- 2026-12-20: Jobbkontot `tobiasexsitec` togs bort som collaborator och har ingen åtkomst till repot.
