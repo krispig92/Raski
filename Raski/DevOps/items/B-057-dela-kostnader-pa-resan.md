@@ -34,8 +34,8 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - Hur ska fliken se ut för en deltagare på resan som inte är medlem i gruppen?
 
 ## Tekniska noteringar
-- Raski använder CostSplits paket (CostSplit CS-020) med modeller, tjänster och komponenter. Raski har
-  ingen egen kod som läser eller skriver i databasen `costsplit` (D-014).
+- Raski använder CostSplits paket (CostSplit CS-020 och CS-021) med modeller, tjänster och
+  komponenter. Raski har ingen egen kod som läser eller skriver i databasen `costsplit` (D-014).
 - Apparna ligger i samma Firebase-projekt (D-002, D-012), så användaren är redan inloggad. Paketet
   använder Raskis Firebase-app och öppnar databasen `costsplit` på den. Ingen backend, Cloud Function eller
   custom token behövs.
@@ -45,7 +45,8 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - Paketets tjänster registreras i `Program.cs` med CostSplits databasnamn från appsettings.
 - Firebase-versionen i Raski och i paketet måste vara densamma (idag 10.12.5).
 - Swish-numret sparas i den gemensamma profilen i `lifehub` (D-014, CostSplit CS-005).
-- Blockerat tills CostSplit CS-020 finns.
+- Ordning: CostSplit CS-020 (biblioteket), B-096 (flytt till privat konto) och CostSplit CS-021
+  (paketet publiceras), sist det här objektet. Blockerat tills CS-021 är klart.
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.

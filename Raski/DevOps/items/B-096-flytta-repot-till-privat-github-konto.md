@@ -56,6 +56,10 @@ fristående från mitt jobbkonto och finns kvar oavsett anställning.
   behöver sättas om repot klonas på nytt.
 - Git-identitet: överväg att sätta `user.email` lokalt i repot till den privata adressen så
   att nya commits inte görs med jobbadressen.
+- CostSplits gruppbibliotek publiceras på GitHub Packages på det privata kontot (CostSplit CS-021).
+  GitHub Packages kräver inloggning även för läsning. Med Raski på samma konto kan Raskis workflows
+  återställa paketet med sin vanliga `GITHUB_TOKEN`, utan en token från det privata kontot som secret.
+  Flytten bör därför göras före CS-021 och B-057 (LifeHub D-014).
 - Relaterat: B-051 (flytt till domänen krispinsson.se), B-058 (testmiljö), B-062
   (produktionspipelinen deployar Firestore-regler), B-094 (Claude Code).
 
