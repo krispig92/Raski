@@ -1,9 +1,10 @@
 # B-136: Måltidstypen Försnacks
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-20
+- **Klar:** 2026-12-20
 
 ## Beskrivning
 Det ska gå att välja "Försnacks" som måltidstyp, för det man äter före förrätten eller
@@ -14,10 +15,10 @@ Som den som planerar måltiderna vill jag kunna lägga in försnacks som en egen
 de syns på rätt plats under dagen och i inköpslistan.
 
 ## Acceptanskriterier
-- [ ] "Försnacks" finns som typ när man skapar eller redigerar en måltid.
-- [ ] Under en dag sorteras Försnacks efter Lunch och före Förrätt.
-- [ ] Inköpslistan har Försnacks som egen kategori i filtret.
-- [ ] Aktivitetsloggen beskriver måltiden som "försnacks <dag>".
+- [x] "Försnacks" finns som typ när man skapar eller redigerar en måltid.
+- [x] Under en dag sorteras Försnacks efter Lunch och före Förrätt.
+- [x] Inköpslistan har Försnacks som egen kategori i filtret.
+- [x] Aktivitetsloggen beskriver måltiden som "försnacks <dag>".
 
 ## Öppna frågor
 - Inga.
