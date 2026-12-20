@@ -1,9 +1,10 @@
 # B-135: Bugg: Frukost räknas på resans första dag
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Bugg
 - **Prioritet:** –
 - **Skapad:** 2026-12-20
+- **Klar:** 2026-12-20
 
 ## Beskrivning
 Frukostvaror som anges per person och dag räknas i dag på alla resans dagar, inklusive den
@@ -19,18 +20,18 @@ Som den som planerar frukosten vill jag att beräkningen bara räknar de dagar v
 frukost på plats så att vi inte köper för mycket.
 
 ## Acceptanskriterier
-- [ ] Resans formulär (ny och redigera) har två val: "Frukost första dagen" (standard nej)
+- [x] Resans formulär (ny och redigera) har två val: "Frukost första dagen" (standard nej)
       och "Frukost sista dagen" (standard ja).
-- [ ] Antalet frukostdagar = resans dagar, minus första dagen om den är bortvald, minus sista
+- [x] Antalet frukostdagar = resans dagar, minus första dagen om den är bortvald, minus sista
       dagen om den är bortvald. Aldrig under 0. En endagsresa räknas som en dag om något av
       valen är på.
-- [ ] Frukostpanelen ("Totalt för N resenärer och M dagar") och inköpslistan använder samma
+- [x] Frukostpanelen ("Totalt för N resenärer och M dagar") och inköpslistan använder samma
       antal dagar.
-- [ ] Befintliga resor utan sparade val beter sig som standardvalen (ingen frukost första
+- [x] Befintliga resor utan sparade val beter sig som standardvalen (ingen frukost första
       dagen, frukost sista dagen).
 
 ## Öppna frågor
-- Ska frukost sista dagen vara ja som standard? (Föreslaget: ja.)
+- Inga.
 
 ## Tekniska noteringar
 - `Models/Breakfast.cs`: `TotalAmount(travelers, days)` / `ToMeal(travelers, days)`. `days` är
@@ -45,3 +46,4 @@ frukost på plats så att vi inte köper för mycket.
 
 ## Beslut
 - 2026-12-20: Typen Bugg angiven av användaren.
+- 2026-12-20: Frukost sista dagen är på som standard, frukost första dagen är av.
