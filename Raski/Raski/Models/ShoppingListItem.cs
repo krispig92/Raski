@@ -23,6 +23,7 @@ public static class MealCategories
 {
     public const string Breakfast = "breakfast";
     public const string Lunch = "lunch";
+    public const string PreDinnerSnacks = "preDinnerSnacks";
     public const string Starter = "starter";
     public const string Dinner = "dinner";
     public const string Dessert = "dessert";
@@ -33,11 +34,12 @@ public static class MealCategories
 
     /// <summary>In the order they are offered as filters.</summary>
     public static readonly IReadOnlyList<string> All =
-        [Breakfast, Lunch, Starter, Dinner, Dessert, Other, Drinks, Snacks, Extras];
+        [Breakfast, Lunch, PreDinnerSnacks, Starter, Dinner, Dessert, Other, Drinks, Snacks, Extras];
 
     public static string For(MealType type) => type switch
     {
         MealType.Lunch => Lunch,
+        MealType.PreDinnerSnacks => PreDinnerSnacks,
         MealType.Starter => Starter,
         MealType.Dessert => Dessert,
         MealType.Other => Other,
@@ -51,6 +53,7 @@ public static class MealCategories
     {
         Breakfast => "Frukost",
         Lunch => MealType.Lunch.ToSwedish(),
+        PreDinnerSnacks => MealType.PreDinnerSnacks.ToSwedish(),
         Starter => MealType.Starter.ToSwedish(),
         Dessert => MealType.Dessert.ToSwedish(),
         Other => MealType.Other.ToSwedish(),

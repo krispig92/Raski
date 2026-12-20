@@ -3,6 +3,8 @@ namespace Raski.Models;
 public enum MealType
 {
     Lunch,
+    // Declared order is the order meals are listed within a day; Firestore stores names, not numbers.
+    PreDinnerSnacks,
     Starter,
     Dinner,
     Dessert,
@@ -14,6 +16,7 @@ public static class MealTypeExtensions
     public static string ToFirestore(this MealType type) => type switch
     {
         MealType.Lunch => "lunch",
+        MealType.PreDinnerSnacks => "preDinnerSnacks",
         MealType.Starter => "starter",
         MealType.Dessert => "dessert",
         MealType.Other => "other",
@@ -23,6 +26,7 @@ public static class MealTypeExtensions
     public static MealType ParseMealType(string? value) => value?.ToLowerInvariant() switch
     {
         "lunch" => MealType.Lunch,
+        "predinnersnacks" => MealType.PreDinnerSnacks,
         "starter" => MealType.Starter,
         "dessert" => MealType.Dessert,
         "other" => MealType.Other,
@@ -32,6 +36,7 @@ public static class MealTypeExtensions
     public static string ToSwedish(this MealType type) => type switch
     {
         MealType.Lunch => "Lunch",
+        MealType.PreDinnerSnacks => "Försnacks",
         MealType.Starter => "Förrätt",
         MealType.Dessert => "Efterrätt",
         MealType.Other => "Annan",

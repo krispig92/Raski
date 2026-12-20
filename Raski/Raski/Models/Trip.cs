@@ -14,6 +14,11 @@ public sealed class Trip
     public string OwnerUid { get; set; } = "";
     public List<string> MemberUids { get; set; } = [];
 
+    /// <summary>People usually arrive during the first day, so breakfast there is opt-in.</summary>
+    public bool BreakfastOnFirstDay { get; set; }
+
+    public bool BreakfastOnLastDay { get; set; } = true;
+
     /// <summary>Set when the trip is soft deleted; such trips are hidden everywhere.</summary>
     public DateTimeOffset? DeletedAt { get; set; }
 
@@ -26,6 +31,25 @@ public sealed class Trip
         {
             yield return day;
         }
+    }
+
+    /// <summary>Number of days the shared breakfast is eaten at the destination.</summary>
+    public int BreakfastDays()
+    {
+        var days = EndDate.DayNumber - StartDate.DayNumber + 1;
+
+        if (days <= 0)
+        {
+            return 0;
+        }
+
+        // On a one-day trip the first and last day are the same day.
+        if (days == 1)
+        {
+            return BreakfastOnFirstDay || BreakfastOnLastDay ? 1 : 0;
+        }
+
+        return days - (BreakfastOnFirstDay ? 0 : 1) - (BreakfastOnLastDay ? 0 : 1);
     }
 
     public bool IsOwner(string? uid) =>

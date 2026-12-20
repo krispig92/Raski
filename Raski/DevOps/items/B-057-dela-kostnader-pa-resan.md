@@ -9,50 +9,64 @@
 En Splitwise-liknande funktion där deltagarna skriver in sina utlägg på resan och appen
 räknar ut hur mycket varje person ska betala, och till vem, för att alla ska vara kvitt.
 
-Själva kostnadsappen utvecklas **helt fristående i ett separat repo med egen backlog**.
-Detta objekt omfattar endast Raskis integration mot den: att koppla en resa till en
-kostnadsgrupp och att nå den från Raski utan att logga in en extra gång.
+Själva kostnadsappen heter CostSplit och utvecklas fristående i ett eget repo med egen backlogg
+(`LifeHub/apps/costsplit`). Det här objektet gäller Raskis sida: att koppla en resa till en
+CostSplit-grupp och visa gruppen i en egen flik på resan, utan att byta app och utan att logga in igen
+(LifeHub D-014).
 
 ## User story
-Som deltagare på en resa vill jag registrera vad jag har lagt ut och se vem som är skyldig
-vem, så att vi enkelt kan göra upp ekonomin efter resan.
+Som deltagare på en resa vill jag registrera vad jag har lagt ut, se vem som är skyldig vem och göra upp,
+direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 
 ## Acceptanskriterier
-- [ ] En kostnadsgrupp kan kopplas till en resa i Raski.
-- [ ] Från Raski når man kostnaderna utan att logga in igen.
+- [ ] En resa kan kopplas till en ny eller en befintlig CostSplit-grupp.
+- [ ] När en ny grupp skapas föreslås resans deltagare, och de bjuds in via e-post som i CostSplit.
+- [ ] Resan har en flik för kostnader med utgifter, saldon, uppgörelse och (när CostSplit CS-005 finns)
+      Swish.
+- [ ] Inget extra inloggningssteg i Raski.
+- [ ] Gruppen syns och går att använda i CostSplit-appen, och fliken länkar dit ("Öppna i CostSplit").
 - [ ] UI-texterna i Raski är på svenska och fungerar bra på mobil.
 
 ## Öppna frågor
-- Avvaktar den fristående appens API innan integrationen kan detaljeras.
-- Ska resans deltagare (inkl. barn/sällskap, B-047) skickas med till kostnadsgruppen?
-- Visas kostnaderna inbäddat i Raski (flik på resan) eller öppnas den fristående appen?
+- Vem på resan får koppla en grupp: bara ägaren och administratörerna, eller alla deltagare?
+- Hur hanteras deltagare som inte har ett konto eller en e-postadress (barn och sällskap, B-047)? I
+  CostSplit kan de vara deltagare utan konto.
+- Hur ska fliken se ut för en deltagare på resan som inte är medlem i gruppen?
 
 ## Tekniska noteringar
-- Vald inriktning: **eget Firebase-projekt och eget API** för kostnadsappen, separat repo.
-- Inloggning utan dubbel inloggning: Raski anropar en Cloud Function/endpoint i Split-projektet
-  med användarens Raski-ID-token; funktionen verifierar token (Raski-projektets publika nycklar)
-  och returnerar en Firebase **custom token** för Split-projektet. Raski (eller den öppnade
-  Split-appen via säker överlämning, ej i URL) loggar in med `signInWithCustomToken`.
-- I Raski: spara referens (`expenseGroupId`) på `Trip` → uppdatera `Trip`, `TripDocument`,
-  `TripService` och vid behov `firestore.rules`. Ny tjänst i Raski för token-överlämning,
-  registrerad som singleton i `Program.cs`.
-- Kräver Cloud Functions (Blaze-plan) i Split-projektet.
+- Raski använder CostSplits paket (CostSplit CS-020 och CS-021) med modeller, tjänster och
+  komponenter. Raski har ingen egen kod som läser eller skriver i databasen `costsplit` (D-014).
+- Apparna ligger i samma Firebase-projekt (D-002, D-012), så användaren är redan inloggad. Paketet
+  använder Raskis Firebase-app och öppnar databasen `costsplit` på den. Ingen backend, Cloud Function eller
+  custom token behövs.
+- CostSplits regler gäller oförändrade: Raski kan bara det användaren kan i CostSplit.
+- Resan sparar gruppens ID (t.ex. `CostSplitGroupId` på `Trip`). Uppdatera `Trip`, `TripDocument`,
+  `TripService` och vid behov `firestore.rules` för `(default)`.
+- Paketets tjänster registreras i `Program.cs` med CostSplits databasnamn från appsettings. Raski
+  implementerar `ICurrentUser`, anropar `IParticipantLinker` efter inloggning, ger komponenterna
+  adresser till Raskis egna sidor och skapar gruppen med ett eget formulär. Detaljerna står i CostSplits
+  README (CS-021).
+- **Återställa paketet** (privat i GitHub Packages på `krispig92`, se "Lägga till paketet" i CostSplits
+  README):
+  - `nuget.config`: lägg till källan `https://nuget.pkg.github.com/krispig92/index.json` med
+    `packageSourceMapping` (`CostSplit.*` från den, allt annat från nuget.org) och inloggning med
+    `%KRISPIG92_PACKAGES_TOKEN%`. Token läggs aldrig i repot.
+  - Workflows som återställer (`deploy-test.yml`, `deploy-prod.yml`, `package-check.yml`): lägg till
+    `packages: read` under `permissions` och `KRISPIG92_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}` under
+    `env`.
+  - Redan gjort (2026-12-20): paketet ger `krispig92/Raski` läsrätt (Manage Actions access), och lokalt
+    finns användarvariabeln `KRISPIG92_PACKAGES_TOKEN` med en token som har `read:packages`.
+  - Test använder `X.Y.Z-rc.N` (från CostSplits `develop`) och produktion en stabil `X.Y.Z` (från `main`).
+- Firebase-versionen i Raski och i paketet måste vara densamma (idag 10.12.5).
+- Swish-numret sparas i den gemensamma profilen i `lifehub` (D-014, CostSplit CS-005).
+- Ordning: CostSplit CS-020 (biblioteket), B-096 (flytt till privat konto) och CostSplit CS-021
+  (paketet publiceras), sist det här objektet. CS-020 och B-096 är klara (2026-12-20). CS-021 är klart
+  utom återställningen i Raskis `nuget.config` och workflows, som görs här (2026-12-20).
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
-token-överlämning från Raski.
-- 2026-10-26: Kostnadsappen utvecklas fristående med egen backlog; detta objekt gäller bara Raskis integration och är blockerat tills appens API finns.
-
-## Kommentarer
-- 2026-12-06: Beslut i LifeHub (`c:\kod\privat\LifeHub\decisions.md`) påverkar de tekniska
-  noteringarna ovan, som inte är ändrade:
-  - **D-002:** Nya appar loggar in via Raskis befintliga Firebase-projekt, så det är samma användare
-    från dag 1. Det går emot "eget Firebase-projekt" ovan, och token-överlämningen med custom token
-    behövs troligen inte.
-  - **D-007:** Apparna ligger på egna subdomäner under krispinsson.se (t.ex.
-    `costsplit.krispinsson.se`). Man loggar in en gång per app och enhet, med samma konto.
-  - **D-008:** I v1 kopplas resan till en CostSplit-grupp via djuplänk. Att kostnaderna syns i Raski
-    kommer senare via en sammanfattning per grupp som CostSplit publicerar (CostSplit CS-009).
-  - Kostnadsappen har arbetsnamnet CostSplit; dess backlogg ligger tills vidare i
-    `LifeHub/apps/costsplit/DevOps/`.
-  - Den tekniska inriktningen ovan ses över när objektet tas upp (LifeHub L-003).
+- 2026-10-26: Kostnadsappen utvecklas fristående med egen backlog; detta objekt gäller bara Raskis
+  integration och är blockerat tills appens API finns.
+- 2026-12-20: Omskrivet efter LifeHub D-014. Raski visar resans CostSplit-grupp i en egen flik via
+  CostSplits paket. Det ersätter den tidigare inriktningen med eget Firebase-projekt och custom token
+  (ersatt av D-002) och djuplänken i v1 (D-008).

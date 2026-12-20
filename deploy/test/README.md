@@ -2,7 +2,7 @@
 
 Testmiljön publiceras automatiskt vid push till `develop` av `.github/workflows/deploy-test.yml`.
 Den använder ett eget Firebase-projekt (egen Auth och Firestore) och påverkar inte produktion.
-Produktion publiceras som tidigare från `main` till GitHub Pages.
+Produktion publiceras från `main` till Firebase Hosting av `.github/workflows/deploy-prod.yml`.
 
 Under bygget ersätts `Raski/Raski/wwwroot/appsettings.json` med `deploy/test/appsettings.json`.
 `AppEnvironment.Name` gör att appen visar en märkning ("Test") i appbaren.

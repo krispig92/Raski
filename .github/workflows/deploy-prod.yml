@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to production
 
 on:
   push:
@@ -7,11 +7,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: production
   cancel-in-progress: true
 
 jobs:
@@ -50,41 +48,3 @@ jobs:
           echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx --yes firebase-tools@latest deploy --only firestore,hosting --project "$PROJECT_ID" --non-interactive
-
-  # GitHub Pages runs in parallel until users have moved to raski.krispinsson.se (B-051).
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Use production configuration
-        run: cp deploy/prod/appsettings.json Raski/Raski/wwwroot/appsettings.json
-
-      - name: Publish
-        run: dotnet publish Raski/Raski/Raski.csproj -c Release -o publish
-
-      - name: Add SPA fallback and disable Jekyll
-        run: |
-          cp publish/wwwroot/index.html publish/wwwroot/404.html
-          touch publish/wwwroot/.nojekyll
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: publish/wwwroot
-
-  deploy:
-    needs: [ firebase, build ]
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4

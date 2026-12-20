@@ -215,6 +215,8 @@ internal sealed class TripDocument
     [JsonPropertyName("ownerUid")] public string? OwnerUid { get; set; }
     [JsonPropertyName("memberUids")] public List<string>? MemberUids { get; set; }
     [JsonPropertyName("pendingEmails")] public List<string>? PendingEmails { get; set; }
+    [JsonPropertyName("breakfastOnFirstDay")] public bool? BreakfastOnFirstDay { get; set; }
+    [JsonPropertyName("breakfastOnLastDay")] public bool? BreakfastOnLastDay { get; set; }
     [JsonPropertyName("deletedAt")] public string? DeletedAt { get; set; }
 
     public Trip ToModel() => new()
@@ -230,6 +232,9 @@ internal sealed class TripDocument
         Notes = Notes,
         OwnerUid = OwnerUid ?? "",
         MemberUids = MemberUids ?? [],
+        // Trips created before these settings existed get the defaults.
+        BreakfastOnFirstDay = BreakfastOnFirstDay ?? false,
+        BreakfastOnLastDay = BreakfastOnLastDay ?? true,
         DeletedAt = DateTimeOffset.TryParse(DeletedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var deletedAt)
             ? deletedAt
             : null

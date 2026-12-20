@@ -58,6 +58,8 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
             startDate = FirestoreFormat.ToIso(trip.StartDate),
             endDate = FirestoreFormat.ToIso(trip.EndDate),
             notes = trip.Notes ?? "",
+            breakfastOnFirstDay = trip.BreakfastOnFirstDay,
+            breakfastOnLastDay = trip.BreakfastOnLastDay,
             ownerUid = uid,
             memberUids = new[] { uid },
             createdAt = FirestoreFormat.UtcNow()
@@ -91,7 +93,9 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
             accommodationPhone = trip.AccommodationPhone ?? "",
             startDate = FirestoreFormat.ToIso(trip.StartDate),
             endDate = FirestoreFormat.ToIso(trip.EndDate),
-            notes = trip.Notes ?? ""
+            notes = trip.Notes ?? "",
+            breakfastOnFirstDay = trip.BreakfastOnFirstDay,
+            breakfastOnLastDay = trip.BreakfastOnLastDay
         }, ct);
 
         activity.ForgetTrip(trip.Id);
@@ -121,6 +125,11 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
         if (before.StartDate != after.StartDate || before.EndDate != after.EndDate)
         {
             fields.Add("datum");
+        }
+
+        if (before.BreakfastOnFirstDay != after.BreakfastOnFirstDay || before.BreakfastOnLastDay != after.BreakfastOnLastDay)
+        {
+            fields.Add("frukostdagar");
         }
 
         if (Differs(before.AccommodationUrl, after.AccommodationUrl) || Differs(before.AccommodationPhone, after.AccommodationPhone))

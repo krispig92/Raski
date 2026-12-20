@@ -17,7 +17,6 @@
 | [B-063](items/B-063-ios-splash-och-google-inloggning-i-installerad-app.md) | iOS-splash och Google-inloggning i installerad app | Funktion | Idé | – | 2026-10-27 |
 | [B-072](items/B-072-snygg-ikon-nar-appen-installeras.md) | Snygg ikon när appen installeras | Bugg | Idé | – | 2026-10-28 |
 | [B-090](items/B-090-push-notiser.md) | Push-notiser | Funktion | Idé | – | 2026-11-25 |
-| [B-096](items/B-096-flytta-repot-till-privat-github-konto.md) | Flytta repot till privat GitHub-konto | Utveckling | Idé | – | 2026-12-02 |
 | [B-097](items/B-097-diskansvariga-pa-maltider.md) | Diskansvariga på måltider | Patch | Idé | – | 2026-12-02 |
 | [B-099](items/B-099-bugg-reducerad-rorelse-galler-aldrig.md) | Bugg: Reducerad rörelse gäller aldrig | Bugg | Idé | – | 2026-12-07 |
 | [B-103](items/B-103-planera-matforslag-pa-befintlig-maltid.md) | Planera matförslag på en befintlig måltid | Patch | Idé | – | 2026-12-11 |
@@ -25,11 +24,15 @@
 | [B-106](items/B-106-mangd-per-person-for-fika-och-ovrigt.md) | Mängd per person för fika och övrigt | Funktion | Idé | – | 2026-12-11 |
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
+| [B-134](items/B-134-gor-repot-privat.md) | Gör repot privat | Utveckling | Idé | – | 2026-12-20 |
 
 ## Klara
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
+| [B-136](items/B-136-maltidstypen-forsnacks.md) | Måltidstypen Försnacks | Patch | – | 2026-12-20 | 1.3.1 |
+| [B-135](items/B-135-bugg-frukost-raknas-pa-resans-forsta-dag.md) | Bugg: Frukost räknas på resans första dag | Bugg | – | 2026-12-20 | 1.3.1 |
+| [B-096](items/B-096-flytta-repot-till-privat-github-konto.md) | Flytta repot till privat GitHub-konto | Utveckling | – | 2026-12-20 | 1.3.1 |
 | [B-133](items/B-133-en-visa-mer-under-dryck.md) | En "Visa mer" under Dryck | Patch | – | 2026-12-17 | 1.3.0 |
 | [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | – | 2026-12-17 | 1.3.0 |
 | [B-132](items/B-132-tydligare-totalt-for-resan-under-dryck.md) | Tydligare "Totalt för resan" under Dryck | Patch | – | 2026-12-17 | 1.3.0 |

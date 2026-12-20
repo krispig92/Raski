@@ -35,7 +35,7 @@ public sealed class ShoppingListService(
 
         if (trip is not null && breakfast.Ingredients.Count > 0)
         {
-            meals.Add(new(breakfast.ToMeal(trip.MemberUids.Count, trip.Days().Count()), MealCategories.Breakfast));
+            meals.Add(new(breakfast.ToMeal(trip.MemberUids.Count, trip.BreakfastDays()), MealCategories.Breakfast));
         }
         var tripDrinks = await tripDrinkService.GetAsync(tripId, ct);
 
