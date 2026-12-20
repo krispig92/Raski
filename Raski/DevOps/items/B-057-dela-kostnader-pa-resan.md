@@ -46,11 +46,22 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   implementerar `ICurrentUser`, anropar `IParticipantLinker` efter inloggning, ger komponenterna
   adresser till Raskis egna sidor och skapar gruppen med ett eget formulär. Detaljerna står i CostSplits
   README (CS-021).
+- **Återställa paketet** (privat i GitHub Packages på `krispig92`, se "Lägga till paketet" i CostSplits
+  README):
+  - `nuget.config`: lägg till källan `https://nuget.pkg.github.com/krispig92/index.json` med
+    `packageSourceMapping` (`CostSplit.*` från den, allt annat från nuget.org) och inloggning med
+    `%KRISPIG92_PACKAGES_TOKEN%`. Token läggs aldrig i repot.
+  - Workflows som återställer (`deploy-test.yml`, `deploy-prod.yml`, `package-check.yml`): lägg till
+    `packages: read` under `permissions` och `KRISPIG92_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}` under
+    `env`.
+  - Redan gjort (2026-12-20): paketet ger `krispig92/Raski` läsrätt (Manage Actions access), och lokalt
+    finns användarvariabeln `KRISPIG92_PACKAGES_TOKEN` med en token som har `read:packages`.
+  - Test använder `X.Y.Z-rc.N` (från CostSplits `develop`) och produktion en stabil `X.Y.Z` (från `main`).
 - Firebase-versionen i Raski och i paketet måste vara densamma (idag 10.12.5).
 - Swish-numret sparas i den gemensamma profilen i `lifehub` (D-014, CostSplit CS-005).
 - Ordning: CostSplit CS-020 (biblioteket), B-096 (flytt till privat konto) och CostSplit CS-021
-  (paketet publiceras), sist det här objektet. CS-020 och B-096 är klara (2026-12-20). Blockerat tills
-  CS-021 är klart.
+  (paketet publiceras), sist det här objektet. CS-020 och B-096 är klara (2026-12-20). CS-021 är klart
+  utom återställningen i Raskis `nuget.config` och workflows, som görs här (2026-12-20).
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
