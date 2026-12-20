@@ -42,11 +42,15 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - CostSplits regler gäller oförändrade: Raski kan bara det användaren kan i CostSplit.
 - Resan sparar gruppens ID (t.ex. `CostSplitGroupId` på `Trip`). Uppdatera `Trip`, `TripDocument`,
   `TripService` och vid behov `firestore.rules` för `(default)`.
-- Paketets tjänster registreras i `Program.cs` med CostSplits databasnamn från appsettings.
+- Paketets tjänster registreras i `Program.cs` med CostSplits databasnamn från appsettings. Raski
+  implementerar `ICurrentUser`, anropar `IParticipantLinker` efter inloggning, ger komponenterna
+  adresser till Raskis egna sidor och skapar gruppen med ett eget formulär. Detaljerna står i CostSplits
+  README (CS-021).
 - Firebase-versionen i Raski och i paketet måste vara densamma (idag 10.12.5).
 - Swish-numret sparas i den gemensamma profilen i `lifehub` (D-014, CostSplit CS-005).
 - Ordning: CostSplit CS-020 (biblioteket), B-096 (flytt till privat konto) och CostSplit CS-021
-  (paketet publiceras), sist det här objektet. Blockerat tills CS-021 är klart.
+  (paketet publiceras), sist det här objektet. CS-020 och B-096 är klara (2026-12-20). Blockerat tills
+  CS-021 är klart.
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
