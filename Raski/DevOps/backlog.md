@@ -30,9 +30,9 @@
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
-| [B-136](items/B-136-maltidstypen-forsnacks.md) | Måltidstypen Försnacks | Patch | – | 2026-12-20 |  |
-| [B-135](items/B-135-bugg-frukost-raknas-pa-resans-forsta-dag.md) | Bugg: Frukost räknas på resans första dag | Bugg | – | 2026-12-20 |  |
-| [B-096](items/B-096-flytta-repot-till-privat-github-konto.md) | Flytta repot till privat GitHub-konto | Utveckling | – | 2026-12-20 |  |
+| [B-136](items/B-136-maltidstypen-forsnacks.md) | Måltidstypen Försnacks | Patch | – | 2026-12-20 | 1.3.1 |
+| [B-135](items/B-135-bugg-frukost-raknas-pa-resans-forsta-dag.md) | Bugg: Frukost räknas på resans första dag | Bugg | – | 2026-12-20 | 1.3.1 |
+| [B-096](items/B-096-flytta-repot-till-privat-github-konto.md) | Flytta repot till privat GitHub-konto | Utveckling | – | 2026-12-20 | 1.3.1 |
 | [B-133](items/B-133-en-visa-mer-under-dryck.md) | En "Visa mer" under Dryck | Patch | – | 2026-12-17 | 1.3.0 |
 | [B-098](items/B-098-aktivitetslogg-pa-resan.md) | Aktivitetslogg på resan | Funktion | – | 2026-12-17 | 1.3.0 |
 | [B-132](items/B-132-tydligare-totalt-for-resan-under-dryck.md) | Tydligare "Totalt för resan" under Dryck | Patch | – | 2026-12-17 | 1.3.0 |
