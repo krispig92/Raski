@@ -85,8 +85,8 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
     körningens sammanfattning visar vilken version som byggdes. **Före release till produktion** måste den stabila
     `0.2.0` (från Kronas `main`) stå i `Raski.csproj`. En ny minor i 0.x är brytande och ändras på båda ställena.
     Databasen heter fortfarande `costsplit`.
-  - Krona-appens adress ligger per miljö i appsettings (`Krona:AppUrl`): `krona-test.web.app` och
-    `krona.web.app` tills de egna domänerna kopplas (Kronas CS-015).
+  - Krona-appens adress ligger per miljö i appsettings (`Krona:AppUrl`): `krona-test.krispinsson.se` i test och
+    `krona.web.app` i produktion tills den egna domänen kopplas där (Kronas CS-015).
   - Resan sparar `kronaGroupId` och `kronaIncludesChildren`. Bara de som hanterar deltagarna
     (`canManageMembers`) får ändra dem (`keepsKrona` i `firestore.rules`).
   - `ITripCostService` håller gruppen i takt med resan. En deltagare på resan känns igen i gruppen på uid eller
