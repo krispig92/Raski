@@ -14,6 +14,7 @@ via det modulära Firebase JS SDK v10 genom JS-interop.
 - Avbockning i inköpslistan som synkas i realtid mellan alla deltagare
 - Adminsida för ingrediensregistret med taggar, standardenhet och sammanslagning
 - Mörkt/ljust tema per användare, mobil först, tangentbords- och skärmläsarvänligt
+- Delade kostnader på resan via en grupp i CostSplit (utgifter, saldon och uppgörelse)
 
 ## Kom igång
 
@@ -48,6 +49,15 @@ Firebase-webbnycklar är inte hemligheter – de identifierar projektet. Skyddet
 ligger i security rules.
 
 ### 3. Kör lokalt
+
+Resans kostnader använder paketet `CostSplit.Groups`, som ligger i GitHub Packages på kontot
+`krispig92` och kräver inloggning även för att läsa. Skapa en token (classic) på `krispig92` med
+bara scopet `read:packages` och lägg den i en miljövariabel för användaren en gång. Starta om
+terminalen och editorn efteråt. `nuget.config` läser variabeln; token läggs aldrig i repot.
+
+```powershell
+[Environment]::SetEnvironmentVariable('KRISPIG92_PACKAGES_TOKEN', '<token>', 'User')
+```
 
 ```powershell
 dotnet run --project Raski/Raski/Raski.csproj
@@ -115,7 +125,8 @@ firebase deploy --only firestore:rules
 
 - `users/{uid}` – alla inloggade kan läsa (för deltagarlistor), bara ägaren skriver.
 - `trips/{tripId}` – bara medlemmar läser och skriver. Endast ägaren får ändra
-  `memberUids` eller ta bort resan.
+  `memberUids` eller ta bort resan. Kopplingen till kostnadsgruppen i CostSplit
+  (`costSplitGroupId`) ändras bara av dem som hanterar deltagarna.
 - `trips/{tripId}/meals` och `.../shoppingState` – fritt för resans medlemmar,
   vilket är det som gör realtidssamarbetet möjligt.
 - `ingredients` och `units` – gemensamma register som alla inloggade får läsa och

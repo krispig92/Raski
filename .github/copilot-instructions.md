@@ -41,6 +41,8 @@ Raski/                        # repo-rot
 | `/resor/ny`, `/resor/{TripId}/redigera` | `Features/Trips/TripEditor.razor` |
 | `/resor/{TripId}` | `Features/Trips/TripOverview.razor` |
 | `/resor/{TripId}/inkopslista` | `Features/ShoppingList/ShoppingListView.razor` |
+| `/resor/{TripId}/kostnader` | `Features/Trips/TripCosts.razor` |
+| `/resor/{TripId}/kostnader/ny-utgift`, `/resor/{TripId}/kostnader/utgifter/{ExpenseId}` | `Features/Trips/TripExpense.razor` |
 | `/ingredienser` | `Features/Admin/IngredientAdmin.razor` |
 | `/admin` | `Features/Admin/AdminHome.razor` |
 | `/not-found` | `Pages/NotFound.razor` |
@@ -52,6 +54,7 @@ Routes är på svenska. Följ det mönstret vid nya sidor.
 - All Firestore-åtkomst går genom `Services/Firebase/FirebaseInterop.cs`, en typad wrapper runt `wwwroot/js/firebase-interop.js`. JS-modulen laddas lazily en gång.
 - Komponenter anropar **aldrig** `IJSRuntime` direkt mot Firebase – de injicerar en tjänst (`IMealService`, `ITripService`, `IIngredientService`, `IShoppingListService`, `IAuthService`, `IThemeService`).
 - Firestore-collections: `users/{uid}`, `trips/{tripId}`, `trips/{tripId}/members/{uid}`, `trips/{tripId}/meals/{mealId}`, `trips/{tripId}/shoppingState/{ingredientId}`, `ingredients/{id}`, `units/{id}`, invitations per lowercased e-post, `errorReports/{id}` och `errorGroups/{fingerprint}` (felinsamling).
+- **Resans kostnader (B-057)** ligger i CostSplits databas `costsplit` i samma Firebase-projekt och nås bara via paketet `CostSplit.Groups` (GitHub Packages, `nuget.config`) och `ITripCostService`. Raski har ingen egen kod som läser eller skriver i `costsplit`; resan sparar bara `costSplitGroupId`. Paketets namnrymder importeras bara i kostnadsfilerna, eftersom `CostSplit.Groups.Models.UserProfile` krockar med Raskis.
 - Åtkomstregler ligger i `firestore.rules`. **Ändrar du datamodellen, kontrollera om reglerna också behöver uppdateras.**
 
 ### Dokument-DTO:er (viktigt mönster)

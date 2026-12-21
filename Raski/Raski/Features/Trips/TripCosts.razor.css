@@ -1,0 +1,37 @@
+.trip-costs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.setup h1 {
+    margin: 0;
+}
+
+.back-link {
+    align-self: flex-start;
+}
+
+.costs-tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.costs-tools svg {
+    margin-left: var(--space-1);
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-3);
+    background: rgb(0 0 0 / 55%);
+}
+
+.dialog {
+    width: min(28rem, 100%);
+}

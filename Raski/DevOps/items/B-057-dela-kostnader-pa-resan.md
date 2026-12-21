@@ -1,6 +1,6 @@
 # B-057: Dela kostnader på resan
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Funktion
 - **Prioritet:** –
 - **Skapad:** 2026-10-26
@@ -75,6 +75,21 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - Ordning: CostSplit CS-020 (biblioteket), B-096 (flytt till privat konto) och CostSplit CS-021
   (paketet publiceras), sist det här objektet. CS-020 och B-096 är klara (2026-12-20). CS-021 är klart
   utom återställningen i Raskis `nuget.config` och workflows, som görs här (2026-12-20).
+- **Genomförande (2026-12-21):**
+  - Raski använder `CostSplit.Groups` `0.1.0-rc.47`, den enda version som är publicerad. **Före release till
+    produktion** måste en stabil version (från CostSplits `main`) finnas och användas i `Raski.csproj`.
+  - Resan sparar `costSplitGroupId` och `costSplitIncludesChildren`. Bara de som hanterar deltagarna
+    (`canManageMembers`) får ändra dem (`keepsCostSplit` i `firestore.rules`).
+  - `ITripCostService` håller gruppen i takt med resan. En deltagare på resan känns igen i gruppen på uid eller
+    e-post, och ett barn på deltagar-id:t `raski-child-{childId}` eller, om barnet lagts till för hand i
+    CostSplit, på namnet (deltagare utan e-post och konto). Nya deltagare läggs till utan konto och kopplas av
+    CostSplit när personen loggar in.
+  - `IParticipantLinker` anropas efter varje inloggning (även återställd session) och när kostnadssidan öppnas,
+    så att en deltagare som redan är inloggad kommer in direkt. `emailVerified` hämtas från Firebase.
+  - Kostnadssidan har "Öppna i CostSplit" (ny flik) i stället för kugghjulet till gruppens inställningar, så att
+    man inte lämnar Raski av misstag. Ägaren eller en global admin kan också lägga till barnen i efterhand och
+    koppla bort gruppen från resan (gruppen ligger kvar i CostSplit).
+  - Paketets globala `.avatar` nollställs i deltagarpanelen, och `.amount` stylas bara under `.trip-costs`.
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
