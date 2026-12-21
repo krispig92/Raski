@@ -14,3 +14,4 @@ kommer den aldrig med i appen. Repot kan vara publikt, så skriv motiveringen me
 | Önskemål | Motivering | Visa motivering |
 | --- | --- | --- |
 | 8NsGbXlXdIP7qlJz6J3j | Testinlägg när funktionen byggdes. | nej |
+| P6Qwpq181tfPRWLRF8qp | Det är tänkt så: "Jag tar med" på en sak under Inköpslista (Övrigt) flyttar tillbaka den till Ta med hemifrån, så att någon kan ta med den i stället för att den köps. | ja |
