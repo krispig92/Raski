@@ -21,6 +21,13 @@ public sealed class TripCostService(
     public Task<IReadOnlyList<Group>> GetMyGroupsAsync(CancellationToken ct = default) =>
         groupService.GetMyGroupsAsync(ct);
 
+    public Task<Group?> GetGroupAsync(string groupId, CancellationToken ct = default) =>
+        groupService.GetAsync(groupId, ct);
+
+    /// <summary>Whether the participant is a trip's child that Raski added to the group.</summary>
+    public static bool IsChild(Participant participant) =>
+        participant.Id.StartsWith(ChildParticipantPrefix, StringComparison.Ordinal);
+
     public async Task<IReadOnlyList<Child>> GetAttendingChildrenAsync(string tripId, CancellationToken ct = default) =>
         await AttendingChildrenAsync(tripId, await tripService.GetMembersAsync(tripId, ct), ct);
 
