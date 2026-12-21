@@ -1,5 +1,4 @@
 using Krona.Groups;
-using Krona.Groups.Services;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Raski;
@@ -22,7 +21,8 @@ builder.Services.AddSingleton(environmentOptions);
 var kronaOptions = builder.Configuration.GetSection(KronaOptions.SectionName).Get<KronaOptions>()
     ?? new KronaOptions();
 builder.Services.AddSingleton(kronaOptions);
-builder.Services.AddSingleton<ICurrentUser, KronaCurrentUser>();
+// Qualified: Krona.Groups.Services also has an IActivityService, like Raski.Services.
+builder.Services.AddSingleton<Krona.Groups.Services.ICurrentUser, KronaCurrentUser>();
 builder.Services.AddKronaGroups(options => options.DatabaseId = kronaOptions.DatabaseId);
 
 builder.Services.AddSingleton<FirebaseInterop>();

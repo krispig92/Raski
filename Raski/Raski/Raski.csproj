@@ -15,7 +15,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
     <!-- Trip costs (B-057). A stable version from Krona's main is needed before a release to production. -->
-    <PackageReference Include="Krona.Groups" Version="0.2.0-rc.52" />
+    <PackageReference Include="Krona.Groups" Version="0.2.0-rc.57" />
   </ItemGroup>
 
   <ItemGroup>
