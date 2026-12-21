@@ -56,8 +56,16 @@ jobs:
           echo "RC_VERSION=$BASE-rc.$N" >> "$GITHUB_ENV"
           echo "Version: $BASE-rc.$N (since ${LAST_TAG:-start})"
 
+      # Test takes the newest Krona.Groups 0.2.x (B-057), so a new Krona version only needs a new deploy.
+      # Production builds the version pinned in Raski.csproj.
       - name: Publish
-        run: dotnet publish Raski/Raski/Raski.csproj -c Release -p:Version="$RC_VERSION"
+        run: dotnet publish Raski/Raski/Raski.csproj -c Release -p:Version="$RC_VERSION" -p:KronaGroupsVersion="0.2.*-*"
+
+      - name: Show Krona version
+        run: |
+          KRONA=$(jq -r '.libraries | keys[] | select(startswith("Krona.Groups/"))' Raski/Raski/obj/project.assets.json)
+          echo "Krona: $KRONA"
+          echo "Raski $RC_VERSION med $KRONA" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Deploy hosting and Firestore rules/indexes
         env:
