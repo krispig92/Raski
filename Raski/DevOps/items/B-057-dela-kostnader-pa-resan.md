@@ -19,8 +19,12 @@ Som deltagare på en resa vill jag registrera vad jag har lagt ut, se vem som ä
 direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 
 ## Acceptanskriterier
-- [ ] En resa kan kopplas till en ny eller en befintlig CostSplit-grupp.
-- [ ] När en ny grupp skapas föreslås resans deltagare, och de bjuds in via e-post som i CostSplit.
+- [ ] En resa kan kopplas till en ny eller en befintlig CostSplit-grupp av resans ägare eller en global
+      admin.
+- [ ] Alla deltagare på resan är automatiskt med i gruppen, även de som går med i resan efter att
+      gruppen kopplats. Deltagare med konto bjuds in via e-post som i CostSplit, och deltagare utan konto
+      läggs till som deltagare utan konto i CostSplit.
+- [ ] När gruppen kopplas får man frågan om resans barn ska vara med i gruppen. Standardvalet är nej.
 - [ ] Resan har en flik för kostnader med utgifter, saldon, uppgörelse och (när CostSplit CS-005 finns)
       Swish.
 - [ ] Inget extra inloggningssteg i Raski.
@@ -28,10 +32,12 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - [ ] UI-texterna i Raski är på svenska och fungerar bra på mobil.
 
 ## Öppna frågor
-- Vem på resan får koppla en grupp: bara ägaren och administratörerna, eller alla deltagare?
-- Hur hanteras deltagare som inte har ett konto eller en e-postadress (barn och sällskap, B-047)? I
-  CostSplit kan de vara deltagare utan konto.
-- Hur ska fliken se ut för en deltagare på resan som inte är medlem i gruppen?
+- Vad händer med en deltagare i gruppen som lämnar eller tas bort från resan, särskilt om den redan har
+  utgifter eller ett saldo?
+- Vem lägger till en deltagare som går med i resan senare, när CostSplits regler bara låter
+  gruppmedlemmar lägga till deltagare? Klarar paketet det med Raskis inloggade användare, eller behövs
+  något i CostSplit?
+- Gäller frågan om barnen också när resan kopplas till en befintlig grupp, och kan valet ändras efteråt?
 
 ## Tekniska noteringar
 - Raski använder CostSplits paket (CostSplit CS-020 och CS-021) med modeller, tjänster och
@@ -70,3 +76,8 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - 2026-12-20: Omskrivet efter LifeHub D-014. Raski visar resans CostSplit-grupp i en egen flik via
   CostSplits paket. Det ersätter den tidigare inriktningen med eget Firebase-projekt och custom token
   (ersatt av D-002) och djuplänken i v1 (D-008).
+- 2026-12-21: Bara resans ägare och globala admins får koppla en grupp.
+- 2026-12-21: När kopplingen skapas kan man välja om barnen (B-047) ska vara med i gruppen, med nej som
+  standard. Deltagare utan konto läggs till i gruppen.
+- 2026-12-21: Alla deltagare på resan är automatiskt med i CostSplit-gruppen, så frågan om hur fliken ser
+  ut för en deltagare som inte är medlem i gruppen faller bort.
