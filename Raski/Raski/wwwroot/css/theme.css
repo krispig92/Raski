@@ -184,13 +184,13 @@ main:focus {
     flex: 1 1 auto;
 }
 
-/* Amounts in the CostSplit components (B-057). Only under .trip-costs, since .amount means other things here. */
+/* Amounts in the Krona components (B-057). Only under .trip-costs, since .amount means other things here. */
 .trip-costs .amount {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-/* The CostSplit components' bar for adding and saving expenses sticks above the bottom navigation instead of
+/* The Krona components' bar for adding and saving expenses sticks above the bottom navigation instead of
    behind it. Doubled class to beat the package's scoped style, which loads later. */
 .trip-costs .action-bar.action-bar {
     bottom: var(--tab-bar-space);

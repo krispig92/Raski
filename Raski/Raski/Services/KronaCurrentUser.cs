@@ -1,21 +1,21 @@
-using CostSplit.Groups.Services;
-using CostSplitProfile = CostSplit.Groups.Models.UserProfile;
+using Krona.Groups.Services;
+using KronaProfile = Krona.Groups.Models.UserProfile;
 
 namespace Raski.Services;
 
-/// <summary>Gives the CostSplit package (B-057) Raski's signed-in user; the package never signs anyone in itself.</summary>
-public sealed class CostSplitCurrentUser : ICurrentUser, IDisposable
+/// <summary>Gives the Krona package (B-057) Raski's signed-in user; the package never signs anyone in itself.</summary>
+public sealed class KronaCurrentUser : ICurrentUser, IDisposable
 {
     private readonly IAuthService _authService;
 
-    public CostSplitCurrentUser(IAuthService authService)
+    public KronaCurrentUser(IAuthService authService)
     {
         _authService = authService;
         _authService.StateChanged += OnStateChanged;
     }
 
-    public CostSplitProfile? Current => _authService.Current is { } user
-        ? new CostSplitProfile
+    public KronaProfile? Current => _authService.Current is { } user
+        ? new KronaProfile
         {
             Uid = user.Uid,
             DisplayName = user.DisplayName,

@@ -26,8 +26,8 @@ public interface ITripService
 
     Task RemoveMemberAsync(string tripId, string uid, CancellationToken ct = default);
 
-    /// <summary>Links the trip to a CostSplit group, or unlinks it when <paramref name="groupId"/> is null (B-057).</summary>
-    Task SetCostSplitGroupAsync(string tripId, string? groupId, bool includesChildren, CancellationToken ct = default);
+    /// <summary>Links the trip to a Krona group, or unlinks it when <paramref name="groupId"/> is null (B-057).</summary>
+    Task SetKronaGroupAsync(string tripId, string? groupId, bool includesChildren, CancellationToken ct = default);
 
     Task SetCanManagePoliciesAsync(string tripId, string uid, bool canManage, CancellationToken ct = default);
 }

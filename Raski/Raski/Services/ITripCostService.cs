@@ -1,15 +1,15 @@
-using CostSplit.Groups.Models;
+using Krona.Groups.Models;
 using Raski.Models;
 
 namespace Raski.Services;
 
 /// <summary>
-/// Keeps a trip's CostSplit group (B-057) in step with the trip's participants. Everything is written in CostSplit as
-/// the signed-in user, so CostSplit's rules decide what is allowed: a change the user may not make is skipped.
+/// Keeps a trip's Krona group (B-057) in step with the trip's participants. Everything is written in Krona as
+/// the signed-in user, so Krona's rules decide what is allowed: a change the user may not make is skipped.
 /// </summary>
 public interface ITripCostService
 {
-    /// <summary>The CostSplit groups the signed-in user is a member of, to link a trip to.</summary>
+    /// <summary>The Krona groups the signed-in user is a member of, to link a trip to.</summary>
     Task<IReadOnlyList<Group>> GetMyGroupsAsync(CancellationToken ct = default);
 
     /// <summary>The trip's children who join it, from its participants' households.</summary>
@@ -21,7 +21,7 @@ public interface ITripCostService
     /// <summary>Links the trip to a group the user is a member of and adds the trip's participants who are missing.</summary>
     Task<TripCostSync> LinkGroupAsync(Trip trip, string groupId, bool includeChildren, CancellationToken ct = default);
 
-    /// <summary>Unlinks the trip. The group stays in CostSplit.</summary>
+    /// <summary>Unlinks the trip. The group stays in Krona.</summary>
     Task UnlinkAsync(Trip trip, CancellationToken ct = default);
 
     /// <summary>Keeps the attending children in the group from now on, and adds them.</summary>
