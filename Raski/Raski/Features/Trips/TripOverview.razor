@@ -36,7 +36,7 @@ else if (trip is not null)
                     <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
                 </svg>
             </a>
-            @if (IsAdmin)
+            @if (CanEdit)
             {
                 <a class="btn btn-icon"
                    href="@($"resor/{TripId}/redigera")"
@@ -217,6 +217,11 @@ else if (trip is not null)
     private int UnacceptedPolicyCount => policies.Count(p => !p.IsAcceptedBy(CurrentUser?.Uid));
 
     private bool IsAdmin => trip?.IsOwner(CurrentUser?.Uid) == true;
+
+    // Same rule as TripEditor, which lets global admins edit trips they are members of.
+    private bool CanEdit =>
+        IsAdmin
+        || (CurrentUser is { IsGlobalAdmin: true } user && trip?.MemberUids.Contains(user.Uid) == true);
 
     private enum Tab { Overview, Meals, Bring, Polls }
 

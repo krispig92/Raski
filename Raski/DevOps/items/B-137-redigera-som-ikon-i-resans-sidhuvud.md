@@ -22,8 +22,8 @@ sidhuvudet håller sig kompakt och knapparna inte hamnar under varandra.
 - [x] "Inköpslista" visas som en ikon (kundvagn) i stället för text.
 - [x] Knapparna har `aria-label` och `title` ("Redigera resan" resp. "Inköpslista").
 - [x] Båda ikonerna ryms på samma rad på en smal mobilskärm.
-- [x] Knappen visas fortfarande bara för resans administratörer och leder till
-      `/resor/{TripId}/redigera`.
+- [x] Redigera visas för den som skapade resan och för globala admins som är med på resan (samma
+      regel som redigeringssidan), och leder till `/resor/{TripId}/redigera`.
 - [x] Fungerar i både ljust och mörkt tema.
 
 ## Öppna frågor
@@ -41,3 +41,5 @@ sidhuvudet håller sig kompakt och knapparna inte hamnar under varandra.
   frigöra plats i sidhuvudet (bl.a. för en framtida ingång till B-057). Utvärderas i testmiljön.
 - 2026-12-21: Provat i testmiljön och behålls: båda knapparna är ikoner. Kostnaderna i B-057 nås från
   en ikon med ett dollartecken i samma rad.
+- 2026-12-21: Redigera visas även för globala admins som är med på resan, eftersom de redan får
+  öppna redigeringssidan men inte såg knappen.
