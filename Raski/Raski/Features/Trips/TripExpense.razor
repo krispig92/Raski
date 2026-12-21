@@ -1,0 +1,73 @@
+@page "/resor/{TripId}/kostnader/ny-utgift"
+@page "/resor/{TripId}/kostnader/utgifter/{ExpenseId}"
+@using CostSplit.Groups.Components
+@inject ITripService TripService
+@inject IErrorReportingService ErrorReporting
+
+<PageTitle>@(string.IsNullOrEmpty(ExpenseId) ? "Ny utgift" : "Ändra utgift") – Raski™</PageTitle>
+
+<SectionContent SectionName="page-title">
+    <span class="page-title">– Kostnader</span>
+</SectionContent>
+
+<div class="trip-costs">
+    @if (isLoading)
+    {
+        <p class="muted" role="status">Hämtar resan…</p>
+    }
+    else if (loadError is not null)
+    {
+        <div class="error-banner" role="alert">@loadError</div>
+        <a class="btn btn-secondary" href="@CostsHref">Till kostnaderna</a>
+    }
+    else if (groupId is null)
+    {
+        <div class="card empty-state stack">
+            <h1>Resan har ingen grupp för kostnaderna</h1>
+            <a class="btn btn-secondary" href="@CostsHref">Till kostnaderna</a>
+        </div>
+    }
+    else
+    {
+        <ExpenseForm GroupId="@groupId" ExpenseId="@ExpenseId" GroupHref="@CostsHref" />
+    }
+</div>
+
+@code {
+    [Parameter] public string TripId { get; set; } = "";
+
+    [Parameter] public string? ExpenseId { get; set; }
+
+    private string? loadedTripId;
+    private string? groupId;
+    private bool isLoading = true;
+    private string? loadError;
+
+    private string CostsHref => $"resor/{TripId}/kostnader";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedTripId == TripId)
+        {
+            return;
+        }
+
+        loadedTripId = TripId;
+        isLoading = true;
+        loadError = null;
+
+        try
+        {
+            groupId = (await TripService.GetAsync(TripId))?.CostSplitGroupId;
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            loadError = "Kunde inte hämta resan.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

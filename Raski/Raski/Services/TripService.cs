@@ -215,6 +215,13 @@ public sealed class TripService(FirebaseInterop interop, IAuthService authServic
             alcohol = preference.ToFirestore()
         }, ct);
 
+    public Task SetCostSplitGroupAsync(string tripId, string? groupId, bool includesChildren, CancellationToken ct = default) =>
+        interop.UpdateDocumentAsync($"trips/{tripId}", new
+        {
+            costSplitGroupId = groupId ?? "",
+            costSplitIncludesChildren = groupId is not null && includesChildren
+        }, ct);
+
     public Task SetCanManagePoliciesAsync(string tripId, string uid, bool canManage, CancellationToken ct = default) =>
         interop.UpdateDocumentAsync($"trips/{tripId}/members/{uid}", new
         {
