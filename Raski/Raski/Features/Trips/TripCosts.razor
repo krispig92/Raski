@@ -3,7 +3,6 @@
 @using CostSplitGroup = CostSplit.Groups.Models.Group
 @inject ITripService TripService
 @inject ITripCostService TripCostService
-@inject CostSplitOptions CostSplitOptions
 @inject IErrorReportingService ErrorReporting
 
 <PageTitle>Kostnader – @(trip?.Name ?? "Resa") – Raski™</PageTitle>
@@ -125,32 +124,6 @@
     }
     else
     {
-        <div class="costs-tools row-inline">
-            <a class="btn btn-secondary btn-sm"
-               href="@CostSplitOptions.GroupUrl(groupId)"
-               target="_blank"
-               rel="noopener">
-                Öppna i CostSplit
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M15 3h6v6" />
-                    <path d="M10 14 21 3" />
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                </svg>
-            </a>
-            @if (CanManage && !trip.CostSplitIncludesChildren && attendingChildren.Count > 0)
-            {
-                <button type="button" class="btn btn-secondary btn-sm" disabled="@isBusy" @onclick="IncludeChildrenAsync">
-                    Lägg till barnen
-                </button>
-            }
-            @if (CanManage)
-            {
-                <button type="button" class="btn btn-secondary btn-sm" disabled="@isBusy" @onclick="() => confirmUnlink = true">
-                    Koppla bort
-                </button>
-            }
-        </div>
-
         @if (missingCount > 0)
         {
             <p class="muted">
@@ -169,31 +142,14 @@
             <div class="error-banner" role="alert">@errorMessage</div>
         }
 
-        @* Keyed on a version so the group is read again after Raski has changed its participants. *@
-        <GroupDetail @key="@($"{groupId}:{groupVersion}")"
-                     GroupId="@groupId"
+        <GroupDetail GroupId="@groupId"
                      BackHref="@TripHref"
                      BackText="Till resan"
+                     SettingsHref="@($"resor/{TripId}/kostnader/installningar")"
                      NewExpenseHref="@($"resor/{TripId}/kostnader/ny-utgift")"
                      ExpenseHref="@(expenseId => $"resor/{TripId}/kostnader/utgifter/{expenseId}")" />
     }
 </div>
-
-@if (confirmUnlink)
-{
-    <div class="backdrop">
-        <div class="dialog card stack" role="dialog" aria-modal="true" aria-labelledby="unlink-title">
-            <h3 id="unlink-title">Koppla bort gruppen från resan?</h3>
-            <p>Gruppen och dess utgifter finns kvar i CostSplit. Resan kan kopplas till en grupp igen senare.</p>
-            <div class="row-inline">
-                <button type="button" class="btn btn-danger" disabled="@isBusy" @onclick="UnlinkAsync">
-                    @(isBusy ? "Kopplar bort…" : "Koppla bort")
-                </button>
-                <button type="button" class="btn btn-secondary" disabled="@isBusy" @onclick="() => confirmUnlink = false">Avbryt</button>
-            </div>
-        </div>
-    </div>
-}
 
 @code {
     [Parameter] public string TripId { get; set; } = "";
@@ -208,8 +164,6 @@
     private string? errorMessage;
     private string? statusMessage;
     private bool isBusy;
-    private bool confirmUnlink;
-    private int groupVersion;
     private int missingCount;
 
     private IReadOnlyList<CostSplitGroup> myGroups = [];
@@ -266,7 +220,7 @@
 
     private async Task LoadChoicesAsync()
     {
-        if (!CanManage || trip is null)
+        if (!CanManage || trip is not { CostSplitGroupId: null })
         {
             return;
         }
@@ -274,10 +228,7 @@
         try
         {
             attendingChildren = await TripCostService.GetAttendingChildrenAsync(TripId);
-            if (trip.CostSplitGroupId is null)
-            {
-                myGroups = await TripCostService.GetMyGroupsAsync();
-            }
+            myGroups = await TripCostService.GetMyGroupsAsync();
         }
         catch (Exception ex)
         {
@@ -339,64 +290,6 @@
         {
             ErrorReporting.Report(ex);
             errorMessage = useExisting ? "Kunde inte koppla gruppen." : "Kunde inte skapa gruppen.";
-        }
-        finally
-        {
-            isBusy = false;
-        }
-    }
-
-    private async Task IncludeChildrenAsync()
-    {
-        if (trip is null)
-        {
-            return;
-        }
-
-        isBusy = true;
-        errorMessage = null;
-        statusMessage = null;
-
-        try
-        {
-            var sync = await TripCostService.IncludeChildrenAsync(trip);
-            missingCount = sync.Missing;
-            statusMessage = sync.Missing > 0 ? null : "Barnen är med i gruppen.";
-            groupVersion++;
-        }
-        catch (Exception ex)
-        {
-            ErrorReporting.Report(ex);
-            errorMessage = "Kunde inte lägga till barnen i gruppen.";
-        }
-        finally
-        {
-            isBusy = false;
-        }
-    }
-
-    private async Task UnlinkAsync()
-    {
-        if (trip is null)
-        {
-            return;
-        }
-
-        isBusy = true;
-        errorMessage = null;
-        statusMessage = null;
-
-        try
-        {
-            await TripCostService.UnlinkAsync(trip);
-            confirmUnlink = false;
-            await LoadChoicesAsync();
-        }
-        catch (Exception ex)
-        {
-            ErrorReporting.Report(ex);
-            errorMessage = "Kunde inte koppla bort gruppen.";
-            confirmUnlink = false;
         }
         finally
         {

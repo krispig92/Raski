@@ -86,10 +86,13 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
     CostSplit när personen loggar in.
   - `IParticipantLinker` anropas efter varje inloggning (även återställd session) och när kostnadssidan öppnas,
     så att en deltagare som redan är inloggad kommer in direkt. `emailVerified` hämtas från Firebase.
-  - Kostnadssidan har "Öppna i CostSplit" (ny flik) i stället för kugghjulet till gruppens inställningar, så att
-    man inte lämnar Raski av misstag. Ägaren eller en global admin kan också lägga till barnen i efterhand och
-    koppla bort gruppen från resan (gruppen ligger kvar i CostSplit).
+  - Kugghjulet i kostnadsvyn leder till Raskis egen inställningssida för kostnaderna
+    (`/resor/{TripId}/kostnader/installningar`). Där finns "Öppna i CostSplit" (ny flik), och för ägaren eller en
+    global admin "Lägg till barnen" i efterhand och "Koppla bort" gruppen från resan (gruppen ligger kvar i
+    CostSplit).
   - Paketets globala `.avatar` nollställs i deltagarpanelen, och `.amount` stylas bara under `.trip-costs`.
+  - Paketets fält med "Utgift" och "Spara" (`.action-bar`) ligger fast längst ner ovanför Raskis bottennavigering.
+    Navigeringens höjd ligger i token `--tab-bar-space`, som sidfoten också använder.
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
@@ -112,6 +115,8 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   personen i gruppen, i samma steg. Som reserv lägger kostnadssidan till de deltagare på resan som saknas
   i gruppen när den öppnas av någon som får lägga till deltagare. Borttagning ur gruppen görs på samma
   sätt, av den som tar bort någon från resan. Inget nytt behövs i CostSplit.
+- 2026-12-21: "Lägg till barnen" och "Koppla bort" ligger på en inställningssida för kostnaderna, inte på
+  kostnadssidan. Knapparna för att lägga till och spara en utgift ligger alltid fast längst ner på skärmen.
 - 2026-12-21: Kostnaderna får ingen egen flik, eftersom flikraden redan är full med fyra flikar. De nås
   i stället från en ikonknapp med ett dollartecken i resans sidhuvud, i samma rad som ikonerna för
   Inköpslista och Redigera (B-137).

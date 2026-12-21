@@ -1,0 +1,39 @@
+.trip-costs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.settings-header h1,
+.card h2 {
+    margin: 0;
+}
+
+.align-start {
+    align-self: flex-start;
+}
+
+.align-start svg {
+    margin-left: var(--space-1);
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-3);
+    background: rgb(0 0 0 / 55%);
+}
+
+.dialog {
+    width: min(28rem, 100%);
+}

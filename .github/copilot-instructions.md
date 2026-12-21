@@ -43,6 +43,7 @@ Raski/                        # repo-rot
 | `/resor/{TripId}/inkopslista` | `Features/ShoppingList/ShoppingListView.razor` |
 | `/resor/{TripId}/kostnader` | `Features/Trips/TripCosts.razor` |
 | `/resor/{TripId}/kostnader/ny-utgift`, `/resor/{TripId}/kostnader/utgifter/{ExpenseId}` | `Features/Trips/TripExpense.razor` |
+| `/resor/{TripId}/kostnader/installningar` | `Features/Trips/TripCostSettings.razor` |
 | `/ingredienser` | `Features/Admin/IngredientAdmin.razor` |
 | `/admin` | `Features/Admin/AdminHome.razor` |
 | `/not-found` | `Pages/NotFound.razor` |
