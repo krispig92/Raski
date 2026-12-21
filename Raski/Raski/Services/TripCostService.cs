@@ -1,5 +1,5 @@
-using CostSplit.Groups.Models;
-using CostSplit.Groups.Services;
+using Krona.Groups.Models;
+using Krona.Groups.Services;
 using Raski.Models;
 
 namespace Raski.Services;
@@ -39,9 +39,9 @@ public sealed class TripCostService(
         AddMissing(group, members, children);
 
         var groupId = await groupService.SaveAsync(group, ct);
-        await tripService.SetCostSplitGroupAsync(trip.Id, groupId, includeChildren, ct);
-        trip.CostSplitGroupId = groupId;
-        trip.CostSplitIncludesChildren = includeChildren;
+        await tripService.SetKronaGroupAsync(trip.Id, groupId, includeChildren, ct);
+        trip.KronaGroupId = groupId;
+        trip.KronaIncludesChildren = includeChildren;
         return groupId;
     }
 
@@ -50,28 +50,28 @@ public sealed class TripCostService(
         _ = await groupService.GetAsync(groupId, ct)
             ?? throw new InvalidOperationException("Gruppen finns inte, eller så är du inte med i den.");
 
-        await tripService.SetCostSplitGroupAsync(trip.Id, groupId, includeChildren, ct);
-        trip.CostSplitGroupId = groupId;
-        trip.CostSplitIncludesChildren = includeChildren;
+        await tripService.SetKronaGroupAsync(trip.Id, groupId, includeChildren, ct);
+        trip.KronaGroupId = groupId;
+        trip.KronaIncludesChildren = includeChildren;
         return await SyncAsync(trip, ct);
     }
 
     public async Task UnlinkAsync(Trip trip, CancellationToken ct = default)
     {
-        await tripService.SetCostSplitGroupAsync(trip.Id, null, false, ct);
-        trip.CostSplitGroupId = null;
-        trip.CostSplitIncludesChildren = false;
+        await tripService.SetKronaGroupAsync(trip.Id, null, false, ct);
+        trip.KronaGroupId = null;
+        trip.KronaIncludesChildren = false;
     }
 
     public async Task<TripCostSync> IncludeChildrenAsync(Trip trip, CancellationToken ct = default)
     {
-        if (trip.CostSplitGroupId is not { } groupId)
+        if (trip.KronaGroupId is not { } groupId)
         {
             return TripCostSync.None;
         }
 
-        await tripService.SetCostSplitGroupAsync(trip.Id, groupId, includesChildren: true, ct);
-        trip.CostSplitIncludesChildren = true;
+        await tripService.SetKronaGroupAsync(trip.Id, groupId, includesChildren: true, ct);
+        trip.KronaIncludesChildren = true;
         return await SyncAsync(trip, ct);
     }
 
@@ -81,13 +81,13 @@ public sealed class TripCostService(
             : Task.CompletedTask;
 
     public async Task<TripCostSync> AddMissingParticipantsAsync(string tripId, CancellationToken ct = default) =>
-        await tripService.GetAsync(tripId, ct) is { CostSplitGroupId: not null } trip
+        await tripService.GetAsync(tripId, ct) is { KronaGroupId: not null } trip
             ? await SyncAsync(trip, ct)
             : TripCostSync.None;
 
     public async Task<bool> RemoveParticipantAsync(string tripId, TripMember member, CancellationToken ct = default)
     {
-        if (await tripService.GetAsync(tripId, ct) is not { CostSplitGroupId: { } groupId }
+        if (await tripService.GetAsync(tripId, ct) is not { KronaGroupId: { } groupId }
             || await groupService.GetAsync(groupId, ct) is not { } group
             || FindMember(group, member, new HashSet<string>()) is not { } participant
             || group.IsOwner(participant.Uid)
@@ -112,13 +112,13 @@ public sealed class TripCostService(
 
     private async Task<TripCostSync> SyncAsync(Trip trip, CancellationToken ct)
     {
-        if (trip.CostSplitGroupId is not { } groupId || await groupService.GetAsync(groupId, ct) is not { } group)
+        if (trip.KronaGroupId is not { } groupId || await groupService.GetAsync(groupId, ct) is not { } group)
         {
             return TripCostSync.None;
         }
 
         var members = await tripService.GetMembersAsync(trip.Id, ct);
-        var children = trip.CostSplitIncludesChildren ? await AttendingChildrenAsync(trip.Id, members, ct) : [];
+        var children = trip.KronaIncludesChildren ? await AttendingChildrenAsync(trip.Id, members, ct) : [];
 
         var updated = GroupChanges.Clone(group);
         var missing = AddMissing(updated, members, children);
@@ -138,7 +138,7 @@ public sealed class TripCostService(
 
     /// <summary>
     /// Adds the members and children who have no participant in <paramref name="group"/>. Participants are added
-    /// without an account: CostSplit links each one when its person signs in with the e-mail.
+    /// without an account: Krona links each one when its person signs in with the e-mail.
     /// </summary>
     private static int AddMissing(Group group, IEnumerable<TripMember> members, IEnumerable<Child> children)
     {
@@ -185,7 +185,7 @@ public sealed class TripCostService(
                 || (email.Length > 0 && string.Equals(p.Email?.Trim(), email, StringComparison.OrdinalIgnoreCase))));
     }
 
-    // A child added in CostSplit by hand is recognized by name, as a participant without e-mail or account.
+    // A child added in Krona by hand is recognized by name, as a participant without e-mail or account.
     private static Participant? FindChild(Group group, Child child, IReadOnlySet<string> taken) =>
         group.Participants.FirstOrDefault(p => !taken.Contains(p.Id) && p.Id == ChildParticipantPrefix + child.Id)
         ?? group.Participants.FirstOrDefault(p => !taken.Contains(p.Id)

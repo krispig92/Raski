@@ -41,7 +41,7 @@
     flex: 0 0 auto;
     border-radius: 50%;
     object-fit: cover;
-    /* The CostSplit package's global .avatar (B-057) must not change these. */
+    /* The Krona package's global .avatar (B-057) must not change these. */
     font-size: inherit;
     background: transparent;
 }

@@ -1,5 +1,5 @@
-using CostSplit.Groups;
-using CostSplit.Groups.Services;
+using Krona.Groups;
+using Krona.Groups.Services;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Raski;
@@ -18,12 +18,12 @@ var environmentOptions = builder.Configuration.GetSection(AppEnvironmentOptions.
     ?? new AppEnvironmentOptions();
 builder.Services.AddSingleton(environmentOptions);
 
-// Trip costs (B-057) live in CostSplit's database in the same Firebase project, read and written as the signed-in user.
-var costSplitOptions = builder.Configuration.GetSection(CostSplitOptions.SectionName).Get<CostSplitOptions>()
-    ?? new CostSplitOptions();
-builder.Services.AddSingleton(costSplitOptions);
-builder.Services.AddSingleton<ICurrentUser, CostSplitCurrentUser>();
-builder.Services.AddCostSplitGroups(options => options.DatabaseId = costSplitOptions.DatabaseId);
+// Trip costs (B-057) live in Krona's database in the same Firebase project, read and written as the signed-in user.
+var kronaOptions = builder.Configuration.GetSection(KronaOptions.SectionName).Get<KronaOptions>()
+    ?? new KronaOptions();
+builder.Services.AddSingleton(kronaOptions);
+builder.Services.AddSingleton<ICurrentUser, KronaCurrentUser>();
+builder.Services.AddKronaGroups(options => options.DatabaseId = kronaOptions.DatabaseId);
 
 builder.Services.AddSingleton<FirebaseInterop>();
 builder.Services.AddSingleton<IAuthService, AuthService>();
