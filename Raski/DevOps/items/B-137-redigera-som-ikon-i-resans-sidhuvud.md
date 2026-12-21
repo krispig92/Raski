@@ -1,6 +1,6 @@
 # B-137: Redigera som ikon i resans sidhuvud
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-21
@@ -18,15 +18,18 @@ sidhuvudet håller sig kompakt och knapparna inte hamnar under varandra.
 
 ## Acceptanskriterier
 - [ ] "Redigera" i resans sidhuvud visas som en ikon (penna) i stället för text.
-- [ ] Knappen har `aria-label="Redigera resan"` och en `title` med samma text.
-- [ ] "Inköpslista" och Redigera-ikonen ryms på samma rad på en smal mobilskärm.
+- [ ] "Inköpslista" visas som en ikon (kundvagn) i stället för text.
+- [ ] Knapparna har `aria-label` och `title` ("Redigera resan" resp. "Inköpslista").
+- [ ] Båda ikonerna ryms på samma rad på en smal mobilskärm.
 - [ ] Knappen visas fortfarande bara för resans administratörer och leder till
       `/resor/{TripId}/redigera`.
 - [ ] Fungerar i både ljust och mörkt tema.
 
 ## Öppna frågor
-- Ska "Inköpslista" också bli kompaktare (t.ex. ikon + kort text), eller räcker det att
-  Redigera blir en ikon?
+- Är det tydligt nog att Inköpslista bara är en ikon, eller behövs text bredvid? Provas i
+  testmiljön.
+- Raden med ikoner i sidhuvudet kan bli platsen där kostnadsdelningen (B-057) nås, eftersom
+  flikraden redan är full med fyra flikar.
 
 ## Tekniska noteringar
 - Knappen ligger i `Features/Trips/TripOverview.razor` (`page-header` → `row-inline`).
@@ -36,3 +39,5 @@ sidhuvudet håller sig kompakt och knapparna inte hamnar under varandra.
 
 ## Beslut
 - 2026-12-21: Kommer från önskemål i appen. Typ Patch: liten förbättring som användaren märker.
+- 2026-12-21: Både Inköpslista och Redigera görs till ikonknappar som ett första försök, för att
+  frigöra plats i sidhuvudet (bl.a. för en framtida ingång till B-057). Utvärderas i testmiljön.
