@@ -25,12 +25,12 @@
 | [B-107](items/B-107-flikarna-pa-resan-alltid-synliga.md) | Flikarna på resan alltid synliga | Patch | Idé | – | 2026-12-11 |
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
 | [B-134](items/B-134-gor-repot-privat.md) | Gör repot privat | Utveckling | Idé | – | 2026-12-20 |
-| [B-137](items/B-137-redigera-som-ikon-i-resans-sidhuvud.md) | Redigera som ikon i resans sidhuvud | Patch | Pågår | – | 2026-12-21 |
 
 ## Klara
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
+| [B-137](items/B-137-redigera-som-ikon-i-resans-sidhuvud.md) | Redigera som ikon i resans sidhuvud | Patch | – | 2026-12-21 |  |
 | [B-136](items/B-136-maltidstypen-forsnacks.md) | Måltidstypen Försnacks | Patch | – | 2026-12-20 | 1.3.1 |
 | [B-135](items/B-135-bugg-frukost-raknas-pa-resans-forsta-dag.md) | Bugg: Frukost räknas på resans första dag | Bugg | – | 2026-12-20 | 1.3.1 |
 | [B-096](items/B-096-flytta-repot-till-privat-github-konto.md) | Flytta repot till privat GitHub-konto | Utveckling | – | 2026-12-20 | 1.3.1 |

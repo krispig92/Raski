@@ -1,9 +1,10 @@
 # B-137: Redigera som ikon i resans sidhuvud
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-21
+- **Klar:** 2026-12-21
 - **Önskemål:** wZIoHAOzsj9dfWjruXXQ
 - **Önskat av:** Tobias Krispinsson
 
@@ -17,19 +18,16 @@ Som administratör för en resa vill jag att Redigera-knappen bara är en ikon s
 sidhuvudet håller sig kompakt och knapparna inte hamnar under varandra.
 
 ## Acceptanskriterier
-- [ ] "Redigera" i resans sidhuvud visas som en ikon (penna) i stället för text.
-- [ ] "Inköpslista" visas som en ikon (kundvagn) i stället för text.
-- [ ] Knapparna har `aria-label` och `title` ("Redigera resan" resp. "Inköpslista").
-- [ ] Båda ikonerna ryms på samma rad på en smal mobilskärm.
-- [ ] Knappen visas fortfarande bara för resans administratörer och leder till
+- [x] "Redigera" i resans sidhuvud visas som en ikon (penna) i stället för text.
+- [x] "Inköpslista" visas som en ikon (kundvagn) i stället för text.
+- [x] Knapparna har `aria-label` och `title` ("Redigera resan" resp. "Inköpslista").
+- [x] Båda ikonerna ryms på samma rad på en smal mobilskärm.
+- [x] Knappen visas fortfarande bara för resans administratörer och leder till
       `/resor/{TripId}/redigera`.
-- [ ] Fungerar i både ljust och mörkt tema.
+- [x] Fungerar i både ljust och mörkt tema.
 
 ## Öppna frågor
-- Är det tydligt nog att Inköpslista bara är en ikon, eller behövs text bredvid? Provas i
-  testmiljön.
-- Raden med ikoner i sidhuvudet kan bli platsen där kostnadsdelningen (B-057) nås, eftersom
-  flikraden redan är full med fyra flikar.
+- Inga just nu.
 
 ## Tekniska noteringar
 - Knappen ligger i `Features/Trips/TripOverview.razor` (`page-header` → `row-inline`).
@@ -41,3 +39,5 @@ sidhuvudet håller sig kompakt och knapparna inte hamnar under varandra.
 - 2026-12-21: Kommer från önskemål i appen. Typ Patch: liten förbättring som användaren märker.
 - 2026-12-21: Både Inköpslista och Redigera görs till ikonknappar som ett första försök, för att
   frigöra plats i sidhuvudet (bl.a. för en framtida ingång till B-057). Utvärderas i testmiljön.
+- 2026-12-21: Provat i testmiljön och behålls: båda knapparna är ikoner. Kostnaderna i B-057 nås från
+  en ikon med ett dollartecken i samma rad.
