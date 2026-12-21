@@ -25,7 +25,10 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
       gruppen kopplats. De läggs till med namn och e-post (om de har en) och kopplas till sitt konto när
       de loggar in, som i CostSplit. Inget mejl skickas. Deltagare utan konto läggs till som deltagare
       utan konto.
-- [ ] När gruppen kopplas får man frågan om resans barn ska vara med i gruppen. Standardvalet är nej.
+- [ ] När gruppen kopplas, till en ny eller en befintlig grupp, får man frågan om resans barn ska vara
+      med i gruppen. Standardvalet är nej.
+- [ ] En deltagare som lämnar eller tas bort från resan tas bort ur gruppen om den inte finns i några
+      utgifter eller betalningar, även uppgjorda. Annars ligger den kvar i gruppen.
 - [ ] Resan har en flik för kostnader med utgifter, saldon, uppgörelse och (när CostSplit CS-005 finns)
       Swish.
 - [ ] Inget extra inloggningssteg i Raski.
@@ -33,12 +36,10 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - [ ] UI-texterna i Raski är på svenska och fungerar bra på mobil.
 
 ## Öppna frågor
-- Vad händer med en deltagare i gruppen som lämnar eller tas bort från resan, särskilt om den redan har
-  utgifter eller ett saldo?
 - Vem lägger till en deltagare som går med i resan senare, när CostSplits regler bara låter
   gruppmedlemmar lägga till deltagare? Klarar paketet det med Raskis inloggade användare, eller behövs
   något i CostSplit?
-- Gäller frågan om barnen också när resan kopplas till en befintlig grupp, och kan valet ändras efteråt?
+- Kan valet om barnen ändras efter att gruppen kopplats?
 
 ## Tekniska noteringar
 - Raski använder CostSplits paket (CostSplit CS-020 och CS-021) med modeller, tjänster och
@@ -82,3 +83,6 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   standard. Deltagare utan konto läggs till i gruppen.
 - 2026-12-21: Alla deltagare på resan är automatiskt med i CostSplit-gruppen, så frågan om hur fliken ser
   ut för en deltagare som inte är medlem i gruppen faller bort.
+- 2026-12-21: En deltagare som lämnar eller tas bort från resan tas bort ur gruppen om den inte finns i
+  några utgifter eller betalningar (även uppgjorda). Annars ligger den kvar.
+- 2026-12-21: Frågan om barnen ställs även när resan kopplas till en befintlig grupp.
