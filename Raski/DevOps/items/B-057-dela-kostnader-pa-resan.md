@@ -79,8 +79,12 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   utom återställningen i Raskis `nuget.config` och workflows, som görs här (2026-12-20).
 - **Genomförande (2026-12-21):**
   - Kostnadsappen bytte namn från CostSplit till Krona (Kronas CS-022). Raski använder `Krona.Groups`
-    `0.2.0-rc.57` (tidigare `CostSplit.Groups` 0.1.x). **Före release till produktion** måste den stabila
-    `0.2.0` (från Kronas `main`) användas i `Raski.csproj`. Databasen heter fortfarande `costsplit`.
+    0.2 (tidigare `CostSplit.Groups` 0.1.x). Versionen står i `KronaGroupsVersion` i `Raski.csproj`
+    (`0.2.0-rc.62`) och används lokalt och i produktion. Testmiljön tar i stället alltid senaste 0.2.x
+    (`-p:KronaGroupsVersion="0.2.*-*"` i `deploy-test.yml`), så en ny Krona-version kräver bara en ny deploy, och
+    körningens sammanfattning visar vilken version som byggdes. **Före release till produktion** måste den stabila
+    `0.2.0` (från Kronas `main`) stå i `Raski.csproj`. En ny minor i 0.x är brytande och ändras på båda ställena.
+    Databasen heter fortfarande `costsplit`.
   - Krona-appens adress ligger per miljö i appsettings (`Krona:AppUrl`): `krona-test.web.app` och
     `krona.web.app` tills de egna domänerna kopplas (Kronas CS-015).
   - Resan sparar `kronaGroupId` och `kronaIncludesChildren`. Bara de som hanterar deltagarna
@@ -125,6 +129,8 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - 2026-12-21: "Markera betald" ska bekräftas i en modal, och man ska kunna ångra sina egna betalningar, det
   vill säga de där man själv är den som betalade. Det görs i Krona-paketet av Krona-sessionen (D-014), och
   B-057 väntar på den paketversionen innan objektet blir klart.
+- 2026-12-21: Testmiljön använder alltid senaste Krona-versionen inom 0.2 (flytande), så att en ny Krona-version
+  bara kräver en ny deploy. Produktion använder en fast version.
 - 2026-12-21: Krona bestämde i KR-023 att både den som betalade och den som tog emot får ångra en betalning,
   inte bara den som betalade. Raski följer Krona (bekräftat samma dag). Med `0.2.0-rc.57` kom också gruppens aktivitetslogg (fliken
   Aktivitet, KR-023) och felmeddelanden som toast ovanför knapparna (KR-024). Efter 0.2.0 kan äldre versioner av
