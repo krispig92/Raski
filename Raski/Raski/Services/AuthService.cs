@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
+using CostSplit.Groups.Services;
 using Raski.Models;
 using Raski.Services.Firebase;
 
@@ -8,7 +9,8 @@ namespace Raski.Services;
 
 // The error reporting service depends on this one, so background failures are logged instead;
 // ErrorReportingLoggerProvider forwards them to /admin/fel.
-public sealed class AuthService(FirebaseInterop interop, ILogger<AuthService> logger) : IAuthService, IAsyncDisposable
+public sealed class AuthService(FirebaseInterop interop, IParticipantLinker participantLinker, ILogger<AuthService> logger)
+    : IAuthService, IAsyncDisposable
 {
     private DotNetObjectReference<AuthService>? _selfRef;
     private string? _listenerHandle;
@@ -186,6 +188,8 @@ public sealed class AuthService(FirebaseInterop interop, ILogger<AuthService> lo
             var joinedPending = await ClaimPendingMembershipsAsync(Current);
             await interop.MarkStartupAsync("inbjudningar");
 
+            await LinkCostSplitParticipantsAsync(Current);
+
             if ((joinedByInvite || joinedPending) && generation == _signInGeneration)
             {
                 MembershipsChanged?.Invoke();
@@ -199,6 +203,22 @@ public sealed class AuthService(FirebaseInterop interop, ILogger<AuthService> lo
         }
     }
 
+    /// <summary>
+    /// Joins the CostSplit groups (B-057) the user was added to by e-mail, e.g. a trip's costs. Failing here must not
+    /// stop the sign-in, and it is tried again at the next one.
+    /// </summary>
+    private async Task LinkCostSplitParticipantsAsync(UserProfile profile)
+    {
+        try
+        {
+            await participantLinker.LinkAsync(profile.Uid, profile.Email, profile.EmailVerified);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not JSDisconnectedException)
+        {
+            logger.LogWarning(ex, "Kunde inte koppla kontot till deltagare i CostSplit.");
+        }
+    }
+
     private static UserProfile BuildProfile(FirebaseUser user, UserDocument? existing)
     {
         var profile = existing?.ToModel() ?? new UserProfile { OnboardingVersion = 1 };
@@ -207,6 +227,7 @@ public sealed class AuthService(FirebaseInterop interop, ILogger<AuthService> lo
         profile.DisplayName = string.IsNullOrWhiteSpace(user.DisplayName) ? user.Email : user.DisplayName;
         profile.Email = user.Email;
         profile.PhotoUrl = user.PhotoUrl;
+        profile.EmailVerified = user.EmailVerified;
         profile.OnboardingCompleted = existing is not null && (existing.OnboardingCompleted ?? true);
 
         return profile;
@@ -425,4 +446,5 @@ public sealed class FirebaseUser
     [JsonPropertyName("displayName")] public string DisplayName { get; set; } = "";
     [JsonPropertyName("email")] public string Email { get; set; } = "";
     [JsonPropertyName("photoUrl")] public string PhotoUrl { get; set; } = "";
+    [JsonPropertyName("emailVerified")] public bool EmailVerified { get; set; }
 }

@@ -119,7 +119,8 @@ function mapUser(user) {
         uid: user.uid,
         displayName: user.displayName ?? "",
         email: user.email ?? "",
-        photoUrl: user.photoURL ?? ""
+        photoUrl: user.photoURL ?? "",
+        emailVerified: user.emailVerified === true
     };
 }
 

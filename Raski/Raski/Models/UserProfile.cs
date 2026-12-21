@@ -30,6 +30,9 @@ public sealed class UserProfile
     /// <summary>2: partner and children (B-047).</summary>
     public const int CurrentOnboardingVersion = 2;
 
+    /// <summary>Not persisted: from the sign-in. Only a verified e-mail may claim a CostSplit participant (B-057).</summary>
+    public bool EmailVerified { get; set; }
+
     /// <summary>Not persisted: the user chose "Senare" this session, so new steps are asked again at next sign-in.</summary>
     public bool OnboardingPostponed { get; set; }
 

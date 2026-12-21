@@ -2,6 +2,7 @@
 @inject IUserService UserService
 @inject IAuthService AuthService
 @inject IHouseholdService HouseholdService
+@inject ITripCostService TripCostService
 @inject IErrorReportingService ErrorReporting
 
 <section class="card">
@@ -465,6 +466,7 @@
 
             inviteEmail = "";
             inviteName = "";
+            await AddToCostGroupAsync();
             await ReloadAsync();
         }
         catch (Exception ex)
@@ -475,6 +477,34 @@
         finally
         {
             isAdding = false;
+        }
+    }
+
+    // Whoever invites to the trip also adds the person to its CostSplit group (B-057), as only that group's members
+    // with the right may add participants. The trip already has the person if this fails.
+    private async Task AddToCostGroupAsync()
+    {
+        try
+        {
+            await TripCostService.AddMissingParticipantsAsync(TripId);
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            errorMessage = "Deltagaren lades till i resan men inte i resans kostnader. Det görs när kostnaderna öppnas.";
+        }
+    }
+
+    private async Task RemoveFromCostGroupAsync(TripMember member)
+    {
+        try
+        {
+            await TripCostService.RemoveParticipantAsync(TripId, member);
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            errorMessage = "Deltagaren togs bort från resan men inte från resans kostnader.";
         }
     }
 
@@ -491,6 +521,7 @@
         try
         {
             await TripService.RemoveMemberAsync(TripId, member.Uid);
+            await RemoveFromCostGroupAsync(member);
             members.Remove(member);
             allergiesByUid.Remove(member.Uid);
             phoneByUid.Remove(member.Uid);

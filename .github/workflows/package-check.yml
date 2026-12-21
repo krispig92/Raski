@@ -14,6 +14,11 @@ on:
 
 permissions:
   contents: read
+  # CostSplit.Groups is restored from GitHub Packages (B-057).
+  packages: read
+
+env:
+  KRISPIG92_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   vulnerable-packages:
@@ -26,7 +31,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # nuget.config at the repo root limits restore to nuget.org.
+      # nuget.config at the repo root limits restore to nuget.org and CostSplit.* from GitHub Packages.
       - name: Restore
         run: dotnet restore Raski/Raski/Raski.csproj
 
