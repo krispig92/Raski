@@ -41,6 +41,8 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - [ ] Gruppen syns och går att använda i Krona-appen, och kostnadssidan länkar dit ("Öppna i
       Krona").
 - [ ] UI-texterna i Raski är på svenska och fungerar bra på mobil.
+- [ ] "Markera betald" frågar i en modal om man är säker, och man kan ångra sina egna betalningar (där man
+      själv betalade). Görs i Krona-paketet (Kronas CS-004) och kommer in när Raski höjer paketversionen.
 
 ## Öppna frågor
 - Ska Översikt också visa ett kort med ens eget saldo (t.ex. "Du är skyldig 230 kr →") som leder till
@@ -120,6 +122,9 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   personen i gruppen, i samma steg. Som reserv lägger kostnadssidan till de deltagare på resan som saknas
   i gruppen när den öppnas av någon som får lägga till deltagare. Borttagning ur gruppen görs på samma
   sätt, av den som tar bort någon från resan. Inget nytt behövs i Krona.
+- 2026-12-21: "Markera betald" ska bekräftas i en modal, och man ska kunna ångra sina egna betalningar, det
+  vill säga de där man själv är den som betalade. Det görs i Krona-paketet av Krona-sessionen (D-014), och
+  B-057 väntar på den paketversionen innan objektet blir klart.
 - 2026-12-21: "Lägg till barnen" och "Koppla bort" ligger på en inställningssida för kostnaderna, inte på
   kostnadssidan. Knapparna för att lägga till och spara en utgift ligger alltid fast längst ner på skärmen.
 - 2026-12-21: Kostnaderna får ingen egen flik, eftersom flikraden redan är full med fyra flikar. De nås
