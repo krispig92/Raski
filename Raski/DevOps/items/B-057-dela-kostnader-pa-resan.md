@@ -126,7 +126,7 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   vill säga de där man själv är den som betalade. Det görs i Krona-paketet av Krona-sessionen (D-014), och
   B-057 väntar på den paketversionen innan objektet blir klart.
 - 2026-12-21: Krona bestämde i KR-023 att både den som betalade och den som tog emot får ångra en betalning,
-  inte bara den som betalade. Raski följer Krona. Med `0.2.0-rc.57` kom också gruppens aktivitetslogg (fliken
+  inte bara den som betalade. Raski följer Krona (bekräftat samma dag). Med `0.2.0-rc.57` kom också gruppens aktivitetslogg (fliken
   Aktivitet, KR-023) och felmeddelanden som toast ovanför knapparna (KR-024). Efter 0.2.0 kan äldre versioner av
   paketet inte längre skriva i `costsplit`.
 - 2026-12-21: "Lägg till barnen" och "Koppla bort" ligger på en inställningssida för kostnaderna, inte på
