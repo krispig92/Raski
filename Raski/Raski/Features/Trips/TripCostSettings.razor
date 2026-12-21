@@ -1,4 +1,5 @@
 @page "/resor/{TripId}/kostnader/installningar"
+@using KronaGroup = Krona.Groups.Models.Group
 @inject ITripService TripService
 @inject ITripCostService TripCostService
 @inject KronaOptions KronaOptions
@@ -69,6 +70,43 @@
             </a>
         </section>
 
+        <section class="card stack" aria-labelledby="participants-title">
+            <h2 id="participants-title">Deltagare i gruppen</h2>
+            @if (group is null)
+            {
+                <p class="muted">Du är inte med i gruppen, så deltagarna kan inte visas.</p>
+            }
+            else
+            {
+                <ul class="participant-list">
+                    @foreach (var participant in group.Participants)
+                    {
+                        <li class="participant">
+                            <span class="participant-info">
+                                <strong>@participant.Name@(participant.Uid is not null && participant.Uid == CurrentUser?.Uid ? " (du)" : "")</strong>
+                                @if (!string.IsNullOrWhiteSpace(participant.Email))
+                                {
+                                    <span class="muted">@participant.Email</span>
+                                }
+                            </span>
+                            @if (Krona.Groups.Models.GroupPermissions.IsOwner(group, participant.Uid))
+                            {
+                                <span class="tag tag-accent">Ägare</span>
+                            }
+                            @if (Raski.Services.TripCostService.IsChild(participant))
+                            {
+                                <span class="tag">Barn</span>
+                            }
+                            else if (participant.Uid is null)
+                            {
+                                <span class="tag">@(string.IsNullOrWhiteSpace(participant.Email) ? "Utan konto" : "Inte kopplad än")</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
         @if (CanManage && attendingChildren.Count > 0)
         {
             <section class="card stack" aria-labelledby="children-title">
@@ -124,6 +162,7 @@
 
     private string? loadedTripId;
     private Trip? trip;
+    private KronaGroup? group;
     private IReadOnlyList<Child> attendingChildren = [];
     private bool isLoading = true;
     private string? loadError;
@@ -156,6 +195,11 @@
         try
         {
             trip = await TripService.GetAsync(TripId);
+            if (trip?.KronaGroupId is { } groupId)
+            {
+                group = await TripCostService.GetGroupAsync(groupId);
+            }
+
             if (CanManage)
             {
                 attendingChildren = await TripCostService.GetAttendingChildrenAsync(TripId);
@@ -186,6 +230,10 @@
         try
         {
             var sync = await TripCostService.IncludeChildrenAsync(trip);
+            if (trip.KronaGroupId is { } groupId)
+            {
+                group = await TripCostService.GetGroupAsync(groupId);
+            }
             statusMessage = sync.Missing > 0
                 ? "Barnen läggs till när någon som får lägga till deltagare i gruppen öppnar kostnaderna."
                 : "Barnen är tillagda i gruppen.";
