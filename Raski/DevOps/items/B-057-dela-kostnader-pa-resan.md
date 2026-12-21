@@ -22,8 +22,9 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - [ ] En resa kan kopplas till en ny eller en befintlig CostSplit-grupp av resans ägare eller en global
       admin.
 - [ ] Alla deltagare på resan är automatiskt med i gruppen, även de som går med i resan efter att
-      gruppen kopplats. Deltagare med konto bjuds in via e-post som i CostSplit, och deltagare utan konto
-      läggs till som deltagare utan konto i CostSplit.
+      gruppen kopplats. De läggs till med namn och e-post (om de har en) och kopplas till sitt konto när
+      de loggar in, som i CostSplit. Inget mejl skickas. Deltagare utan konto läggs till som deltagare
+      utan konto.
 - [ ] När gruppen kopplas får man frågan om resans barn ska vara med i gruppen. Standardvalet är nej.
 - [ ] Resan har en flik för kostnader med utgifter, saldon, uppgörelse och (när CostSplit CS-005 finns)
       Swish.
