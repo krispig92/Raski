@@ -11,8 +11,9 @@ räknar ut hur mycket varje person ska betala, och till vem, för att alla ska v
 
 Själva kostnadsappen heter CostSplit och utvecklas fristående i ett eget repo med egen backlogg
 (`LifeHub/apps/costsplit`). Det här objektet gäller Raskis sida: att koppla en resa till en
-CostSplit-grupp och visa gruppen i en egen flik på resan, utan att byta app och utan att logga in igen
-(LifeHub D-014).
+CostSplit-grupp och visa gruppen på en egen sida för resans kostnader, utan att byta app och utan att
+logga in igen (LifeHub D-014). Sidan nås från en ikonknapp med ett dollartecken i resans sidhuvud,
+bredvid Inköpslista och Redigera (B-137), inte från en ny flik.
 
 ## User story
 Som deltagare på en resa vill jag registrera vad jag har lagt ut, se vem som är skyldig vem och göra upp,
@@ -28,18 +29,22 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - [ ] När gruppen kopplas, till en ny eller en befintlig grupp, får man frågan om resans barn ska vara
       med i gruppen. Standardvalet är nej. Barnen kan läggas till i gruppen i efterhand.
 - [ ] När resans ägare bjuder in någon till resan läggs personen samtidigt till i gruppen.
-- [ ] När någon som får lägga till deltagare i gruppen öppnar kostnadsfliken läggs de deltagare på resan
+- [ ] När någon som får lägga till deltagare i gruppen öppnar kostnadssidan läggs de deltagare på resan
       som saknas i gruppen till.
 - [ ] En deltagare som lämnar eller tas bort från resan tas bort ur gruppen om den inte finns i några
       utgifter eller betalningar, även uppgjorda. Annars ligger den kvar i gruppen.
-- [ ] Resan har en flik för kostnader med utgifter, saldon, uppgörelse och (när CostSplit CS-005 finns)
+- [ ] Resan har en sida för kostnader med utgifter, saldon, uppgörelse och (när CostSplit CS-005 finns)
       Swish.
+- [ ] Kostnadssidan nås från en ikonknapp med ett dollartecken i resans sidhuvud, bredvid Inköpslista och
+      Redigera, med `aria-label` och `title` ("Kostnader"). Flikraden på resan ändras inte.
 - [ ] Inget extra inloggningssteg i Raski.
-- [ ] Gruppen syns och går att använda i CostSplit-appen, och fliken länkar dit ("Öppna i CostSplit").
+- [ ] Gruppen syns och går att använda i CostSplit-appen, och kostnadssidan länkar dit ("Öppna i
+      CostSplit").
 - [ ] UI-texterna i Raski är på svenska och fungerar bra på mobil.
 
 ## Öppna frågor
-- Inga just nu.
+- Ska Översikt också visa ett kort med ens eget saldo (t.ex. "Du är skyldig 230 kr →") som leder till
+  kostnadssidan?
 
 ## Tekniska noteringar
 - Raski använder CostSplits paket (CostSplit CS-020 och CS-021) med modeller, tjänster och
@@ -89,6 +94,9 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   läggas till i gruppen i efterhand.
 - 2026-12-21: Raski skriver i CostSplit som den inloggade användaren, och bara gruppens medlemmar med rätt
   att lägga till deltagare kan lägga till nya. Därför lägger den som bjuder in till resan också till
-  personen i gruppen, i samma steg. Som reserv lägger kostnadsfliken till de deltagare på resan som saknas
+  personen i gruppen, i samma steg. Som reserv lägger kostnadssidan till de deltagare på resan som saknas
   i gruppen när den öppnas av någon som får lägga till deltagare. Borttagning ur gruppen görs på samma
   sätt, av den som tar bort någon från resan. Inget nytt behövs i CostSplit.
+- 2026-12-21: Kostnaderna får ingen egen flik, eftersom flikraden redan är full med fyra flikar. De nås
+  i stället från en ikonknapp med ett dollartecken i resans sidhuvud, i samma rad som ikonerna för
+  Inköpslista och Redigera (B-137).
