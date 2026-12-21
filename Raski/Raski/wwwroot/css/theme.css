@@ -30,6 +30,16 @@
     --font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
     --header-height: 3.5rem;
     --content-max: 60rem;
+
+    /* Room the fixed bottom navigation (NavMenu) takes at the bottom of the screen. */
+    --tab-bar-space: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+    :root {
+        /* The navigation floats above the content as a pill. */
+        --tab-bar-space: 6rem;
+    }
 }
 
 [data-theme="dark"] {
@@ -178,6 +188,12 @@ main:focus {
 .trip-costs .amount {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+}
+
+/* The CostSplit components' bar for adding and saving expenses sticks above the bottom navigation instead of
+   behind it. Doubled class to beat the package's scoped style, which loads later. */
+.trip-costs .action-bar.action-bar {
+    bottom: var(--tab-bar-space);
 }
 
 /* Surfaces */
