@@ -190,10 +190,25 @@ main:focus {
     white-space: nowrap;
 }
 
-/* The Krona components' bar for adding and saving expenses sticks above the bottom navigation instead of
-   behind it. Doubled class to beat the package's scoped style, which loads later. */
-.trip-costs .action-bar.action-bar {
-    bottom: var(--tab-bar-space);
+/* The Krona components' bar for adding and saving expenses (B-057). On small screens it is fixed at the very
+   bottom on top of the bottom navigation, which is about as tall, instead of stacking above it and taking twice
+   the room; the pages have a back button. On large screens it floats above the navigation pill. Doubled class to
+   beat the package's scoped style, which loads later. */
+@media (max-width: 47.99rem) {
+    .trip-costs .action-bar.action-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 25;
+        margin: 0;
+    }
+}
+
+@media (min-width: 48rem) {
+    .trip-costs .action-bar.action-bar {
+        bottom: var(--tab-bar-space);
+    }
 }
 
 /* Surfaces */

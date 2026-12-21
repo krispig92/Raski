@@ -94,8 +94,10 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
     global admin "Lägg till barnen" i efterhand och "Koppla bort" gruppen från resan (gruppen ligger kvar i
     Krona).
   - Paketets globala `.avatar` nollställs i deltagarpanelen, och `.amount` stylas bara under `.trip-costs`.
-  - Paketets fält med "Utgift" och "Spara" (`.action-bar`) ligger fast längst ner ovanför Raskis bottennavigering.
-    Navigeringens höjd ligger i token `--tab-bar-space`, som sidfoten också använder.
+  - Paketets fält med "Utgift" och "Spara" (`.action-bar`) ligger på mobil fast allra längst ner och täcker
+    Raskis bottennavigering, som är ungefär lika hög, i stället för att läggas ovanpå den och ta dubbelt så mycket
+    plats. På större skärmar svävar det ovanför navigeringen, vars höjd ligger i token `--tab-bar-space` (som
+    sidfoten också använder).
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
