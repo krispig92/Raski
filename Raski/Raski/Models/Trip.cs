@@ -19,11 +19,11 @@ public sealed class Trip
 
     public bool BreakfastOnLastDay { get; set; } = true;
 
-    /// <summary>The CostSplit group that holds the trip's costs (B-057), or null when none is linked.</summary>
-    public string? CostSplitGroupId { get; set; }
+    /// <summary>The Krona group that holds the trip's costs (B-057), or null when none is linked.</summary>
+    public string? KronaGroupId { get; set; }
 
-    /// <summary>Whether the attending children are kept in the CostSplit group along with the participants.</summary>
-    public bool CostSplitIncludesChildren { get; set; }
+    /// <summary>Whether the attending children are kept in the Krona group along with the participants.</summary>
+    public bool KronaIncludesChildren { get; set; }
 
     /// <summary>Set when the trip is soft deleted; such trips are hidden everywhere.</summary>
     public DateTimeOffset? DeletedAt { get; set; }

@@ -1,7 +1,7 @@
 @page "/resor/{TripId}/kostnader/installningar"
 @inject ITripService TripService
 @inject ITripCostService TripCostService
-@inject CostSplitOptions CostSplitOptions
+@inject KronaOptions KronaOptions
 @inject NavigationManager Navigation
 @inject IErrorReportingService ErrorReporting
 
@@ -27,7 +27,7 @@
     {
         <div class="error-banner" role="alert">@loadError</div>
     }
-    else if (trip?.CostSplitGroupId is not { } groupId)
+    else if (trip?.KronaGroupId is not { } groupId)
     {
         <div class="card empty-state stack">
             <p>Resan har ingen grupp för kostnaderna.</p>
@@ -46,17 +46,17 @@
             <p class="muted" role="status">@statusMessage</p>
         }
 
-        <section class="card stack" aria-labelledby="costsplit-title">
-            <h2 id="costsplit-title">Gruppen i CostSplit</h2>
+        <section class="card stack" aria-labelledby="krona-title">
+            <h2 id="krona-title">Gruppen i Krona</h2>
             <p class="muted">
-                Kostnaderna sparas i en grupp i CostSplit. Där kan gruppens ägare också välja vem som får lägga till,
+                Kostnaderna sparas i en grupp i Krona. Där kan gruppens ägare också välja vem som får lägga till,
                 ändra och ta bort deltagare.
             </p>
             <a class="btn btn-secondary align-start"
-               href="@CostSplitOptions.GroupUrl(groupId)"
+               href="@KronaOptions.GroupUrl(groupId)"
                target="_blank"
                rel="noopener">
-                Öppna i CostSplit
+                Öppna i Krona
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M15 3h6v6" />
                     <path d="M10 14 21 3" />
@@ -69,7 +69,7 @@
         {
             <section class="card stack" aria-labelledby="children-title">
                 <h2 id="children-title">Barn</h2>
-                @if (trip.CostSplitIncludesChildren)
+                @if (trip.KronaIncludesChildren)
                 {
                     <p class="muted">Resans barn är med i gruppen: @ChildNames.</p>
                 }
@@ -87,7 +87,7 @@
         {
             <section class="card stack" aria-labelledby="unlink-section-title">
                 <h2 id="unlink-section-title">Koppla bort gruppen</h2>
-                <p class="muted">Gruppen och dess utgifter finns kvar i CostSplit. Resan kan kopplas till en grupp igen senare.</p>
+                <p class="muted">Gruppen och dess utgifter finns kvar i Krona. Resan kan kopplas till en grupp igen senare.</p>
                 <button type="button" class="btn btn-danger align-start" disabled="@isBusy" @onclick="() => confirmUnlink = true">
                     Koppla bort
                 </button>
@@ -101,7 +101,7 @@
     <div class="backdrop">
         <div class="dialog card stack" role="dialog" aria-modal="true" aria-labelledby="unlink-title">
             <h3 id="unlink-title">Koppla bort gruppen från resan?</h3>
-            <p>Gruppen och dess utgifter finns kvar i CostSplit. Resan kan kopplas till en grupp igen senare.</p>
+            <p>Gruppen och dess utgifter finns kvar i Krona. Resan kan kopplas till en grupp igen senare.</p>
             <div class="row-inline">
                 <button type="button" class="btn btn-danger" disabled="@isBusy" @onclick="UnlinkAsync">
                     @(isBusy ? "Kopplar bort…" : "Koppla bort")

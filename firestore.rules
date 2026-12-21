@@ -55,12 +55,12 @@ service cloud.firestore {
 			 == resource.data.get('deletedAt', null);
 	}
 
-	// So is linking the trip to a CostSplit group (B-057).
-	function keepsCostSplit() {
-	  return request.resource.data.get('costSplitGroupId', '')
-			 == resource.data.get('costSplitGroupId', '')
-		  && request.resource.data.get('costSplitIncludesChildren', false)
-			 == resource.data.get('costSplitIncludesChildren', false);
+	// So is linking the trip to a Krona group (B-057).
+	function keepsKrona() {
+	  return request.resource.data.get('kronaGroupId', '')
+			 == resource.data.get('kronaGroupId', '')
+		  && request.resource.data.get('kronaIncludesChildren', false)
+			 == resource.data.get('kronaIncludesChildren', false);
 	}
 
 	// A participant added by email joins by adding only their own uid.
@@ -158,7 +158,7 @@ service cloud.firestore {
 						&& (canManageMembers(tripId)
 							|| (request.resource.data.memberUids == resource.data.memberUids
 								&& keepsDeletedAt()
-								&& keepsCostSplit()
+								&& keepsKrona()
 								&& (keepsPendingEmails() || removesOwnPendingEmail()))))
 					|| joinsFromPendingEmail();
 

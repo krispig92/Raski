@@ -1,6 +1,6 @@
 @page "/resor/{TripId}/kostnader"
-@using CostSplit.Groups.Components
-@using CostSplitGroup = CostSplit.Groups.Models.Group
+@using Krona.Groups.Components
+@using KronaGroup = Krona.Groups.Models.Group
 @inject ITripService TripService
 @inject ITripCostService TripCostService
 @inject IErrorReportingService ErrorReporting
@@ -28,13 +28,13 @@
             <a class="btn btn-secondary" href="">Till resorna</a>
         </div>
     }
-    else if (trip.CostSplitGroupId is not { } groupId)
+    else if (trip.KronaGroupId is not { } groupId)
     {
         <section class="card stack setup" aria-labelledby="costs-title">
             <h1 id="costs-title">Kostnader</h1>
             <p>
                 Skriv in vad ni lägger ut på resan, så räknar Raski ut vem som ska betala vad till vem för att alla ska
-                bli kvitt. Kostnaderna sparas i en grupp i CostSplit, där de också går att se.
+                bli kvitt. Kostnaderna sparas i en grupp i Krona, där de också går att se.
             </p>
 
             @if (!CanManage)
@@ -62,7 +62,7 @@
                     </div>
                     @if (myGroups.Count == 0)
                     {
-                        <span class="muted">Du är inte med i någon grupp i CostSplit än, så en ny grupp skapas.</span>
+                        <span class="muted">Du är inte med i någon grupp i Krona än, så en ny grupp skapas.</span>
                     }
                 </div>
 
@@ -166,7 +166,7 @@
     private bool isBusy;
     private int missingCount;
 
-    private IReadOnlyList<CostSplitGroup> myGroups = [];
+    private IReadOnlyList<KronaGroup> myGroups = [];
     private IReadOnlyList<Child> attendingChildren = [];
     private bool useExisting;
     private string selectedGroupId = "";
@@ -209,7 +209,7 @@
         {
             await LoadChoicesAsync();
 
-            if (trip.CostSplitGroupId is not null)
+            if (trip.KronaGroupId is not null)
             {
                 await SyncParticipantsAsync();
             }
@@ -220,7 +220,7 @@
 
     private async Task LoadChoicesAsync()
     {
-        if (!CanManage || trip is not { CostSplitGroupId: null })
+        if (!CanManage || trip is not { KronaGroupId: null })
         {
             return;
         }
@@ -233,7 +233,7 @@
         catch (Exception ex)
         {
             ErrorReporting.Report(ex);
-            errorMessage = "Kunde inte hämta grupperna i CostSplit.";
+            errorMessage = "Kunde inte hämta grupperna i Krona.";
         }
     }
 

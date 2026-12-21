@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
-using CostSplit.Groups.Services;
+using Krona.Groups.Services;
 using Raski.Models;
 using Raski.Services.Firebase;
 
@@ -188,7 +188,7 @@ public sealed class AuthService(FirebaseInterop interop, IParticipantLinker part
             var joinedPending = await ClaimPendingMembershipsAsync(Current);
             await interop.MarkStartupAsync("inbjudningar");
 
-            await LinkCostSplitParticipantsAsync(Current);
+            await LinkKronaParticipantsAsync(Current);
 
             if ((joinedByInvite || joinedPending) && generation == _signInGeneration)
             {
@@ -204,10 +204,10 @@ public sealed class AuthService(FirebaseInterop interop, IParticipantLinker part
     }
 
     /// <summary>
-    /// Joins the CostSplit groups (B-057) the user was added to by e-mail, e.g. a trip's costs. Failing here must not
+    /// Joins the Krona groups (B-057) the user was added to by e-mail, e.g. a trip's costs. Failing here must not
     /// stop the sign-in, and it is tried again at the next one.
     /// </summary>
-    private async Task LinkCostSplitParticipantsAsync(UserProfile profile)
+    private async Task LinkKronaParticipantsAsync(UserProfile profile)
     {
         try
         {
@@ -215,7 +215,7 @@ public sealed class AuthService(FirebaseInterop interop, IParticipantLinker part
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not JSDisconnectedException)
         {
-            logger.LogWarning(ex, "Kunde inte koppla kontot till deltagare i CostSplit.");
+            logger.LogWarning(ex, "Kunde inte koppla kontot till deltagare i Krona.");
         }
     }
 

@@ -7,7 +7,7 @@ on:
 
 permissions:
   contents: read
-  # CostSplit.Groups is restored from GitHub Packages (B-057).
+  # Krona.Groups is restored from GitHub Packages (B-057).
   packages: read
 
 env:

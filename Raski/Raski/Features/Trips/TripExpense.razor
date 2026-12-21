@@ -1,6 +1,6 @@
 @page "/resor/{TripId}/kostnader/ny-utgift"
 @page "/resor/{TripId}/kostnader/utgifter/{ExpenseId}"
-@using CostSplit.Groups.Components
+@using Krona.Groups.Components
 @inject ITripService TripService
 @inject IErrorReportingService ErrorReporting
 
@@ -58,7 +58,7 @@
 
         try
         {
-            groupId = (await TripService.GetAsync(TripId))?.CostSplitGroupId;
+            groupId = (await TripService.GetAsync(TripId))?.KronaGroupId;
         }
         catch (Exception ex)
         {
