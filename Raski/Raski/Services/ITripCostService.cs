@@ -12,6 +12,9 @@ public interface ITripCostService
     /// <summary>The Krona groups the signed-in user is a member of, to link a trip to.</summary>
     Task<IReadOnlyList<Group>> GetMyGroupsAsync(CancellationToken ct = default);
 
+    /// <summary>The group, or null when it doesn't exist or the signed-in user isn't a member.</summary>
+    Task<Group?> GetGroupAsync(string groupId, CancellationToken ct = default);
+
     /// <summary>The trip's children who join it, from its participants' households.</summary>
     Task<IReadOnlyList<Child>> GetAttendingChildrenAsync(string tripId, CancellationToken ct = default);
 
