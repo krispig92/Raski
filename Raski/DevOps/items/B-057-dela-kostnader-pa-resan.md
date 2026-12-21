@@ -26,7 +26,10 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
       de loggar in, som i CostSplit. Inget mejl skickas. Deltagare utan konto läggs till som deltagare
       utan konto.
 - [ ] När gruppen kopplas, till en ny eller en befintlig grupp, får man frågan om resans barn ska vara
-      med i gruppen. Standardvalet är nej.
+      med i gruppen. Standardvalet är nej. Barnen kan läggas till i gruppen i efterhand.
+- [ ] När resans ägare bjuder in någon till resan läggs personen samtidigt till i gruppen.
+- [ ] När någon som får lägga till deltagare i gruppen öppnar kostnadsfliken läggs de deltagare på resan
+      som saknas i gruppen till.
 - [ ] En deltagare som lämnar eller tas bort från resan tas bort ur gruppen om den inte finns i några
       utgifter eller betalningar, även uppgjorda. Annars ligger den kvar i gruppen.
 - [ ] Resan har en flik för kostnader med utgifter, saldon, uppgörelse och (när CostSplit CS-005 finns)
@@ -36,10 +39,7 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - [ ] UI-texterna i Raski är på svenska och fungerar bra på mobil.
 
 ## Öppna frågor
-- Vem lägger till en deltagare som går med i resan senare, när CostSplits regler bara låter
-  gruppmedlemmar lägga till deltagare? Klarar paketet det med Raskis inloggade användare, eller behövs
-  något i CostSplit?
-- Kan valet om barnen ändras efter att gruppen kopplats?
+- Inga just nu.
 
 ## Tekniska noteringar
 - Raski använder CostSplits paket (CostSplit CS-020 och CS-021) med modeller, tjänster och
@@ -85,4 +85,10 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   ut för en deltagare som inte är medlem i gruppen faller bort.
 - 2026-12-21: En deltagare som lämnar eller tas bort från resan tas bort ur gruppen om den inte finns i
   några utgifter eller betalningar (även uppgjorda). Annars ligger den kvar.
-- 2026-12-21: Frågan om barnen ställs även när resan kopplas till en befintlig grupp.
+- 2026-12-21: Frågan om barnen ställs även när resan kopplas till en befintlig grupp, och barnen kan
+  läggas till i gruppen i efterhand.
+- 2026-12-21: Raski skriver i CostSplit som den inloggade användaren, och bara gruppens medlemmar med rätt
+  att lägga till deltagare kan lägga till nya. Därför lägger den som bjuder in till resan också till
+  personen i gruppen, i samma steg. Som reserv lägger kostnadsfliken till de deltagare på resan som saknas
+  i gruppen när den öppnas av någon som får lägga till deltagare. Borttagning ur gruppen görs på samma
+  sätt, av den som tar bort någon från resan. Inget nytt behövs i CostSplit.
