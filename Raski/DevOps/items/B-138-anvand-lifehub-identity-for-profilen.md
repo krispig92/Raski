@@ -1,0 +1,58 @@
+# B-138: Använd LifeHub.Identity för profilen
+
+- **Status:** Idé
+- **Typ:** Utveckling
+- **Prioritet:** –
+- **Skapad:** 2026-12-22
+
+## Beskrivning
+Raski ska använda paketet `LifeHub.Identity` (LifeHub L-001), så att användarens gemensamma profil i
+databasen `lifehub` finns och Swish-numret kan anges oavsett om man börjar i Raski eller Krona. Raski
+anropar `EnsureAsync` vid inloggning, och sidan Min profil (`/profil`) får ett fält för Swish-nummer som
+sparas i profilen i `lifehub`.
+
+Användarna flyttas inte. Kontona ligger redan i Firebase Auth med samma användar-ID i alla appar, och
+inget kopieras från Raski: profilen skapas eller kompletteras vid inloggning (LifeHub L-001, beslut
+2026-12-21). Raskis egna fält, som allergier, telefon, tema och `isGlobalAdmin`, stannar i `users/{uid}`
+i `(default)`.
+
+## User story
+Som användare av både Raski och Krona vill jag ange mitt Swish-nummer en gång så att det fungerar i
+båda apparna.
+
+## Acceptanskriterier
+- [ ] Raski refererar `LifeHub.Identity` `0.1.0` eller senare och registrerar det med `AddLifeHubIdentity()`.
+- [ ] Profilen i `lifehub` skapas eller kompletteras vid varje inloggning med `EnsureAsync`, i bakgrunden
+      och utan att inloggningen väntar eller misslyckas om `lifehub` inte svarar. Inget som användaren själv
+      har ändrat skrivs över.
+- [ ] Min profil har ett fält för Swish-nummer som läses från och sparas i `profiles/{uid}` i `lifehub`.
+      Numret kontrolleras på samma sätt som i Krona innan det sparas.
+- [ ] Ett nummer som anges i Raski syns i Krona, och tvärtom.
+- [ ] Raskis data i `(default)` är oförändrad.
+
+## Öppna frågor
+- Ska namnet läsas från `lifehub` i stället för från Raskis `users/{uid}`, så att användaren har ett namn i
+  alla appar? Raski låter i dag inte användaren ändra namnet på Min profil, men Krona gör det. Då behöver
+  deltagarlistorna läsa namnen med `GetManyAsync`.
+- Ska telefonnumret på Min profil erbjudas som förslag till Swish-numret? Det fylls inte i automatiskt,
+  eftersom inget kopieras från Raski (L-001).
+
+## Tekniska noteringar
+- **Paketet:** privat i GitHub Packages på `krispig92`. `nuget.config` behöver källan
+  `https://nuget.pkg.github.com/krispig92/index.json` med `packageSourceMapping` (`LifeHub.*` därifrån,
+  allt annat från nuget.org) och en token. Deploy-workflows behöver `packages: read` och token. B-057 gör
+  samma sak för `CostSplit.*`. Det objekt som görs först sätter upp källan och det andra lägger bara till
+  sin mappning. Krona har gjort samma sak med `KRISPIG92_PACKAGES_TOKEN` (Krona CS-005).
+- **Användning:** README i paketet, `src/LifeHub.Identity/README.md` i LifeHub-repot. `IProfileService`
+  har `GetAsync`, `GetManyAsync`, `EnsureAsync` och sparmetoder för den publika och den privata delen.
+  JS-modulen öppnar `lifehub` i Raskis Firebase-app, så ingen ny konfiguration behövs.
+- **Inloggning:** anropet läggs i `AuthService.CompleteSignInAsync`, efter att Raskis egen profil är
+  laddad, på samma sätt som `FirebaseAuthService` i Krona.
+- **Min profil:** `Features/Profile/Profile.razor`, bredvid formuläret för telefonnummer.
+- **Regler:** inga ändringar i Raskis `firestore.rules`. Reglerna för `lifehub` kommer från LifeHub-repot
+  och är i prod (D-017).
+- **Relaterat:** LifeHub L-001 (klar), LifeHub L-015 (Raskis hushåll flyttar till `lifehub` senare), B-057
+  (Kronas grupper i Raski).
+
+## Beslut
+- 2026-12-22: Typen är Utveckling, bekräftat av användaren.
