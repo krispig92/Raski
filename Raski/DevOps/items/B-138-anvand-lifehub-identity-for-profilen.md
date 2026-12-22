@@ -21,7 +21,7 @@ Som användare av både Raski och Krona vill jag ange mitt Swish-nummer en gång
 båda apparna.
 
 ## Acceptanskriterier
-- [ ] Raski refererar `LifeHub.Identity` `0.1.0` eller senare och registrerar det med `AddLifeHubIdentity()`.
+- [ ] Raski refererar `LifeHub.Identity` `0.2.0` eller senare (LifeHub L-016) och registrerar det med `AddLifeHubIdentity()`.
 - [ ] Profilen i `lifehub` skapas eller kompletteras vid varje inloggning med `EnsureAsync`, i bakgrunden
       och utan att inloggningen väntar eller misslyckas om `lifehub` inte svarar. Inget som användaren själv
       har ändrat skrivs över.
@@ -55,7 +55,10 @@ båda apparna.
   B-138 och därför saknar profil i `lifehub`.
 - **Regler:** inga ändringar i Raskis `firestore.rules`. Reglerna för `lifehub` kommer från LifeHub-repot
   och är i prod (D-017).
-- **Relaterat:** LifeHub L-001 (klar), LifeHub L-015 (Raskis hushåll flyttar till `lifehub` senare), B-057
+- **Namnet i `lifehub`** följer Google-inloggningen vid varje inloggning från och med paketet `0.2.0`
+  (LifeHub L-016), som Raskis eget `DisplayName` redan gör. Skicka Google-namnet till `EnsureAsync`, inte
+  Raskis reserv med e-posten, eftersom namnet i `lifehub` är publikt (D-017).
+- **Relaterat:** LifeHub L-001 (klar), LifeHub L-016 (krävs), LifeHub L-015 (Raskis hushåll flyttar till `lifehub` senare), B-057
   (Kronas grupper i Raski).
 
 ## Beslut
