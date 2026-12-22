@@ -32,8 +32,7 @@ båda apparna.
 - [ ] Ett nummer som anges i Raski syns i Krona, och tvärtom.
 - [ ] Namnet läses från `profiles/{uid}` i `lifehub` överallt där Raski visar en användare, till exempel i
       deltagarlistorna. Saknar användaren profil i `lifehub` visas namnet från Raskis `users/{uid}`.
-- [ ] Min profil låter användaren ändra sitt namn, som i Krona. Det sparas i `lifehub` och syns i båda
-      apparna.
+- [ ] Namnet går inte att ändra på Min profil. Det kommer från inloggningen (Krona KR-028).
 - [ ] Raskis data i `(default)` är oförändrad.
 
 ## Öppna frågor
@@ -65,3 +64,5 @@ båda apparna.
   användaren.
 - 2026-12-22: Telefonnumret erbjuds som förslag till Swish-numret men fylls inte i automatiskt, eftersom
   inget kopieras från Raski (LifeHub L-001). Bekräftat av användaren.
+- 2026-12-22: Användaren ska inte kunna ändra sitt namn i någon app. Att det går i Krona är en bugg (Krona
+  KR-028). Bekräftat av användaren.
