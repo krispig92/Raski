@@ -27,15 +27,17 @@ båda apparna.
       har ändrat skrivs över.
 - [ ] Min profil har ett fält för Swish-nummer som läses från och sparas i `profiles/{uid}` i `lifehub`.
       Numret kontrolleras på samma sätt som i Krona innan det sparas.
+- [ ] Är Swish-numret tomt och telefonnumret ifyllt, erbjuder Min profil telefonnumret som förslag. Det
+      sparas bara om användaren väljer det.
 - [ ] Ett nummer som anges i Raski syns i Krona, och tvärtom.
+- [ ] Namnet läses från `profiles/{uid}` i `lifehub` överallt där Raski visar en användare, till exempel i
+      deltagarlistorna. Saknar användaren profil i `lifehub` visas namnet från Raskis `users/{uid}`.
+- [ ] Min profil låter användaren ändra sitt namn, som i Krona. Det sparas i `lifehub` och syns i båda
+      apparna.
 - [ ] Raskis data i `(default)` är oförändrad.
 
 ## Öppna frågor
-- Ska namnet läsas från `lifehub` i stället för från Raskis `users/{uid}`, så att användaren har ett namn i
-  alla appar? Raski låter i dag inte användaren ändra namnet på Min profil, men Krona gör det. Då behöver
-  deltagarlistorna läsa namnen med `GetManyAsync`.
-- Ska telefonnumret på Min profil erbjudas som förslag till Swish-numret? Det fylls inte i automatiskt,
-  eftersom inget kopieras från Raski (L-001).
+- Inga.
 
 ## Tekniska noteringar
 - **Paketet:** privat i GitHub Packages på `krispig92`. `nuget.config` behöver källan
@@ -49,6 +51,9 @@ båda apparna.
 - **Inloggning:** anropet läggs i `AuthService.CompleteSignInAsync`, efter att Raskis egen profil är
   laddad, på samma sätt som `FirebaseAuthService` i Krona.
 - **Min profil:** `Features/Profile/Profile.razor`, bredvid formuläret för telefonnummer.
+- **Namnen:** listor med flera användare läser namnen med `GetManyAsync`, som läser parallellt och cachar.
+  `DisplayName` i Raskis `users/{uid}` ligger kvar som reserv för användare som inte har loggat in sedan
+  B-138 och därför saknar profil i `lifehub`.
 - **Regler:** inga ändringar i Raskis `firestore.rules`. Reglerna för `lifehub` kommer från LifeHub-repot
   och är i prod (D-017).
 - **Relaterat:** LifeHub L-001 (klar), LifeHub L-015 (Raskis hushåll flyttar till `lifehub` senare), B-057
@@ -56,3 +61,7 @@ båda apparna.
 
 ## Beslut
 - 2026-12-22: Typen är Utveckling, bekräftat av användaren.
+- 2026-12-22: Namnet läses från `lifehub`, så att användaren har ett namn i alla appar. Bekräftat av
+  användaren.
+- 2026-12-22: Telefonnumret erbjuds som förslag till Swish-numret men fylls inte i automatiskt, eftersom
+  inget kopieras från Raski (LifeHub L-001). Bekräftat av användaren.
