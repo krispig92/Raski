@@ -28,7 +28,7 @@ Det som står här går före motsvarande Copilot-/VS-regler ovan.
 - **Release ("dags för release"):** börja alltid med en sammanfattning och vänta på att
   användaren godkänner den innan något görs i git. Sammanfattningen visar version och
   höjning, vilka objekt som ingår per typ och vilka `Utveckling`-objekt som följer med utan
-  release notes. Den visar också hela den föreslagna posten i `release-notes.json`
+  release notes. Den visar också vilka objekt som sätts till Klar vid releasen (LifeHub D-019) och hela den föreslagna posten i `release-notes.json`
   (`highlights` och `notes`) ordagrant. Skapa release-branchen, merga till `main` och tagga först
   efter godkännandet, med användarens ändringar av texten. Gör releasen i en egen worktree,
   `.claude/worktrees/release-vX.Y.Z`, eftersom huvudmappen står på `develop`.
