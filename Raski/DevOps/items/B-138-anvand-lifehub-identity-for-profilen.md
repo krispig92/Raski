@@ -29,6 +29,12 @@ båda apparna.
       Numret kontrolleras på samma sätt som i Krona innan det sparas.
 - [ ] Är Swish-numret tomt och telefonnumret ifyllt, erbjuder Min profil telefonnumret som förslag. Det
       sparas bara om användaren väljer det.
+- [ ] Raski frågar också självmant, så att användaren inte behöver hitta förslaget på Min profil:
+  - I introduktionen för nya användare (`Features/Onboarding/Onboarding.razor`) går det att välja att
+    telefonnumret i steget "Ditt telefonnummer" också ska vara Swish-numret.
+  - En användare som har telefonnummer men inget Swish-nummer får en gång frågan "Vill du använda
+    070-… som Swish-nummer?", med Ja, Ange ett annat (till Min profil) och Nej tack. Frågan visas inte
+    igen efter ett svar.
 - [ ] Ett nummer som anges i Raski syns i Krona, och tvärtom.
 - [ ] Namnet läses från `profiles/{uid}` i `lifehub` överallt där Raski visar en användare, till exempel i
       deltagarlistorna. Saknar användaren profil i `lifehub` visas namnet från Raskis `users/{uid}`.
@@ -36,7 +42,12 @@ båda apparna.
 - [ ] Raskis data i `(default)` är oförändrad.
 
 ## Öppna frågor
-- Inga.
+- Var visas frågan för befintliga användare: efter inloggningen, på startsidan eller på resans
+  kostnadsflik (B-057), där Swish används?
+- Var sparas att användaren har svarat: i Raskis `users/{uid}` (följer med mellan enheter) eller i
+  `localStorage` (enklare, men frågan kommer igen på en ny enhet)?
+- Ska valet i introduktionen vara förvalt? Beslutet 2026-12-22 säger att numret bara sparas om användaren
+  väljer det, vilket talar för att det inte är förvalt.
 
 ## Tekniska noteringar
 - **Paketet:** privat i GitHub Packages på `krispig92`. `nuget.config` behöver källan
@@ -58,7 +69,11 @@ båda apparna.
 - **Namnet i `lifehub`** följer Google-inloggningen vid varje inloggning från och med paketet `0.2.0`
   (LifeHub L-016), som Raskis eget `DisplayName` redan gör. Skicka Google-namnet till `EnsureAsync`, inte
   Raskis reserv med e-posten, eftersom namnet i `lifehub` är publikt (D-017).
-- **Relaterat:** LifeHub L-001 (klar), LifeHub L-016 (krävs), LifeHub L-015 (Raskis hushåll flyttar till `lifehub` senare), B-057
+- **Frågan om Swish-numret** sparar numret i `profiles/{uid}` i `lifehub` som det skrevs, efter samma kontroll
+  som på Min profil (`SwishLink.NormalizeNumber` i `Krona.Groups`, eller samma regel om paketet inte finns
+  ännu). Är telefonnumret inget giltigt Swish-nummer ställs frågan inte.
+- **Relaterat:** Krona KR-029 (Krona förklarar i Gör upp när mottagaren saknar Swish-nummer),
+  LifeHub L-001 (klar), LifeHub L-016 (krävs), LifeHub L-015 (Raskis hushåll flyttar till `lifehub` senare), B-057
   (Kronas grupper i Raski).
 
 ## Beslut
@@ -69,3 +84,6 @@ båda apparna.
   inget kopieras från Raski (LifeHub L-001). Bekräftat av användaren.
 - 2026-12-22: Användaren ska inte kunna ändra sitt namn i någon app. Att det går i Krona är en bugg (Krona
   KR-028). Bekräftat av användaren.
+- 2026-12-25: Raski frågar självmant om telefonnumret ska användas som Swish-nummer, i introduktionen och en
+  gång för befintliga användare, och inte bara som förslag på Min profil. Numret sparas fortfarande bara om
+  användaren väljer det. Bekräftat av användaren.
