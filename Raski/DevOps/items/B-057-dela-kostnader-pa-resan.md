@@ -43,6 +43,21 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - [ ] UI-texterna i Raski är på svenska och fungerar bra på mobil.
 - [ ] "Markera betald" frågar i en modal om man är säker, och man kan ångra betalningar man själv är med i.
       Görs i Krona-paketet (Kronas CS-004 och KR-023), med i `0.2.0-rc.57`.
+- [ ] Om Raski™ (`/about`) har ett avsnitt "Så räknas skulderna ut" med Kronas förenklade förklaring och en länk
+      till en egen sida, `/about/skulder`, med den detaljerade förklaringen och räkneexemplet. Sidan har en väg
+      tillbaka till Om Raski™. Texterna kommer från Krona-paketet (Krona KR-032) och skrivs inte om i Raski.
+- [ ] Alla användare får en gång, första gången de öppnar Raski inloggade efter releasen, ett steg i introduktionen
+      som berättar om kostnaderna och Krona och frågar om telefonnumret också ska användas till Swish:
+  - Befintliga användare ser bara de steg som är nya för dem, inte hela introduktionen. Nya användare får
+    steget direkt efter "Ditt telefonnummer".
+  - Med telefonnummer: "Ja, använd numret", "Ange ett annat" och "Nej tack". Inget är förvalt.
+  - Utan telefonnummer, eller om det inte är ett giltigt Swish-nummer: ett tomt fält för Swish-nummer och
+    "Nej tack".
+  - Har användaren redan ett Swish-nummer (angivet i Krona) visas nyheten med det numret, utan fråga.
+  - Steget visas inte igen efter ett svar, inte heller på en annan enhet. Numret sparas bara om användaren
+    väljer det, och går att ändra på Min profil (B-138).
+  - Går det inte att spara numret visas ett fel, och användaren kan ändå gå vidare.
+- [ ] Den som ska betala ser "Betala med Swish" i Raski när mottagaren har ett Swish-nummer.
 
 ## Öppna frågor
 - Ska Översikt också visa ett kort med ens eget saldo (t.ex. "Du är skyldig 230 kr →") som leder till
@@ -104,6 +119,25 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
     Raskis bottennavigering, som är ungefär lika hög, i stället för att läggas ovanpå den och ta dubbelt så mycket
     plats. På större skärmar svävar det ovanför navigeringen, vars höjd ligger i token `--tab-bar-space` (som
     sidfoten också använder).
+- **Så räknas skulderna ut:** `DebtCalculationSummary` (med `DetailsHref="about/skulder"`) och
+  `DebtCalculationDetails` i `Krona.Groups` från `0.2.1`. `KronaGroupsVersion` höjs därför till minst `0.2.1`, och
+  det är den stabila `0.2.1`, inte `0.2.0`, som behövs före release till produktion. `.amount` stylas i dag bara under
+  `.trip-costs` i `theme.css` och måste gälla även på de här sidorna. Lägg till routen i `CLAUDE.md`.
+- **Frågan om Swish-numret:**
+  - Förslag på text: rubriken "Dela kostnader på resan" och "Nu kan ni lägga in era utlägg i Raski och se vem
+    som ska betala vad till vem. Det sköts av vår app Krona. Vill du att de andra ska kunna swisha dig på
+    070-123 45 67?"
+  - Höj `UserProfile.CurrentOnboardingVersion` från 2 till 3. `AuthGuard` skickar då alla till `/on-boarding`, och
+    svaret sparas som `onboardingVersion` i `users/{uid}`. `Onboarding.razor` går i dag alltid till hushållssteget
+    för befintliga användare och måste i stället välja steg efter användarens version: version 1 får hushåll och
+    Swish, version 2 bara Swish. "Nej tack" räknas som ett svar.
+  - Numret sparas med `IProfileService.SaveSwishNumberAsync` i `LifeHub.Identity`, som kräver att `EnsureAsync` har
+    körts. **B-138 måste därför göras före eller samtidigt och släppas i samma version.** Numret kontrolleras
+    med `SwishLink.NormalizeNumber` i `Krona.Groups`.
+  - Swish-knappen kräver att Raski registrerar en egen `ISwishNumberProvider` som läser numren med
+    `IProfileService.GetManyAsync`, och ger `GroupDetail` en `ProfileHref` till Min profil. Inget av det finns än.
+  - B-138 har också kriterier och öppna frågor om samma fråga (2026-12-25). De ersätts av kriterierna här och
+    tas bort ur B-138 när branchen har fått in `develop`.
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
@@ -140,3 +174,8 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - 2026-12-21: Kostnaderna får ingen egen flik, eftersom flikraden redan är full med fyra flikar. De nås
   i stället från en ikonknapp med ett dollartecken i resans sidhuvud, i samma rad som ikonerna för
   Inköpslista och Redigera (B-137).
+- 2026-12-26: Förklaringen av hur skulderna räknas ut (Krona KR-032) ska finnas i Raski också. Den görs här och
+  inte som ett eget objekt, eftersom kostnaderna inte är släppta än.
+- 2026-12-26: Alla användare får frågan om telefonnumret också ska användas till Swish i introduktionen, första
+  gången de öppnar Raski efter releasen. Den görs här i stället för i B-138, så att den släpps tillsammans med
+  kostnaderna.
