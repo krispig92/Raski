@@ -36,6 +36,7 @@
                 Skriv in vad ni lägger ut på resan, så räknar Raski ut vem som ska betala vad till vem för att alla ska
                 bli kvitt. Kostnaderna sparas i en grupp i Krona, där de också går att se.
             </p>
+            <a href="@ExplanationHref">Så räknas skulderna ut</a>
 
             @if (!CanManage)
             {
@@ -142,12 +143,22 @@
             <div class="error-banner" role="alert">@errorMessage</div>
         }
 
-        <GroupDetail GroupId="@groupId"
-                     BackHref="@TripHref"
-                     BackText="Till resan"
-                     SettingsHref="@($"resor/{TripId}/kostnader/installningar")"
-                     NewExpenseHref="@($"resor/{TripId}/kostnader/ny-utgift")"
-                     ExpenseHref="@(expenseId => $"resor/{TripId}/kostnader/utgifter/{expenseId}")" />
+        <div class="group-view">
+            @if (groupShown)
+            {
+                <a class="btn btn-icon explain-link" href="@ExplanationHref" aria-label="Så räknas skulderna ut" title="Så räknas skulderna ut">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+                </a>
+            }
+            <GroupDetail GroupId="@groupId"
+                         BackHref="@TripHref"
+                         BackText="Till resan"
+                         SettingsHref="@($"resor/{TripId}/kostnader/installningar")"
+                         NewExpenseHref="@($"resor/{TripId}/kostnader/ny-utgift")"
+                         ExpenseHref="@(expenseId => $"resor/{TripId}/kostnader/utgifter/{expenseId}")"
+                         ProfileHref="@($"profil?fran={Uri.EscapeDataString(CostsHref)}")"
+                         OnLoaded="group => groupShown = group is not null" />
+        </div>
     }
 </div>
 
@@ -172,6 +183,13 @@
     private string selectedGroupId = "";
     private bool includeChildren;
 
+    // The link sits in the group's header, so it is only shown when there is one.
+    private bool groupShown;
+
+    private string CostsHref => $"resor/{TripId}/kostnader";
+
+    private string ExplanationHref => $"about/skulder?fran={Uri.EscapeDataString(CostsHref)}";
+
     private string TripHref => $"resor/{TripId}";
 
     // The same people who manage the trip's participants (firestore.rules: canManageMembers).
@@ -190,6 +208,7 @@
         }
 
         loadedTripId = TripId;
+        groupShown = false;
         isLoading = true;
         loadError = null;
 

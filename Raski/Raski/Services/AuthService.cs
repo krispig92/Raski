@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using Krona.Groups.Services;
+using LifeHub.Identity.Services;
 using Raski.Models;
 using Raski.Services.Firebase;
 
@@ -9,8 +10,11 @@ namespace Raski.Services;
 
 // The error reporting service depends on this one, so background failures are logged instead;
 // ErrorReportingLoggerProvider forwards them to /admin/fel.
-public sealed class AuthService(FirebaseInterop interop, IParticipantLinker participantLinker, ILogger<AuthService> logger)
-    : IAuthService, IAsyncDisposable
+public sealed class AuthService(
+    FirebaseInterop interop,
+    IParticipantLinker participantLinker,
+    IProfileService sharedProfiles,
+    ILogger<AuthService> logger) : IAuthService, IAsyncDisposable
 {
     private DotNetObjectReference<AuthService>? _selfRef;
     private string? _listenerHandle;
@@ -184,6 +188,8 @@ public sealed class AuthService(FirebaseInterop interop, IParticipantLinker part
                 return;
             }
 
+            await EnsureSharedProfileAsync(user);
+
             var joinedByInvite = await ClaimInviteAsync(Current);
             var joinedPending = await ClaimPendingMembershipsAsync(Current);
             await interop.MarkStartupAsync("inbjudningar");
@@ -200,6 +206,23 @@ public sealed class AuthService(FirebaseInterop interop, IParticipantLinker part
         catch (Exception ex) when (ex is not OperationCanceledException and not JSDisconnectedException)
         {
             logger.LogError(ex, "Kunde inte slutföra inloggningen i bakgrunden.");
+        }
+    }
+
+    /// <summary>
+    /// Creates the profile shared with the other LifeHub apps (B-138) or brings it up to date with the sign-in.
+    /// Failing here must not stop the sign-in, and it is tried again at the next one.
+    /// </summary>
+    private async Task EnsureSharedProfileAsync(FirebaseUser user)
+    {
+        try
+        {
+            // The sign-in's own name, never the e-mail the name falls back to in Raski, since it is public.
+            await sharedProfiles.EnsureAsync(user.Uid, user.DisplayName, user.Email);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not JSDisconnectedException)
+        {
+            logger.LogWarning(ex, "Kunde inte uppdatera den gemensamma profilen.");
         }
     }
 

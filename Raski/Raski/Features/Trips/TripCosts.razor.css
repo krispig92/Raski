@@ -11,3 +11,22 @@
 .back-link {
     align-self: flex-start;
 }
+
+/* Krona's GroupDetail has no place for an extra button, so the link is laid over the end of its header, next to
+   the settings button, which makes room for it. */
+.group-view {
+    position: relative;
+}
+
+.group-view ::deep .group-header {
+    align-items: flex-start;
+    padding-right: 2.75rem;
+}
+
+.explain-link {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    border-color: transparent;
+}

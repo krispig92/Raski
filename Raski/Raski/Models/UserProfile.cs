@@ -27,8 +27,13 @@ public sealed class UserProfile
     /// </summary>
     public int OnboardingVersion { get; set; } = CurrentOnboardingVersion;
 
-    /// <summary>2: partner and children (B-047).</summary>
-    public const int CurrentOnboardingVersion = 2;
+    /// <summary>The revision that added partner and children (B-047).</summary>
+    public const int HouseholdOnboardingVersion = 2;
+
+    /// <summary>The revision that added trip costs and the Swish number (B-057).</summary>
+    public const int SwishOnboardingVersion = 3;
+
+    public const int CurrentOnboardingVersion = SwishOnboardingVersion;
 
     /// <summary>Not persisted: from the sign-in. Only a verified e-mail may claim a Krona participant (B-057).</summary>
     public bool EmailVerified { get; set; }
