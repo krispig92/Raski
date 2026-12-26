@@ -1,0 +1,34 @@
+@page "/about/skulder"
+@using Krona.Groups.Components
+
+@* Krona's explanation of how the trip costs are worked out (B-057), open to everyone like the About page. *@
+
+<PageTitle>Så räknas skulderna ut – Raski™</PageTitle>
+
+<div class="debt-calculation stack">
+    <div class="heading">
+        <a class="btn btn-icon" href="@(ReturnTo ?? "about")" aria-label="@(ReturnTo is null ? "Tillbaka till Om Raski" : "Tillbaka till kostnaderna")">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </a>
+        <h1 tabindex="-1">Så räknas skulderna ut</h1>
+    </div>
+
+    @if (ReturnTo is not null)
+    {
+        @* Those who come from the About page have just read the short version there. *@
+        <section class="card stack" aria-labelledby="debt-summary-title">
+            <h2 id="debt-summary-title">I korthet</h2>
+            <DebtCalculationSummary />
+        </section>
+    }
+
+    <DebtCalculationDetails />
+</div>
+
+@code {
+    /// <summary>Where to go back to when a trip's costs linked here.</summary>
+    [SupplyParameterFromQuery(Name = "fran")]
+    public string? From { get; set; }
+
+    private string? ReturnTo => LocalAddress.OrNull(From);
+}

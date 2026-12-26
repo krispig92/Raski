@@ -1,4 +1,5 @@
 @page "/about"
+@using Krona.Groups.Components
 @inject IReleaseNotesService ReleaseNotesService
 @inject IFeatureRequestService FeatureRequestService
 @inject IAuthService AuthService
@@ -18,6 +19,11 @@
             <p>@section.Text</p>
         }
         <p class="muted">Version <strong>@AppVersion</strong></p>
+    </section>
+
+    <section class="card stack" aria-labelledby="about-debts">
+        <h2 id="about-debts">Så räknas skulderna ut</h2>
+        <DebtCalculationSummary DetailsHref="about/skulder" />
     </section>
 
     <section class="card stack" aria-labelledby="about-release-notes">
