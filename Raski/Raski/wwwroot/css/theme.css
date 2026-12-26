@@ -184,8 +184,9 @@ main:focus {
     flex: 1 1 auto;
 }
 
-/* Amounts in the Krona components (B-057). Only under .trip-costs, since .amount means other things here. */
-.trip-costs .amount {
+/* Amounts in the Krona components (B-057). Only on their pages, since .amount means other things here. */
+.trip-costs .amount,
+.debt-calculation .amount {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }

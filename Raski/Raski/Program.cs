@@ -1,4 +1,5 @@
 using Krona.Groups;
+using LifeHub.Identity;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Raski;
@@ -24,6 +25,11 @@ builder.Services.AddSingleton(kronaOptions);
 // Qualified: Krona.Groups.Services also has an IActivityService, like Raski.Services.
 builder.Services.AddSingleton<Krona.Groups.Services.ICurrentUser, KronaCurrentUser>();
 builder.Services.AddKronaGroups(options => options.DatabaseId = kronaOptions.DatabaseId);
+builder.Services.AddSingleton<Krona.Groups.Services.ISwishNumberProvider, ProfileSwishNumberProvider>();
+
+// The profile shared with the other LifeHub apps (B-138), in the same Firebase project.
+builder.Services.AddLifeHubIdentity();
+builder.Services.AddSingleton<ISwishNumberService, SwishNumberService>();
 
 builder.Services.AddSingleton<FirebaseInterop>();
 builder.Services.AddSingleton<IAuthService, AuthService>();

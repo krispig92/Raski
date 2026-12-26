@@ -106,7 +106,7 @@
     private bool IsPublicPage() =>
         Navigation.ToBaseRelativePath(Navigation.Uri)
             .Split('?', '#')[0]
-            .Equals("about", StringComparison.OrdinalIgnoreCase);
+            .ToLowerInvariant() is "about" or "about/skulder";
 
     private void ToggleMenu() => menuOpen = !menuOpen;
 

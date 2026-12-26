@@ -46,6 +46,8 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - [ ] Om Raski™ (`/about`) har ett avsnitt "Så räknas skulderna ut" med Kronas förenklade förklaring och en länk
       till en egen sida, `/about/skulder`, med den detaljerade förklaringen och räkneexemplet. Sidan har en väg
       tillbaka till Om Raski™. Texterna kommer från Krona-paketet (Krona KR-032) och skrivs inte om i Raski.
+- [ ] Samma förklaring nås från resans kostnader med en i-ikon bredvid kugghjulet. Därifrån leder tillbakaknappen
+      till kostnaderna.
 - [ ] Alla användare får en gång, första gången de öppnar Raski inloggade efter releasen, ett steg i introduktionen
       som berättar om kostnaderna och Krona och frågar om telefonnumret också ska användas till Swish:
   - Befintliga användare ser bara de steg som är nya för dem, inte hela introduktionen. Nya användare får
@@ -132,12 +134,14 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
     för befintliga användare och måste i stället välja steg efter användarens version: version 1 får hushåll och
     Swish, version 2 bara Swish. "Nej tack" räknas som ett svar.
   - Numret sparas med `IProfileService.SaveSwishNumberAsync` i `LifeHub.Identity`, som kräver att `EnsureAsync` har
-    körts. **B-138 måste därför göras före eller samtidigt och släppas i samma version.** Numret kontrolleras
+    körts. Den delen av B-138 är därför gjord i den här branchen. Numret kontrolleras
     med `SwishLink.NormalizeNumber` i `Krona.Groups`.
   - Swish-knappen kräver att Raski registrerar en egen `ISwishNumberProvider` som läser numren med
-    `IProfileService.GetManyAsync`, och ger `GroupDetail` en `ProfileHref` till Min profil. Inget av det finns än.
-  - B-138 har också kriterier och öppna frågor om samma fråga (2026-12-25). De ersätts av kriterierna här och
-    tas bort ur B-138 när branchen har fått in `develop`.
+    `IProfileService.GetManyAsync`, och ger `GroupDetail` en `ProfileHref` till Min profil.
+- **Genomförande (2026-12-26):** paketen är låsta till de stabila `Krona.Groups` `0.2.1` och `LifeHub.Identity`
+  `0.2.0`, så versionskravet för produktion är uppfyllt. `krispig92/Raski` måste ha läsrätt till båda paketen i GitHub
+  Packages. Kronas `GroupDetail` har ingen plats för en egen knapp, så i-ikonen läggs ovanpå slutet av gruppens
+  sidhuvud från Raski (`TripCosts.razor.css`). Swish-steget är steg 2 i `Onboarding.razor`.
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
@@ -179,3 +183,4 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - 2026-12-26: Alla användare får frågan om telefonnumret också ska användas till Swish i introduktionen, första
   gången de öppnar Raski efter releasen. Den görs här i stället för i B-138, så att den släpps tillsammans med
   kostnaderna.
+- 2026-12-26: Förklaringen ska också nås från resans kostnader, med en i-ikon bredvid kugghjulet.

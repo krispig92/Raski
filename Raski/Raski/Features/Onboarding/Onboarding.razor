@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject IAuthService AuthService
 @inject IUserService UserService
+@inject ISwishNumberService SwishNumberService
 @inject IAllergyService AllergyService
 @inject NavigationManager Navigation
 @inject IErrorReportingService ErrorReporting
@@ -139,9 +140,93 @@
                     </form>
                 </section>
             }
-            else if (step == 2)
+            else if (step == SwishStep)
             {
+                var canUsePhone = SwishNumberService.IsValid(AuthService.Current?.Phone);
                 <section class="card-3d" @key="@("step-2")">
+                    <div class="hero-emoji wobble" aria-hidden="true">💸</div>
+                    <h1 class="shimmer">Dela kostnader på resan</h1>
+                    <p class="lead">Nu kan ni lägga in era utlägg i Raski och se vem som ska betala vad till vem. Det sköts av vår app Krona.</p>
+
+                    @if (errorMessage is not null)
+                    {
+                        <div class="error-banner shake" role="alert">@errorMessage</div>
+                    }
+
+                    @if (!swishLoaded)
+                    {
+                        <p class="lead" role="status">Laddar…</p>
+                    }
+                    else if (savedSwishNumber is not null)
+                    {
+                        <p class="lead">De andra kan swisha dig på <strong class="number">@savedSwishNumber</strong>. Du kan ändra numret under din profil.</p>
+                        <div class="actions">
+                            @if (!catchUp)
+                            {
+                                <button type="button" class="btn btn-secondary" @onclick="Back" disabled="@isSaving">Tillbaka</button>
+                            }
+                            <button type="button" class="btn btn-primary mega" @onclick="SwishDoneAsync" disabled="@isSaving">
+                                @(catchUp ? "Okej" : "Nästa") <span class="arrow" aria-hidden="true">✨</span>
+                            </button>
+                        </div>
+                    }
+                    else if (canUsePhone && !enterOtherSwish)
+                    {
+                        <p class="lead">Vill du att de andra ska kunna swisha dig på <strong class="number">@AuthService.Current?.Phone</strong>?</p>
+                        <div class="actions">
+                            <button type="button" class="btn btn-primary mega" @onclick="@(() => SaveSwishAsync(AuthService.Current?.Phone ?? ""))" disabled="@isSaving">
+                                Ja, använd numret
+                            </button>
+                        </div>
+                        <div class="actions">
+                            <button type="button" class="btn btn-secondary" @onclick="ShowOtherSwish" disabled="@isSaving">Ange ett annat</button>
+                            <button type="button" class="btn btn-secondary" @onclick="SwishDoneAsync" disabled="@isSaving">
+                                @(swishSaveFailed ? "Gå vidare" : "Nej tack")
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="lead">Vilket nummer ska de andra kunna swisha dig på?</p>
+                        <form class="stack" @onsubmit="SaveOtherSwishAsync">
+                            <label class="field-label" for="onboarding-swish">Swish-nummer</label>
+                            <div class="glow-input">
+                                <input id="onboarding-swish"
+                                       type="tel"
+                                       autocomplete="tel"
+                                       placeholder="070-123 45 67"
+                                       @bind="otherSwishNumber"
+                                       @bind:event="oninput" />
+                            </div>
+                            <div class="actions">
+                                @if (canUsePhone)
+                                {
+                                    <button type="button" class="btn btn-secondary" @onclick="HideOtherSwish" disabled="@isSaving">Tillbaka</button>
+                                }
+                                <button type="button" class="btn btn-secondary" @onclick="SwishDoneAsync" disabled="@isSaving">
+                                    @(swishSaveFailed ? "Gå vidare" : "Nej tack")
+                                </button>
+                                <button type="submit" class="btn btn-primary mega" disabled="@(isSaving || string.IsNullOrWhiteSpace(otherSwishNumber))">
+                                    @(isSaving ? "Sparar…" : "Spara numret")
+                                </button>
+                            </div>
+                        </form>
+                    }
+
+                    @if (!catchUp && swishLoaded && savedSwishNumber is null && !enterOtherSwish)
+                    {
+                        <button type="button" class="skip-intro" @onclick="Back" disabled="@isSaving">Tillbaka</button>
+                    }
+
+                    @if (finishFailed && catchUp)
+                    {
+                        <button type="button" class="skip-intro" @onclick="Postpone">Fråga mig nästa gång</button>
+                    }
+                </section>
+            }
+            else if (step == 3)
+            {
+                <section class="card-3d" @key="@("step-3")">
                     <div class="hero-emoji wobble" aria-hidden="true">🍷</div>
                     <h1 class="shimmer" id="onboarding-alcohol-heading">Dricker du alkohol?</h1>
                     <p class="lead">Så att den som köper dryck vet hur mycket som behövs. Du kan ändra det per resa.</p>
@@ -174,9 +259,9 @@
                     </div>
                 </section>
             }
-            else if (step == 3)
+            else if (step == 4)
             {
-                <section class="card-3d" @key="@("step-3")">
+                <section class="card-3d" @key="@("step-4")">
                     <div class="hero-emoji wobble" aria-hidden="true">🥗</div>
                     <h1 class="shimmer">Allergier och kostpreferenser</h1>
                     <p class="lead">Tryck på det som gäller dig, eller skriv in något eget.</p>
@@ -242,7 +327,7 @@
                 <HouseholdOnboarding Title="@(catchUp ? $"Något nytt, {FirstName}!" : "Partner och barn")"
                                      BackLabel="@(catchUp ? "Senare" : "Tillbaka")"
                                      OnBack="@(catchUp ? Postpone : Back)"
-                                     OnDone="FinishAsync"
+                                     OnDone="HouseholdDoneAsync"
                                      IsSaving="isSaving"
                                      ShowIntro="catchUp" />
             }
@@ -255,8 +340,9 @@
 @code {
     private static readonly string[] FloaterEmojis = ["🥕", "🍕", "🥑", "🏕️", "🍓", "🧀", "🌮", "🥐", "🍉", "🎒"];
 
-    private const int StepCount = 5;
-    private const int HouseholdStep = 4;
+    private const int StepCount = 6;
+    private const int SwishStep = 2;
+    private const int HouseholdStep = 5;
     private static int IntroCount => AboutContent.Sections.Count;
     private static int TotalCount => IntroCount + StepCount;
 
@@ -267,10 +353,16 @@
     private int Position => InIntro ? intro : IntroCount + step;
     private bool finished;
     private bool catchUp;
+    private bool finishFailed;
     private bool isSaving;
     private string phone = "";
     private AlcoholPreference? alcohol;
     private string newAllergy = "";
+    private bool swishLoaded;
+    private bool swishSaveFailed;
+    private bool enterOtherSwish;
+    private string otherSwishNumber = "";
+    private string? savedSwishNumber;
     private string? errorMessage;
     private List<string> allergies = [];
     private IReadOnlyList<string> suggestions = AllergyNames.Standard;
@@ -310,9 +402,14 @@
         {
             catchUp = true;
             intro = IntroCount;
-            step = HouseholdStep;
+            step = AuthService.Current.OnboardingVersion < UserProfile.HouseholdOnboardingVersion ? HouseholdStep : SwishStep;
         }
 
+        await Task.WhenAll(LoadSwishAsync(), LoadSuggestionsAsync());
+    }
+
+    private async Task LoadSuggestionsAsync()
+    {
         try
         {
             suggestions = await AllergyService.GetSuggestionsAsync();
@@ -334,6 +431,109 @@
         }
 
         step++;
+    }
+
+    /// <summary>
+    /// A number already entered, e.g. in Krona, is shown instead of asked for. Not knowing is no obstacle: the
+    /// question is then asked, and nothing is replaced unless the user picks a number.
+    /// </summary>
+    private async Task LoadSwishAsync()
+    {
+        try
+        {
+            if (AuthService.Current is not null)
+            {
+                savedSwishNumber = await SwishNumberService.GetMineAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+        }
+        finally
+        {
+            swishLoaded = true;
+        }
+    }
+
+    private Task SaveOtherSwishAsync() => SaveSwishAsync(otherSwishNumber);
+
+    private async Task SaveSwishAsync(string number)
+    {
+        if (isSaving)
+        {
+            return;
+        }
+
+        errorMessage = null;
+        swishSaveFailed = false;
+
+        if (!SwishNumberService.IsValid(number))
+        {
+            errorMessage = "Numret ser inte ut att stämma. Skriv ett mobilnummer, t.ex. 070-123 45 67.";
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            await SwishNumberService.SaveMineAsync(number);
+            savedSwishNumber = number.Trim();
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            errorMessage = "Kunde inte spara Swish-numret. Försök igen, eller gå vidare och lägg in det under din profil senare.";
+            swishSaveFailed = true;
+            return;
+        }
+        finally
+        {
+            isSaving = false;
+        }
+
+        await SwishDoneAsync();
+    }
+
+    private async Task SwishDoneAsync()
+    {
+        errorMessage = null;
+        swishSaveFailed = false;
+        enterOtherSwish = false;
+
+        if (catchUp)
+        {
+            await FinishAsync();
+            return;
+        }
+
+        step++;
+    }
+
+    // Users from before the household step answer both; everyone else has already passed the Swish step.
+    private async Task HouseholdDoneAsync()
+    {
+        if (catchUp)
+        {
+            errorMessage = null;
+            step = SwishStep;
+            return;
+        }
+
+        await FinishAsync();
+    }
+
+    private void ShowOtherSwish()
+    {
+        errorMessage = null;
+        enterOtherSwish = true;
+    }
+
+    private void HideOtherSwish()
+    {
+        errorMessage = null;
+        enterOtherSwish = false;
     }
 
     private void SkipIntro() => intro = IntroCount;
@@ -497,6 +697,7 @@
         {
             ErrorReporting.Report(ex);
             errorMessage = $"Kunde inte spara. {ex.Message}";
+            finishFailed = true;
             isSaving = false;
             return;
         }

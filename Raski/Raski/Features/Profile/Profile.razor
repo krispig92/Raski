@@ -2,6 +2,8 @@
 @inject IAllergyService AllergyService
 @inject IAuthService AuthService
 @inject IUserService UserService
+@inject ISwishNumberService SwishNumberService
+@inject NavigationManager Navigation
 @inject IErrorReportingService ErrorReporting
 
 <PageTitle>Profil – Raski™</PageTitle>
@@ -12,7 +14,7 @@
         <p class="muted">Allergier och kostpreferenser syns för dem som planerar måltider.</p>
     </div>
     <div class="row-inline">
-        <a class="btn btn-secondary btn-sm" href="admin">Tillbaka</a>
+        <a class="btn btn-secondary btn-sm" href="@(ReturnTo ?? "admin")">Tillbaka</a>
         <a class="btn btn-secondary btn-sm" href="on-boarding">✨ Kör introduktionen igen</a>
     </div>
 </div>
@@ -47,6 +49,44 @@ else
                 </button>
             </div>
         </form>
+    </section>
+
+    <section class="card stack">
+        <h2 id="swish-heading">Swish-nummer</h2>
+        @if (swishLoadFailed)
+        {
+            <p class="muted">Swish-numret gick inte att hämta. Försök igen senare.</p>
+        }
+        else
+        {
+            @if (swishError is not null)
+            {
+                <div class="error-banner" role="alert">@swishError</div>
+            }
+            <form class="add-form" @onsubmit="SaveSwishAsync">
+                <label class="field-label" for="swish">De du delar kostnader med kan swisha dig hit. Numret gäller även i Krona.</label>
+                <div class="row-inline">
+                    <input id="swish"
+                           type="tel"
+                           autocomplete="tel"
+                           placeholder="070-123 45 67"
+                           disabled="@(!swishLoaded)"
+                           @bind="swishNumber"
+                           @bind:event="oninput" />
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@(isSaving || !swishLoaded || swishNumber.Trim() == savedSwishNumber)">
+                        Spara
+                    </button>
+                </div>
+            </form>
+            @if (CanSuggestPhone)
+            {
+                <button type="button" class="btn btn-secondary btn-sm suggest" @onclick="() => swishNumber = phone.Trim()">
+                    Använd mitt telefonnummer
+                </button>
+            }
+        }
     </section>
 
     <section class="card stack">
@@ -126,6 +166,20 @@ else
 }
 
 @code {
+    /// <summary>Where to go back to, e.g. the trip's costs that linked here for the Swish number.</summary>
+    [SupplyParameterFromQuery(Name = "fran")]
+    public string? From { get; set; }
+
+    private string? ReturnTo => LocalAddress.OrNull(From);
+
+    private string swishNumber = "";
+    private string savedSwishNumber = "";
+    private bool swishLoaded;
+    private bool swishLoadFailed;
+    private string? swishError;
+
+    private bool CanSuggestPhone =>
+        swishLoaded && string.IsNullOrWhiteSpace(swishNumber) && SwishNumberService.IsValid(phone);
 
     private List<string> allergies = [];
     private IReadOnlyList<string> suggestions = [];
@@ -139,6 +193,71 @@ else
         allergies = [.. AuthService.Current?.Allergies ?? []];
         phone = AuthService.Current?.Phone ?? "";
 
+        if (AuthService.Current is null)
+        {
+            return;
+        }
+
+        await Task.WhenAll(LoadSwishAsync(), LoadSuggestionsAsync());
+    }
+
+    private async Task LoadSwishAsync()
+    {
+        try
+        {
+            savedSwishNumber = await SwishNumberService.GetMineAsync() ?? "";
+            swishNumber = savedSwishNumber;
+            swishLoaded = true;
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            swishLoadFailed = true;
+        }
+    }
+
+    private async Task SaveSwishAsync()
+    {
+        if (isSaving || !swishLoaded)
+        {
+            return;
+        }
+
+        var number = swishNumber.Trim();
+        swishError = null;
+
+        if (number.Length > 0 && !SwishNumberService.IsValid(number))
+        {
+            swishError = "Swish-numret ser inte ut att stämma. Skriv ett mobilnummer, t.ex. 070-123 45 67.";
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            await SwishNumberService.SaveMineAsync(number);
+            savedSwishNumber = number;
+            swishNumber = number;
+
+            if (ReturnTo is { } returnTo)
+            {
+                Navigation.NavigateTo(returnTo);
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            swishError = "Kunde inte spara Swish-numret. Försök igen.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private async Task LoadSuggestionsAsync()
+    {
         try
         {
             suggestions = await AllergyService.GetSuggestionsAsync();

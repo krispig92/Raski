@@ -55,3 +55,7 @@ h2 {
     flex: 1 1 auto;
     min-width: 0;
 }
+
+.suggest {
+    align-self: flex-start;
+}

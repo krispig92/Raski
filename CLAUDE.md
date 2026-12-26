@@ -69,6 +69,7 @@ Raski/                        # repo-rot
 | `/resor/{TripId}/kostnader` | `Features/Trips/TripCosts.razor` |
 | `/resor/{TripId}/kostnader/ny-utgift`, `/resor/{TripId}/kostnader/utgifter/{ExpenseId}` | `Features/Trips/TripExpense.razor` |
 | `/resor/{TripId}/kostnader/installningar` | `Features/Trips/TripCostSettings.razor` |
+| `/about`, `/about/skulder` (så räknas skulderna ut) | `Features/About/About.razor`, `DebtCalculation.razor` |
 | `/ingredienser` | `Features/Admin/IngredientAdmin.razor` |
 | `/admin` | `Features/Admin/AdminHome.razor` |
 | `/not-found` | `Pages/NotFound.razor` |
@@ -81,6 +82,7 @@ Routes är på svenska. Följ det mönstret vid nya sidor.
 - Komponenter anropar **aldrig** `IJSRuntime` direkt mot Firebase – de injicerar en tjänst (`IMealService`, `ITripService`, `IIngredientService`, `IShoppingListService`, `IAuthService`, `IThemeService`).
 - Firestore-collections: `users/{uid}`, `trips/{tripId}`, `trips/{tripId}/members/{uid}`, `trips/{tripId}/meals/{mealId}`, `trips/{tripId}/shoppingState/{ingredientId}`, `ingredients/{id}`, `units/{id}`, invitations per lowercased e-post, `errorReports/{id}` och `errorGroups/{fingerprint}` (felinsamling).
 - **Resans kostnader (B-057)** ligger i Kronas databas `costsplit` i samma Firebase-projekt och nås bara via paketet `Krona.Groups` (GitHub Packages, `nuget.config`) och `ITripCostService`. Raski har ingen egen kod som läser eller skriver i `costsplit`; resan sparar bara `kronaGroupId`. Paketversionen står i `KronaGroupsVersion` i `Raski.csproj` (lokalt och produktion, alltid en stabil version vid release); testmiljön tar senaste 0.2.x vid varje deploy. Paketets namnrymder importeras bara i kostnadsfilerna, eftersom `Krona.Groups.Models.UserProfile` krockar med Raskis.
+- **Gemensam profil (B-138):** Swish-numret ligger i `profiles/{uid}` i databasen `lifehub`, delat med Krona, och nås bara via paketet `LifeHub.Identity` och `ISwishNumberService`. `AuthService` skapar eller uppdaterar profilen vid varje inloggning.
 - Åtkomstregler ligger i `firestore.rules`. **Ändrar du datamodellen, kontrollera om reglerna också behöver uppdateras.**
 
 ### Dokument-DTO:er (viktigt mönster)

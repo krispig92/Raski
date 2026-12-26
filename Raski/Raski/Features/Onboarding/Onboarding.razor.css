@@ -15,8 +15,9 @@
 }
 
 .onboarding.step-1 { background-image: linear-gradient(135deg, #0f2b4d, #1b6b7a 45%, #2a0f4d); }
-.onboarding.step-2 { background-image: linear-gradient(135deg, #3a0f3d, #7a1b5b 45%, #0f2b4d); }
-.onboarding.step-3 { background-image: linear-gradient(135deg, #0f3d2b, #1b7a4f 45%, #3a0f3d); }
+.onboarding.step-2 { background-image: linear-gradient(135deg, #2b1a4d, #7a5b1b 45%, #0f2b4d); }
+.onboarding.step-3 { background-image: linear-gradient(135deg, #3a0f3d, #7a1b5b 45%, #0f2b4d); }
+.onboarding.step-4 { background-image: linear-gradient(135deg, #0f3d2b, #1b7a4f 45%, #3a0f3d); }
 .onboarding.intro-0 { background-image: linear-gradient(135deg, #1a1a2e, #3a2a6b 45%, #0f2b4d); }
 .onboarding.intro-1 { background-image: linear-gradient(135deg, #2b1a4d, #6b2a7a 45%, #1a1a2e); }
 .onboarding.intro-2 { background-image: linear-gradient(135deg, #4d1a2b, #a8432a 45%, #2b1a4d); }
@@ -226,6 +227,10 @@
     margin: 0;
     font-size: 1.1rem;
     opacity: .9;
+}
+
+.number {
+    white-space: nowrap;
 }
 
 .hero-emoji {
