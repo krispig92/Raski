@@ -26,7 +26,7 @@
 | [B-134](items/B-134-gor-repot-privat.md) | Gör repot privat | Utveckling | Idé | – | 2026-12-20 |
 | [B-138](items/B-138-anvand-lifehub-identity-for-profilen.md) | Använd LifeHub.Identity för profilen | Utveckling | Pågår | – | 2026-12-22 |
 | [B-139](items/B-139-ingen-zoom-i-installerad-app.md) | Ingen zoom i installerad app | Patch | Idé | – | 2026-12-27 |
-| [B-140](items/B-140-visa-bara-ej-avbockade-varor-i-inkopslistan.md) | Visa bara ej avbockade varor i inköpslistan | Patch | Idé | – | 2026-12-27 |
+| [B-140](items/B-140-visa-bara-ej-avbockade-varor-i-inkopslistan.md) | Visa bara ej avbockade varor i inköpslistan | Patch | Pågår | – | 2026-12-27 |
 
 ## Klara
 

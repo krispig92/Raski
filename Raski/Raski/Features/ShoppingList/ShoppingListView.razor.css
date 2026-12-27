@@ -114,6 +114,13 @@
     margin: 0;
 }
 
+.unchecked-toggle {
+    flex: 0 0 auto;
+    align-self: stretch;
+    margin: 0;
+}
+
+.unchecked-toggle.is-active,
 .filter-toggle.is-active {
     color: var(--accent);
     border-color: var(--accent);
@@ -261,7 +268,8 @@
 }
 
 .filter-search {
-    flex: 1 1 12rem;
+    flex: 1 1 7rem;
+    min-width: 0;
     margin: 0;
 }
 

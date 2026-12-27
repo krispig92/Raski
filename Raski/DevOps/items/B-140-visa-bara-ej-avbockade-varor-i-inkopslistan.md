@@ -1,6 +1,6 @@
 # B-140: Visa bara ej avbockade varor i inköpslistan
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-27
@@ -50,3 +50,5 @@ som är kvar att köpa.
 - 2026-12-27: Filtret ligger synligt vid sökfältet, inte under avancerad filtrering.
 - 2026-12-27: En avbockad vara ligger kvar en kort stund innan den försvinner, så att man hinner ångra.
 - 2026-12-27: Det går att lägga till varor när bara det här filtret är på.
+- 2026-12-27: Knappen heter "Kvar". Varor ligger kvar i 3 sekunder; varje ny avbockning startar om
+  tiden så att raderna inte flyttar sig medan man bockar av flera i följd.

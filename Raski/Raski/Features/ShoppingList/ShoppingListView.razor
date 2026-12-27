@@ -61,6 +61,13 @@ else
                    @bind:event="oninput" />
 
             <button type="button"
+                    class="btn btn-secondary btn-sm unchecked-toggle @(hideChecked ? "is-active" : "")"
+                    title="Visa bara varor som inte är avbockade"
+                    aria-label="Kvar att handla, visa bara varor som inte är avbockade"
+                    aria-pressed="@(hideChecked ? "true" : "false")"
+                    @onclick="ToggleHideChecked">Kvar</button>
+
+            <button type="button"
                     class="btn btn-icon btn-sm filter-toggle @(showAdvanced || AdvancedFilterCount > 0 ? "is-active" : "")"
                     title="Avancerad filtrering"
                     aria-label="@($"Avancerad filtrering{(AdvancedFilterCount > 0 ? $", {AdvancedFilterCount} aktiva" : "")}")"
@@ -143,9 +150,9 @@ else
         </div>
     }
 
-    @if (IsFiltering && !items.Any(Matches))
+    @if (items.Count > 0 && !items.Any(Matches))
     {
-        <p class="muted">Inga varor matchar filtret.</p>
+        <p class="muted">@EmptyFilterMessage</p>
     }
 
     @if (groupByTag)
@@ -199,7 +206,7 @@ else
                         }
                     </ul>
                 }
-                else
+                else if (!HasHiddenChecked(category))
                 {
                     <p class="muted">Inget tillagt än.</p>
                 }
@@ -229,7 +236,7 @@ else
                     }
                 </ul>
             }
-            else if (!IsFiltering && drinkItems.Count == 0)
+            else if (items.Count == 0)
             {
                 <p class="muted">Inköpslistan är tom. Lägg till ingredienser på måltiderna eller en vara här nedanför.</p>
             }
@@ -318,6 +325,12 @@ else
     private string selectedResponsible = "";
     private readonly HashSet<string> selectedCategories = [];
     private bool showAdvanced;
+
+    private static readonly TimeSpan UndoWindow = TimeSpan.FromSeconds(3);
+
+    private bool hideChecked;
+    private readonly HashSet<string> keptVisible = new(StringComparer.Ordinal);
+    private int undoVersion;
 
     private const string AllCars = "";
     private const string MyCar = "mine";
@@ -543,6 +556,7 @@ else
         + (selectedResponsible.Length > 0 ? 1 : 0)
         + (selectedCategories.Count > 0 ? 1 : 0);
 
+    // Excludes hideChecked, since items can still be added while only that filter is on.
     private bool IsFiltering => !string.IsNullOrWhiteSpace(searchText) || selectedTag.Length > 0 || IsAdvancedFiltering || carFilter != AllCars;
 
     private IEnumerable<(string Key, string Name)> AvailableResponsibles
@@ -586,7 +600,46 @@ else
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(t => t, StringComparer.CurrentCultureIgnoreCase);
 
-    private bool Matches(ShoppingListItem item)
+    private bool Matches(ShoppingListItem item) => !IsHiddenAsChecked(item) && MatchesFilters(item);
+
+    private bool IsHiddenAsChecked(ShoppingListItem item) =>
+        hideChecked && item.Checked && !keptVisible.Contains(item.IngredientId);
+
+    private bool HasHiddenChecked(string category) =>
+        (category == ExtraCategories.Other ? uncategorized : [])
+            .Concat(extras.Where(e => e.ExtraCategory == category))
+            .Any(IsHiddenAsChecked);
+
+    private string EmptyFilterMessage =>
+        !items.Any(MatchesFilters) ? "Inga varor matchar filtret."
+        : IsFiltering ? "Allt som matchar filtret är avbockat."
+        : "Allt är avbockat.";
+
+    private void ToggleHideChecked()
+    {
+        hideChecked = !hideChecked;
+        keptVisible.Clear();
+    }
+
+    /// <summary>
+    /// Keeps a just checked item visible for a moment so a mistap can be undone. Each check restarts
+    /// the wait, so rows do not move under the finger while several items are checked in a row.
+    /// </summary>
+    private async Task KeepVisibleForUndoAsync(ShoppingListItem item)
+    {
+        keptVisible.Add(item.IngredientId);
+        var version = ++undoVersion;
+
+        await Task.Delay(UndoWindow);
+
+        if (version == undoVersion)
+        {
+            keptVisible.Clear();
+            StateHasChanged();
+        }
+    }
+
+    private bool MatchesFilters(ShoppingListItem item)
     {
         var query = searchText.Trim();
         if (query.Length > 0 && !item.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase))
@@ -618,6 +671,8 @@ else
         selectedResponsible = "";
         selectedCategories.Clear();
         carFilter = AllCars;
+        hideChecked = false;
+        keptVisible.Clear();
     }
 
     protected override async Task OnParametersSetAsync()
@@ -714,6 +769,11 @@ else
         // Optimistic update; the listener confirms it for everyone else.
         item.Checked = isChecked;
 
+        if (hideChecked && isChecked)
+        {
+            _ = KeepVisibleForUndoAsync(item);
+        }
+
         try
         {
             await ShoppingListService.SetCheckedAsync(TripId, item.IngredientId, isChecked);
@@ -752,6 +812,11 @@ else
         await SaveExtrasAsync(
             () => ShoppingListService.AddExtraAsync(TripId, name, amount, unit, category),
             "Kunde inte lägga till varan.");
+
+        // An item that was already on the list and checked off would otherwise be added out of sight.
+        keptVisible.UnionWith(items
+            .Where(i => i.Checked && string.Equals(i.Name, name.Trim(), StringComparison.CurrentCultureIgnoreCase))
+            .Select(i => i.IngredientId));
 
         return errorMessage is null;
     }
