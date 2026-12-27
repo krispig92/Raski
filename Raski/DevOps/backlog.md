@@ -11,7 +11,6 @@
 | [B-046](items/B-046-koppla-anonym-deltagare-till-befintlig-anvandare.md) | Koppla anonym deltagare till befintlig användare | Funktion | Idé | – | 2026-10-14 |
 | [B-049](items/B-049-bugg-appen-laddar-om-ofta-pa-mobilen.md) | Bugg: Appen laddar om ofta på mobilen | Bugg | Idé | Hög | 2026-10-14 |
 | [B-054](items/B-054-onboarding-vid-inbjudan-till-ny-resa.md) | Onboarding vid inbjudan till ny resa | Funktion | Idé | – | 2026-10-22 |
-| [B-057](items/B-057-dela-kostnader-pa-resan.md) | Dela kostnader på resan | Funktion | Pågår | – | 2026-10-26 |
 | [B-059](items/B-059-mallar-for-vem-tar-med.md) | Mallar för "Vem tar med" | Funktion | Idé | – | 2026-10-26 |
 | [B-060](items/B-060-installerbar-app-upplevelse-ren-pwa.md) | Installerbar app-upplevelse (ren PWA) | Funktion | Idé | – | 2026-10-26 |
 | [B-063](items/B-063-ios-splash-och-google-inloggning-i-installerad-app.md) | iOS-splash och Google-inloggning i installerad app | Funktion | Idé | – | 2026-10-27 |
@@ -31,6 +30,7 @@
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
+| [B-057](items/B-057-dela-kostnader-pa-resan.md) | Dela kostnader på resan | Funktion | – | 2026-12-27 |  |
 | [B-137](items/B-137-redigera-som-ikon-i-resans-sidhuvud.md) | Redigera som ikon i resans sidhuvud | Patch | – | 2026-12-21 |  |
 | [B-136](items/B-136-maltidstypen-forsnacks.md) | Måltidstypen Försnacks | Patch | – | 2026-12-20 | 1.3.1 |
 | [B-135](items/B-135-bugg-frukost-raknas-pa-resans-forsta-dag.md) | Bugg: Frukost räknas på resans första dag | Bugg | – | 2026-12-20 | 1.3.1 |

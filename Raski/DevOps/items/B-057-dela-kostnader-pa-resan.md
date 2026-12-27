@@ -1,9 +1,10 @@
 # B-057: Dela kostnader på resan
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Funktion
 - **Prioritet:** –
 - **Skapad:** 2026-10-26
+- **Klar:** 2026-12-27
 
 ## Beskrivning
 En Splitwise-liknande funktion där deltagarna skriver in sina utlägg på resan och appen
