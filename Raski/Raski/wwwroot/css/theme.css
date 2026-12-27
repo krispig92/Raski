@@ -74,6 +74,8 @@ body {
     background: var(--bg);
     color: var(--text);
     -webkit-text-size-adjust: 100%;
+    /* Long links and words must not make the page wider than the screen. */
+    overflow-wrap: break-word;
 }
 
 body {
@@ -82,11 +84,12 @@ body {
     line-height: 1.5;
 }
 
-/* Installed app: block double-tap zoom but keep pinch-zoom for accessibility.
+/* Installed app: scrolling only, no pinch or double-tap zoom. The browser keeps zoom for
+   accessibility (B-139). The viewport is locked in index.html.
    Set on every element since touch-action does not carry into nested scroll containers. */
 @media (display-mode: standalone) {
     * {
-        touch-action: manipulation;
+        touch-action: pan-x pan-y;
     }
 }
 

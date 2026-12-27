@@ -1,6 +1,6 @@
 # B-139: Ingen zoom i installerad app
 
-- **Status:** Idé
+- **Status:** Pågår
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-27
@@ -44,3 +44,5 @@ att zooma, så att jag inte råkar hamna snett när jag använder appen.
 - 2026-12-27: All zoom spärras i installerat läge, även nyp-zoom. Det ersätter beslutet i B-060 och
   B-064 att alltid tillåta nyp-zoom. I webbläsaren går det fortfarande att zooma, av
   tillgänglighetsskäl.
+- 2026-12-27: Zoom spärras med `touch-action`, låst viewport och `gesturestart` (iOS). Långa ord och
+  länkar bryts så att de inte gör sidan bredare än skärmen.

@@ -20,6 +20,18 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
     <script type="importmap"></script>
     <script>
+        // The installed app cannot be zoomed; in the browser zoom stays available for accessibility.
+        (function () {
+            if (!window.matchMedia('(display-mode: standalone)').matches && navigator.standalone !== true) return;
+
+            // maximum-scale also stops iOS from zooming in when a field with small text gets focus.
+            document.querySelector('meta[name="viewport"]').setAttribute('content',
+                'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+            // iOS may ignore the viewport limits for pinch gestures.
+            document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+        })();
+    </script>
+    <script>
         // Apply the stored theme before first paint to avoid a flash of the wrong theme.
         (function () {
             var stored = null;
