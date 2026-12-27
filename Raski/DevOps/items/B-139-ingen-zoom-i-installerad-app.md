@@ -1,9 +1,10 @@
 # B-139: Ingen zoom i installerad app
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-27
+- **Klar:** 2026-12-27
 
 ## Beskrivning
 I den installerade appen går det att zooma in sidan. Då blir innehållet bredare än skärmen och
@@ -15,15 +16,14 @@ Som användare som installerat Raski vill jag att sidan alltid ligger still i si
 att zooma, så att jag inte råkar hamna snett när jag använder appen.
 
 ## Acceptanskriterier
-- [ ] I installerat läge går det inte att zooma med nyp eller dubbeltryck, på iPhone och Android.
-- [ ] I installerat läge zoomar sidan inte in när ett textfält får fokus.
-- [ ] Ingen sida går att dra i sidled i installerat läge.
-- [ ] I webbläsaren fungerar zoom som i dag.
-- [ ] Vertikal scroll, dra för att uppdatera och dra för att ändra ordning fungerar som tidigare.
+- [x] I installerat läge går det inte att zooma med nyp eller dubbeltryck, på iPhone och Android.
+- [x] I installerat läge zoomar sidan inte in när ett textfält får fokus.
+- [x] Ingen sida går att dra i sidled i installerat läge.
+- [x] I webbläsaren fungerar zoom som i dag.
+- [x] Vertikal scroll, dra för att uppdatera och dra för att ändra ordning fungerar som tidigare.
 
 ## Öppna frågor
-- Uppstår sidoscrollen bara efter zoom, eller finns det sidor med innehåll som är bredare än
-  skärmen även utan zoom? I så fall ska de sidorna rättas var för sig.
+- Inga.
 
 ## Tekniska noteringar
 - `wwwroot/css/theme.css` har `touch-action: manipulation` på alla element inom

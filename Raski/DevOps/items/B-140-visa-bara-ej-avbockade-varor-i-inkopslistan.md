@@ -1,9 +1,10 @@
 # B-140: Visa bara ej avbockade varor i inköpslistan
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Patch
 - **Prioritet:** –
 - **Skapad:** 2026-12-27
+- **Klar:** 2026-12-27
 
 ## Beskrivning
 I inköpslistan ligger avbockade varor kvar bland de andra. När mycket är handlat är det svårt att
@@ -15,21 +16,21 @@ Som den som handlar vill jag kunna visa bara det som inte är avbockat så att j
 som är kvar att köpa.
 
 ## Acceptanskriterier
-- [ ] En knapp vid sökfältet visar bara varor som inte är avbockade. Den syns utan att avancerad
+- [x] En knapp vid sökfältet visar bara varor som inte är avbockade. Den syns utan att avancerad
       filtrering öppnas.
-- [ ] Filtret är av som standard, och det syns tydligt när det är på.
-- [ ] Filtret gäller alla varor: ingredienser, dryck, fika och övrigt, både i den osorterade listan
+- [x] Filtret är av som standard, och det syns tydligt när det är på.
+- [x] Filtret gäller alla varor: ingredienser, dryck, fika och övrigt, både i den osorterade listan
       och grupperat per avdelning. Rubriker utan varor kvar döljs, om de inte har
       ett formulär för att lägga till varor.
-- [ ] Filtret kan kombineras med sökningen och de avancerade filtren, och nollställs med "Rensa".
-- [ ] En vara som bockas av ligger kvar en kort stund innan den försvinner, så att man hinner ångra
+- [x] Filtret kan kombineras med sökningen och de avancerade filtren, och nollställs med "Rensa".
+- [x] En vara som bockas av ligger kvar en kort stund innan den försvinner, så att man hinner ångra
       ett feltryck. Bockas den ur under tiden ligger den kvar.
-- [ ] Det går att lägga till varor när bara det här filtret är på. Är även sökningen eller ett
+- [x] Det går att lägga till varor när bara det här filtret är på. Är även sökningen eller ett
       avancerat filter aktivt döljs formulären som i dag.
-- [ ] När någon annan bockar av en vara uppdateras den filtrerade listan utan omladdning.
-- [ ] Är allt avbockat visas ett meddelande om det i stället för "Inga varor matchar filtret."
-- [ ] "X av Y ihandlade" räknar fortfarande alla varor.
-- [ ] Knappen har `aria-pressed` och en tydlig etikett, och får plats på mobil.
+- [x] När någon annan bockar av en vara uppdateras den filtrerade listan utan omladdning.
+- [x] Är allt avbockat visas ett meddelande om det i stället för "Inga varor matchar filtret."
+- [x] "X av Y ihandlade" räknar fortfarande alla varor.
+- [x] Knappen har `aria-pressed` och en tydlig etikett, och får plats på mobil.
 
 ## Öppna frågor
 - Inga.
