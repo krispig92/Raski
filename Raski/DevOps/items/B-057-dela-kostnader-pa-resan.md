@@ -144,6 +144,10 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   `0.2.0`, så versionskravet för produktion är uppfyllt. `krispig92/Raski` måste ha läsrätt till båda paketen i GitHub
   Packages. Kronas `GroupDetail` har ingen plats för en egen knapp, så i-ikonen läggs ovanpå slutet av gruppens
   sidhuvud från Raski (`TripCosts.razor.css`). Swish-steget är steg 2 i `Onboarding.razor`.
+- **Krona 0.2.2 (2026-12-27):** `KronaGroupsVersion` är `0.2.2-rc.173`, samma kod som i Kronas release-PR för 0.2.2.
+  Utgifter i fliken Aktivitet går att klicka på och ändra (Krona KR-033), och en utgift vars andelar inte stämmer med
+  beloppet går inte att spara och räknas inte med i saldona (Krona KR-031). **Före release till produktion** måste den
+  stabila `0.2.2` stå i `Raski.csproj`. Den publiceras när Kronas release är mergad till `main`.
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
