@@ -36,6 +36,10 @@ public sealed class SwishNumberService(IProfileService profiles, IAuthService au
     public bool IsValid(string? number) =>
         number?.Trim().Length <= MaxLength && SwishLink.NormalizeNumber(number) is not null;
 
+    public bool IsSame(string? first, string? second) =>
+        (first ?? "").Trim() == (second ?? "").Trim()
+        || (SwishLink.NormalizeNumber(first) is { } normalized && normalized == SwishLink.NormalizeNumber(second));
+
     private Models.UserProfile CurrentUser =>
         authService.Current ?? throw new InvalidOperationException("Ingen inloggad användare.");
 }
