@@ -52,10 +52,12 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
       som berättar om kostnaderna och Krona och frågar om telefonnumret också ska användas till Swish:
   - Befintliga användare ser bara de steg som är nya för dem, inte hela introduktionen. Nya användare får
     steget direkt efter "Ditt telefonnummer".
-  - Med telefonnummer: "Ja, använd numret", "Ange ett annat" och "Nej tack". Inget är förvalt.
-  - Utan telefonnummer, eller om det inte är ett giltigt Swish-nummer: ett tomt fält för Swish-nummer och
-    "Nej tack".
-  - Har användaren redan ett Swish-nummer (angivet i Krona) visas nyheten med det numret, utan fråga.
+  - Med telefonnummer: en bockruta "Samma nummer för Swish" med numret, inte ibockad från början. Så länge den inte är
+    ibockad visas ett fält för ett annat Swish-nummer.
+  - Utan telefonnummer, eller om det inte är ett giltigt Swish-nummer: bara fältet för Swish-nummer.
+  - Lämnas rutan obockad och fältet tomt heter knappen "Hoppa över" och inget sparas.
+  - Har användaren redan ett Swish-nummer (angivet i Krona) är det ifyllt: rutan är ibockad om det är samma som
+    telefonnumret, annars står numret i fältet.
   - Steget visas inte igen efter ett svar, inte heller på en annan enhet. Numret sparas bara om användaren
     väljer det, och går att ändra på Min profil (B-138).
   - Går det inte att spara numret visas ett fel, och användaren kan ändå gå vidare.
@@ -184,3 +186,6 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   gången de öppnar Raski efter releasen. Den görs här i stället för i B-138, så att den släpps tillsammans med
   kostnaderna.
 - 2026-12-26: Förklaringen ska också nås från resans kostnader, med en i-ikon bredvid kugghjulet.
+- 2026-12-27: Frågan om Swish-numret ställs med en bockruta, "Samma nummer för Swish", som användaren själv måste bocka
+  i. Är den inte ibockad visas ett fält för ett annat nummer. Det gäller både introduktionen och Min profil, och ersätter
+  knapparna "Ja, använd numret", "Ange ett annat" och "Nej tack".

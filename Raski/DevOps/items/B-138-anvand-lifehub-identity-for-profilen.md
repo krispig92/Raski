@@ -27,8 +27,9 @@ båda apparna.
       har ändrat skrivs över.
 - [ ] Min profil har ett fält för Swish-nummer som läses från och sparas i `profiles/{uid}` i `lifehub`.
       Numret kontrolleras på samma sätt som i Krona innan det sparas.
-- [ ] Är Swish-numret tomt och telefonnumret ifyllt, erbjuder Min profil telefonnumret som förslag. Det
-      sparas bara om användaren väljer det.
+- [ ] Min profil har en bockruta "Samma nummer för Swish" under telefonnumret. Är den inte ibockad visas ett fält för
+      Swish-numret. Är den ibockad följer Swish-numret med när telefonnumret ändras. Rutan är bara ibockad från början om
+      numren redan är samma.
 - Raski frågar också självmant, i introduktionen. Det steget ingår i B-057.
 - [ ] Ett nummer som anges i Raski syns i Krona, och tvärtom.
 - [ ] Namnet läses från `profiles/{uid}` i `lifehub` överallt där Raski visar en användare, till exempel i
@@ -62,7 +63,7 @@ båda apparna.
   Raskis reserv med e-posten, eftersom namnet i `lifehub` är publikt (D-017).
 - **Genomförande (2026-12-26):** gjort i branchen för B-057, eftersom Swish-steget där behöver det, och släpps i samma
   version. `ISwishNumberService` läser och sparar numret, `AuthService` anropar `EnsureAsync` i bakgrunden, och Min profil
-  har fältet och förslaget "Använd mitt telefonnummer". Kvar är att läsa namnen från `lifehub`.
+  har bockrutan och fältet, med en gemensam Spara-knapp för båda numren. Kvar är att läsa namnen från `lifehub`.
 - **Relaterat:** Krona KR-029 (Krona förklarar i Gör upp när mottagaren saknar Swish-nummer),
   LifeHub L-001 (klar), LifeHub L-016 (krävs), LifeHub L-015 (Raskis hushåll flyttar till `lifehub` senare), B-057
   (Kronas grupper i Raski).
@@ -79,3 +80,5 @@ båda apparna.
   gång för befintliga användare, och inte bara som förslag på Min profil. Numret sparas fortfarande bara om
   användaren väljer det. Bekräftat av användaren.
 - 2026-12-26: Frågan i introduktionen är flyttad till B-057, så att den släpps tillsammans med kostnaderna.
+- 2026-12-27: Min profil har bockrutan "Samma nummer för Swish" i stället för ett förslag på telefonnumret. Begärt av
+  användaren.

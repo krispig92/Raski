@@ -14,4 +14,7 @@ public interface ISwishNumberService
 
     /// <summary>Whether Swish can pay to the number: a Swedish mobile number or a 123 number.</summary>
     bool IsValid(string? number);
+
+    /// <summary>Whether two numbers are the same however they are written, e.g. with or without spaces.</summary>
+    bool IsSame(string? first, string? second);
 }

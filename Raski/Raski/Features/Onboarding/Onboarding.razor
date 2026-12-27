@@ -142,7 +142,6 @@
             }
             else if (step == SwishStep)
             {
-                var canUsePhone = SwishNumberService.IsValid(AuthService.Current?.Phone);
                 <section class="card-3d" @key="@("step-2")">
                     <div class="hero-emoji wobble" aria-hidden="true">💸</div>
                     <h1 class="shimmer">Dela kostnader på resan</h1>
@@ -157,65 +156,48 @@
                     {
                         <p class="lead" role="status">Laddar…</p>
                     }
-                    else if (savedSwishNumber is not null)
-                    {
-                        <p class="lead">De andra kan swisha dig på <strong class="number">@savedSwishNumber</strong>. Du kan ändra numret under din profil.</p>
-                        <div class="actions">
-                            @if (!catchUp)
-                            {
-                                <button type="button" class="btn btn-secondary" @onclick="Back" disabled="@isSaving">Tillbaka</button>
-                            }
-                            <button type="button" class="btn btn-primary mega" @onclick="SwishDoneAsync" disabled="@isSaving">
-                                @(catchUp ? "Okej" : "Nästa") <span class="arrow" aria-hidden="true">✨</span>
-                            </button>
-                        </div>
-                    }
-                    else if (canUsePhone && !enterOtherSwish)
-                    {
-                        <p class="lead">Vill du att de andra ska kunna swisha dig på <strong class="number">@AuthService.Current?.Phone</strong>?</p>
-                        <div class="actions">
-                            <button type="button" class="btn btn-primary mega" @onclick="@(() => SaveSwishAsync(AuthService.Current?.Phone ?? ""))" disabled="@isSaving">
-                                Ja, använd numret
-                            </button>
-                        </div>
-                        <div class="actions">
-                            <button type="button" class="btn btn-secondary" @onclick="ShowOtherSwish" disabled="@isSaving">Ange ett annat</button>
-                            <button type="button" class="btn btn-secondary" @onclick="SwishDoneAsync" disabled="@isSaving">
-                                @(swishSaveFailed ? "Gå vidare" : "Nej tack")
-                            </button>
-                        </div>
-                    }
                     else
                     {
                         <p class="lead">Vilket nummer ska de andra kunna swisha dig på?</p>
-                        <form class="stack" @onsubmit="SaveOtherSwishAsync">
-                            <label class="field-label" for="onboarding-swish">Swish-nummer</label>
-                            <div class="glow-input">
-                                <input id="onboarding-swish"
-                                       type="tel"
-                                       autocomplete="tel"
-                                       placeholder="070-123 45 67"
-                                       @bind="otherSwishNumber"
-                                       @bind:event="oninput" />
-                            </div>
+                        <form class="stack" @onsubmit="SaveSwishAsync">
+                            @if (CanUsePhone)
+                            {
+                                <label class="swish-same">
+                                    <input type="checkbox"
+                                           checked="@swishSameAsPhone"
+                                           disabled="@isSaving"
+                                           @onchange="ToggleSwishSameAsPhone" />
+                                    <span>Samma nummer för Swish <strong class="number">(@AuthService.Current?.Phone)</strong></span>
+                                </label>
+                            }
+                            @if (!UsePhoneForSwish)
+                            {
+                                <label class="field-label" for="onboarding-swish">Swish-nummer</label>
+                                <div class="glow-input">
+                                    <input id="onboarding-swish"
+                                           type="tel"
+                                           autocomplete="tel"
+                                           placeholder="070-123 45 67"
+                                           disabled="@isSaving"
+                                           @bind="otherSwishNumber"
+                                           @bind:event="oninput" />
+                                </div>
+                            }
                             <div class="actions">
-                                @if (canUsePhone)
+                                @if (!catchUp)
                                 {
-                                    <button type="button" class="btn btn-secondary" @onclick="HideOtherSwish" disabled="@isSaving">Tillbaka</button>
+                                    <button type="button" class="btn btn-secondary" @onclick="Back" disabled="@isSaving">Tillbaka</button>
                                 }
-                                <button type="button" class="btn btn-secondary" @onclick="SwishDoneAsync" disabled="@isSaving">
-                                    @(swishSaveFailed ? "Gå vidare" : "Nej tack")
-                                </button>
-                                <button type="submit" class="btn btn-primary mega" disabled="@(isSaving || string.IsNullOrWhiteSpace(otherSwishNumber))">
-                                    @(isSaving ? "Sparar…" : "Spara numret")
+                                @if (swishSaveFailed)
+                                {
+                                    <button type="button" class="btn btn-secondary" @onclick="SwishDoneAsync" disabled="@isSaving">Gå vidare ändå</button>
+                                }
+                                <button type="submit" class="btn btn-primary mega" disabled="@isSaving">
+                                    @(savedSwishNumber is null && SwishChoice.Length == 0 ? "Hoppa över" : catchUp ? "Klar" : "Nästa")
+                                    <span class="arrow" aria-hidden="true">✨</span>
                                 </button>
                             </div>
                         </form>
-                    }
-
-                    @if (!catchUp && swishLoaded && savedSwishNumber is null && !enterOtherSwish)
-                    {
-                        <button type="button" class="skip-intro" @onclick="Back" disabled="@isSaving">Tillbaka</button>
                     }
 
                     @if (finishFailed && catchUp)
@@ -360,9 +342,14 @@
     private string newAllergy = "";
     private bool swishLoaded;
     private bool swishSaveFailed;
-    private bool enterOtherSwish;
+    private bool swishSameAsPhone;
     private string otherSwishNumber = "";
     private string? savedSwishNumber;
+
+    private bool CanUsePhone => SwishNumberService.IsValid(AuthService.Current?.Phone);
+    private bool UsePhoneForSwish => swishSameAsPhone && CanUsePhone;
+    private string SwishChoice => (UsePhoneForSwish ? AuthService.Current?.Phone ?? "" : otherSwishNumber).Trim();
+
     private string? errorMessage;
     private List<string> allergies = [];
     private IReadOnlyList<string> suggestions = AllergyNames.Standard;
@@ -434,8 +421,8 @@
     }
 
     /// <summary>
-    /// A number already entered, e.g. in Krona, is shown instead of asked for. Not knowing is no obstacle: the
-    /// question is then asked, and nothing is replaced unless the user picks a number.
+    /// Starts from the number already entered, e.g. in Krona. Not knowing it is no obstacle: the box is then
+    /// unticked and the field empty, and nothing is replaced unless the user picks a number.
     /// </summary>
     private async Task LoadSwishAsync()
     {
@@ -444,6 +431,9 @@
             if (AuthService.Current is not null)
             {
                 savedSwishNumber = await SwishNumberService.GetMineAsync();
+                otherSwishNumber = savedSwishNumber ?? "";
+                swishSameAsPhone = savedSwishNumber is not null
+                    && SwishNumberService.IsSame(savedSwishNumber, AuthService.Current.Phone);
             }
         }
         catch (Exception ex)
@@ -456,19 +446,36 @@
         }
     }
 
-    private Task SaveOtherSwishAsync() => SaveSwishAsync(otherSwishNumber);
+    private void ToggleSwishSameAsPhone(ChangeEventArgs e)
+    {
+        errorMessage = null;
+        swishSameAsPhone = e.Value is true;
 
-    private async Task SaveSwishAsync(string number)
+        // Unticking means another number, so the field starts empty instead of with the phone number.
+        if (!swishSameAsPhone && SwishNumberService.IsSame(otherSwishNumber, AuthService.Current?.Phone))
+        {
+            otherSwishNumber = "";
+        }
+    }
+
+    private async Task SaveSwishAsync()
     {
         if (isSaving)
         {
             return;
         }
 
+        var number = SwishChoice;
         errorMessage = null;
         swishSaveFailed = false;
 
-        if (!SwishNumberService.IsValid(number))
+        if (SwishNumberService.IsSame(number, savedSwishNumber))
+        {
+            await SwishDoneAsync();
+            return;
+        }
+
+        if (number.Length > 0 && !SwishNumberService.IsValid(number))
         {
             errorMessage = "Numret ser inte ut att stämma. Skriv ett mobilnummer, t.ex. 070-123 45 67.";
             return;
@@ -479,7 +486,7 @@
         try
         {
             await SwishNumberService.SaveMineAsync(number);
-            savedSwishNumber = number.Trim();
+            savedSwishNumber = number.Length > 0 ? number : null;
         }
         catch (Exception ex)
         {
@@ -500,7 +507,6 @@
     {
         errorMessage = null;
         swishSaveFailed = false;
-        enterOtherSwish = false;
 
         if (catchUp)
         {
@@ -522,18 +528,6 @@
         }
 
         await FinishAsync();
-    }
-
-    private void ShowOtherSwish()
-    {
-        errorMessage = null;
-        enterOtherSwish = true;
-    }
-
-    private void HideOtherSwish()
-    {
-        errorMessage = null;
-        enterOtherSwish = false;
     }
 
     private void SkipIntro() => intro = IntroCount;
