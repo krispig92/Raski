@@ -15,7 +15,7 @@
        from Krona's main. The test deployment floats to the newest 0.2.x instead (deploy-test.yml), so a new Krona
        version only needs a new deploy. A new minor in 0.x is breaking and is changed in both places. -->
   <PropertyGroup>
-    <KronaGroupsVersion Condition="'$(KronaGroupsVersion)' == ''">0.2.2</KronaGroupsVersion>
+    <KronaGroupsVersion Condition="'$(KronaGroupsVersion)' == ''">0.2.3</KronaGroupsVersion>
   </PropertyGroup>
 
   <ItemGroup>

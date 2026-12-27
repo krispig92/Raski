@@ -148,6 +148,9 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
 - **Krona 0.2.2 (2026-12-27):** `KronaGroupsVersion` är den stabila `0.2.2`, så versionskravet för produktion är uppfyllt.
   Utgifter i fliken Aktivitet går att klicka på och ändra (Krona KR-033), och en utgift vars andelar inte stämmer med
   beloppet går inte att spara och räknas inte med i saldona (Krona KR-031).
+- **Krona 0.2.3 (2026-12-27):** `KronaGroupsVersion` är höjd till den stabila `0.2.3`. Gör upp förklarar varför Swish-knappen
+  saknas när mottagaren inte har något nummer, och den som får betalt påminns om att ange sitt nummer (Krona KR-029).
+  Raskis kod behövde inte ändras.
 
 ## Beslut
 - 2026-10-26: Typ bekräftad som Funktion.
