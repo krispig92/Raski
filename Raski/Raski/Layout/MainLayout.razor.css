@@ -57,8 +57,8 @@
     justify-content: center;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
-    /* Leaves room for the fixed bottom navigation on small screens. */
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    /* Leaves room for the fixed bottom navigation. */
+    padding-bottom: var(--tab-bar-space);
     color: var(--text-muted);
     font-size: 0.8rem;
     border-top: 1px solid var(--border);
@@ -189,10 +189,5 @@
 @media (min-width: 48rem) {
     .content {
         padding: var(--space-5);
-    }
-
-    .app-footer {
-        /* The navigation floats above the content on large screens too. */
-        padding-bottom: 6rem;
     }
 }

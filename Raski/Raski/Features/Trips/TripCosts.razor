@@ -1,0 +1,318 @@
+@page "/resor/{TripId}/kostnader"
+@using Krona.Groups.Components
+@using KronaGroup = Krona.Groups.Models.Group
+@inject ITripService TripService
+@inject ITripCostService TripCostService
+@inject IErrorReportingService ErrorReporting
+
+<PageTitle>Kostnader – @(trip?.Name ?? "Resa") – Raski™</PageTitle>
+
+<SectionContent SectionName="page-title">
+    <span class="page-title">– Kostnader</span>
+</SectionContent>
+
+<div class="trip-costs">
+    @if (isLoading)
+    {
+        <p class="muted" role="status">Hämtar kostnaderna…</p>
+    }
+    else if (loadError is not null)
+    {
+        <div class="error-banner" role="alert">@loadError</div>
+        <a class="btn btn-secondary" href="@TripHref">Till resan</a>
+    }
+    else if (trip is null)
+    {
+        <div class="card empty-state stack">
+            <h1>Resan hittades inte</h1>
+            <a class="btn btn-secondary" href="">Till resorna</a>
+        </div>
+    }
+    else if (trip.KronaGroupId is not { } groupId)
+    {
+        <section class="card stack setup" aria-labelledby="costs-title">
+            <h1 id="costs-title">Kostnader</h1>
+            <p>
+                Skriv in vad ni lägger ut på resan, så räknar Raski ut vem som ska betala vad till vem för att alla ska
+                bli kvitt. Kostnaderna sparas i en grupp i Krona, där de också går att se.
+            </p>
+            <a href="@ExplanationHref">Så räknas skulderna ut</a>
+
+            @if (!CanManage)
+            {
+                <p class="muted">Resan har ingen grupp för kostnaderna än. Resans ägare kan skapa en.</p>
+            }
+            else
+            {
+                <div class="field">
+                    <span class="field-label" id="group-choice-label">Grupp</span>
+                    <div class="row-inline" role="group" aria-labelledby="group-choice-label">
+                        <button type="button"
+                                class="btn btn-sm @(useExisting ? "btn-secondary" : "btn-primary")"
+                                aria-pressed="@(useExisting ? "false" : "true")"
+                                @onclick="() => useExisting = false">
+                            Ny grupp
+                        </button>
+                        <button type="button"
+                                class="btn btn-sm @(useExisting ? "btn-primary" : "btn-secondary")"
+                                aria-pressed="@(useExisting ? "true" : "false")"
+                                disabled="@(myGroups.Count == 0)"
+                                @onclick="() => useExisting = true">
+                            Befintlig grupp
+                        </button>
+                    </div>
+                    @if (myGroups.Count == 0)
+                    {
+                        <span class="muted">Du är inte med i någon grupp i Krona än, så en ny grupp skapas.</span>
+                    }
+                </div>
+
+                @if (useExisting)
+                {
+                    <div class="field">
+                        <label class="field-label" for="existing-group">Välj grupp</label>
+                        <select id="existing-group" @bind="selectedGroupId">
+                            <option value="">Välj…</option>
+                            @foreach (var group in myGroups)
+                            {
+                                <option value="@group.Id">@group.Name (@group.Participants.Count deltagare)</option>
+                            }
+                        </select>
+                        <span class="muted">Resans deltagare som saknas i gruppen läggs till.</span>
+                    </div>
+                }
+                else
+                {
+                    <p class="muted">Gruppen får resans namn, och alla deltagare på resan läggs till.</p>
+                }
+
+                @if (attendingChildren.Count > 0)
+                {
+                    <div class="field">
+                        <span class="field-label" id="children-choice-label">Ska resans barn vara med i gruppen?</span>
+                        <div class="row-inline" role="group" aria-labelledby="children-choice-label">
+                            <button type="button"
+                                    class="btn btn-sm @(includeChildren ? "btn-secondary" : "btn-primary")"
+                                    aria-pressed="@(includeChildren ? "false" : "true")"
+                                    @onclick="() => includeChildren = false">
+                                Nej
+                            </button>
+                            <button type="button"
+                                    class="btn btn-sm @(includeChildren ? "btn-primary" : "btn-secondary")"
+                                    aria-pressed="@(includeChildren ? "true" : "false")"
+                                    @onclick="() => includeChildren = true">
+                                Ja
+                            </button>
+                        </div>
+                        <span class="muted">@ChildNames. De kan läggas till i efterhand.</span>
+                    </div>
+                }
+
+                @if (errorMessage is not null)
+                {
+                    <div class="error-banner" role="alert">@errorMessage</div>
+                }
+
+                <div class="row-inline">
+                    <button type="button" class="btn btn-primary" disabled="@isBusy" @onclick="LinkAsync">
+                        @(isBusy ? "Sparar…" : useExisting ? "Koppla gruppen" : "Skapa gruppen")
+                    </button>
+                </div>
+            }
+
+            <a class="btn btn-secondary back-link" href="@TripHref">Till resan</a>
+        </section>
+    }
+    else
+    {
+        @if (missingCount > 0)
+        {
+            <p class="muted">
+                @(missingCount == 1 ? "1 deltagare" : $"{missingCount} deltagare") på resan saknas i gruppen. De läggs till
+                när någon som får lägga till deltagare i gruppen öppnar sidan.
+            </p>
+        }
+
+        @if (statusMessage is not null)
+        {
+            <p class="muted" role="status">@statusMessage</p>
+        }
+
+        @if (errorMessage is not null)
+        {
+            <div class="error-banner" role="alert">@errorMessage</div>
+        }
+
+        <div class="group-view">
+            @if (groupShown)
+            {
+                <a class="btn btn-icon explain-link" href="@ExplanationHref" aria-label="Så räknas skulderna ut" title="Så räknas skulderna ut">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+                </a>
+            }
+            <GroupDetail GroupId="@groupId"
+                         BackHref="@TripHref"
+                         BackText="Till resan"
+                         SettingsHref="@($"resor/{TripId}/kostnader/installningar")"
+                         NewExpenseHref="@($"resor/{TripId}/kostnader/ny-utgift")"
+                         ExpenseHref="@(expenseId => $"resor/{TripId}/kostnader/utgifter/{expenseId}")"
+                         ProfileHref="@($"profil?fran={Uri.EscapeDataString(CostsHref)}")"
+                         OnLoaded="group => groupShown = group is not null" />
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string TripId { get; set; } = "";
+
+    [CascadingParameter(Name = "CurrentUser")]
+    private UserProfile? CurrentUser { get; set; }
+
+    private string? loadedTripId;
+    private Trip? trip;
+    private bool isLoading = true;
+    private string? loadError;
+    private string? errorMessage;
+    private string? statusMessage;
+    private bool isBusy;
+    private int missingCount;
+
+    private IReadOnlyList<KronaGroup> myGroups = [];
+    private IReadOnlyList<Child> attendingChildren = [];
+    private bool useExisting;
+    private string selectedGroupId = "";
+    private bool includeChildren;
+
+    // The link sits in the group's header, so it is only shown when there is one.
+    private bool groupShown;
+
+    private string CostsHref => $"resor/{TripId}/kostnader";
+
+    private string ExplanationHref => $"about/skulder?fran={Uri.EscapeDataString(CostsHref)}";
+
+    private string TripHref => $"resor/{TripId}";
+
+    // The same people who manage the trip's participants (firestore.rules: canManageMembers).
+    private bool CanManage =>
+        trip is not null
+        && (trip.IsOwner(CurrentUser?.Uid)
+            || (CurrentUser is { IsGlobalAdmin: true } user && trip.MemberUids.Contains(user.Uid)));
+
+    private string ChildNames => string.Join(", ", attendingChildren.Select(c => c.Name));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedTripId == TripId)
+        {
+            return;
+        }
+
+        loadedTripId = TripId;
+        groupShown = false;
+        isLoading = true;
+        loadError = null;
+
+        try
+        {
+            trip = await TripService.GetAsync(TripId);
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            loadError = "Kunde inte hämta resan.";
+            isLoading = false;
+            return;
+        }
+
+        if (trip is not null)
+        {
+            await LoadChoicesAsync();
+
+            if (trip.KronaGroupId is not null)
+            {
+                await SyncParticipantsAsync();
+            }
+        }
+
+        isLoading = false;
+    }
+
+    private async Task LoadChoicesAsync()
+    {
+        if (!CanManage || trip is not { KronaGroupId: null })
+        {
+            return;
+        }
+
+        try
+        {
+            attendingChildren = await TripCostService.GetAttendingChildrenAsync(TripId);
+            myGroups = await TripCostService.GetMyGroupsAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            errorMessage = "Kunde inte hämta grupperna i Krona.";
+        }
+    }
+
+    /// <summary>
+    /// A participant added by e-mail joins the group here if they haven't signed in since, and the trip's
+    /// participants who are missing from the group are added when the user may add them.
+    /// </summary>
+    private async Task SyncParticipantsAsync()
+    {
+        try
+        {
+            await TripCostService.LinkMyAccountAsync();
+            var sync = await TripCostService.AddMissingParticipantsAsync(TripId);
+            missingCount = sync.Missing;
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            errorMessage = "Kunde inte uppdatera gruppens deltagare från resan.";
+        }
+    }
+
+    private async Task LinkAsync()
+    {
+        if (trip is null)
+        {
+            return;
+        }
+
+        if (useExisting && string.IsNullOrEmpty(selectedGroupId))
+        {
+            errorMessage = "Välj en grupp.";
+            return;
+        }
+
+        isBusy = true;
+        errorMessage = null;
+
+        try
+        {
+            if (useExisting)
+            {
+                missingCount = (await TripCostService.LinkGroupAsync(trip, selectedGroupId, includeChildren)).Missing;
+            }
+            else
+            {
+                await TripCostService.CreateGroupAsync(trip, includeChildren);
+                missingCount = 0;
+            }
+
+            statusMessage = useExisting ? "Resan är kopplad till gruppen." : "Gruppen är skapad.";
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            errorMessage = useExisting ? "Kunde inte koppla gruppen." : "Kunde inte skapa gruppen.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}

@@ -2,6 +2,8 @@
 @inject IAllergyService AllergyService
 @inject IAuthService AuthService
 @inject IUserService UserService
+@inject ISwishNumberService SwishNumberService
+@inject NavigationManager Navigation
 @inject IErrorReportingService ErrorReporting
 
 <PageTitle>Profil – Raski™</PageTitle>
@@ -12,7 +14,7 @@
         <p class="muted">Allergier och kostpreferenser syns för dem som planerar måltider.</p>
     </div>
     <div class="row-inline">
-        <a class="btn btn-secondary btn-sm" href="admin">Tillbaka</a>
+        <a class="btn btn-secondary btn-sm" href="@(ReturnTo ?? "admin")">Tillbaka</a>
         <a class="btn btn-secondary btn-sm" href="on-boarding">✨ Kör introduktionen igen</a>
     </div>
 </div>
@@ -30,22 +32,57 @@ else
     }
 
     <section class="card stack">
-        <h2>Telefonnummer</h2>
-        <form class="add-form" @onsubmit="SavePhoneAsync">
-            <label class="field-label" for="phone">Syns för deltagarna på dina resor</label>
-            <div class="row-inline">
+        <h2>Telefonnummer och Swish</h2>
+        @if (phoneError is not null)
+        {
+            <div class="error-banner" role="alert">@phoneError</div>
+        }
+        <form class="stack" @onsubmit="SaveNumbersAsync">
+            <div>
+                <label class="field-label" for="phone">Telefonnummer</label>
                 <input id="phone"
                        type="tel"
                        autocomplete="tel"
                        placeholder="070-123 45 67"
+                       aria-describedby="phone-hint"
                        @bind="phone"
                        @bind:event="oninput" />
-                <button type="submit"
-                        class="btn btn-primary"
-                        disabled="@(isSaving || phone.Trim() == (AuthService.Current?.Phone ?? ""))">
-                    Spara
-                </button>
+                <p id="phone-hint" class="muted hint">Syns för deltagarna på dina resor.</p>
             </div>
+
+            @if (swishLoadFailed)
+            {
+                <p class="muted hint">Swish-numret gick inte att hämta. Försök igen senare.</p>
+            }
+            else
+            {
+                <div>
+                    <label class="swish-same">
+                        <input type="checkbox"
+                               checked="@UsePhoneForSwish"
+                               disabled="@(isSaving || !swishLoaded || string.IsNullOrWhiteSpace(phone))"
+                               @onchange="ToggleSwishSameAsPhone" />
+                        Samma nummer för Swish
+                    </label>
+                    @if (!UsePhoneForSwish)
+                    {
+                        <label class="field-label" for="swish">Swish-nummer</label>
+                        <input id="swish"
+                               type="tel"
+                               autocomplete="tel"
+                               placeholder="070-123 45 67"
+                               disabled="@(!swishLoaded)"
+                               aria-describedby="swish-hint"
+                               @bind="otherSwishNumber"
+                               @bind:event="oninput" />
+                    }
+                    <p id="swish-hint" class="muted hint">De du delar kostnader med kan swisha dig hit. Numret gäller även i Krona.</p>
+                </div>
+            }
+
+            <button type="submit" class="btn btn-primary save" disabled="@(isSaving || !(PhoneChanged || SwishChanged))">
+                Spara
+            </button>
         </form>
     </section>
 
@@ -126,6 +163,23 @@ else
 }
 
 @code {
+    /// <summary>Where to go back to, e.g. the trip's costs that linked here for the Swish number.</summary>
+    [SupplyParameterFromQuery(Name = "fran")]
+    public string? From { get; set; }
+
+    private string? ReturnTo => LocalAddress.OrNull(From);
+
+    private string otherSwishNumber = "";
+    private string savedSwishNumber = "";
+    private bool swishSameAsPhone;
+    private bool swishLoaded;
+    private bool swishLoadFailed;
+    private string? phoneError;
+
+    private bool UsePhoneForSwish => swishSameAsPhone && !string.IsNullOrWhiteSpace(phone);
+    private string SwishChoice => (UsePhoneForSwish ? phone : otherSwishNumber).Trim();
+    private bool PhoneChanged => phone.Trim() != (AuthService.Current?.Phone ?? "");
+    private bool SwishChanged => swishLoaded && !SwishNumberService.IsSame(SwishChoice, savedSwishNumber);
 
     private List<string> allergies = [];
     private IReadOnlyList<string> suggestions = [];
@@ -139,6 +193,108 @@ else
         allergies = [.. AuthService.Current?.Allergies ?? []];
         phone = AuthService.Current?.Phone ?? "";
 
+        if (AuthService.Current is null)
+        {
+            return;
+        }
+
+        await Task.WhenAll(LoadSwishAsync(), LoadSuggestionsAsync());
+    }
+
+    private async Task LoadSwishAsync()
+    {
+        try
+        {
+            savedSwishNumber = await SwishNumberService.GetMineAsync() ?? "";
+            otherSwishNumber = savedSwishNumber;
+            swishSameAsPhone = savedSwishNumber.Length > 0
+                && SwishNumberService.IsSame(savedSwishNumber, AuthService.Current?.Phone);
+            swishLoaded = true;
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            swishLoadFailed = true;
+        }
+    }
+
+    private void ToggleSwishSameAsPhone(ChangeEventArgs e)
+    {
+        phoneError = null;
+        swishSameAsPhone = e.Value is true;
+
+        // Unticking means another number, so the field starts empty instead of with the phone number.
+        if (!swishSameAsPhone && SwishNumberService.IsSame(otherSwishNumber, phone))
+        {
+            otherSwishNumber = "";
+        }
+    }
+
+    /// <summary>Saves both numbers, so that a Swish number that is the same follows when the phone number changes.</summary>
+    private async Task SaveNumbersAsync()
+    {
+        if (isSaving)
+        {
+            return;
+        }
+
+        phoneError = null;
+        var swish = SwishChoice;
+        var swishChanged = SwishChanged;
+
+        if (swishChanged && swish.Length > 0 && !SwishNumberService.IsValid(swish))
+        {
+            phoneError = UsePhoneForSwish
+                ? "Telefonnumret går inte att använda till Swish. Ändra det, eller bocka ur rutan och skriv ett annat Swish-nummer."
+                : "Swish-numret ser inte ut att stämma. Skriv ett mobilnummer, t.ex. 070-123 45 67.";
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            if (PhoneChanged)
+            {
+                await UserService.SaveMyPhoneAsync(phone);
+                phone = phone.Trim();
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            phoneError = $"Kunde inte spara telefonnumret. {ex.Message}";
+            isSaving = false;
+            return;
+        }
+
+        try
+        {
+            if (swishChanged)
+            {
+                await SwishNumberService.SaveMineAsync(swish);
+                savedSwishNumber = swish;
+                otherSwishNumber = swish;
+
+                if (ReturnTo is { } returnTo)
+                {
+                    Navigation.NavigateTo(returnTo);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorReporting.Report(ex);
+            phoneError = "Kunde inte spara Swish-numret. Försök igen.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private async Task LoadSuggestionsAsync()
+    {
         try
         {
             suggestions = await AllergyService.GetSuggestionsAsync();
@@ -191,32 +347,6 @@ else
         if (await SaveAsync([.. allergies, value]))
         {
             newAllergy = "";
-        }
-    }
-
-    private async Task SavePhoneAsync()
-    {
-        if (isSaving)
-        {
-            return;
-        }
-
-        errorMessage = null;
-        isSaving = true;
-
-        try
-        {
-            await UserService.SaveMyPhoneAsync(phone);
-            phone = phone.Trim();
-        }
-        catch (Exception ex)
-        {
-            ErrorReporting.Report(ex);
-            errorMessage = $"Kunde inte spara telefonnumret. {ex.Message}";
-        }
-        finally
-        {
-            isSaving = false;
         }
     }
 

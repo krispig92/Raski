@@ -218,6 +218,8 @@ internal sealed class TripDocument
     [JsonPropertyName("breakfastOnFirstDay")] public bool? BreakfastOnFirstDay { get; set; }
     [JsonPropertyName("breakfastOnLastDay")] public bool? BreakfastOnLastDay { get; set; }
     [JsonPropertyName("deletedAt")] public string? DeletedAt { get; set; }
+    [JsonPropertyName("kronaGroupId")] public string? KronaGroupId { get; set; }
+    [JsonPropertyName("kronaIncludesChildren")] public bool? KronaIncludesChildren { get; set; }
 
     public Trip ToModel() => new()
     {
@@ -235,6 +237,8 @@ internal sealed class TripDocument
         // Trips created before these settings existed get the defaults.
         BreakfastOnFirstDay = BreakfastOnFirstDay ?? false,
         BreakfastOnLastDay = BreakfastOnLastDay ?? true,
+        KronaGroupId = string.IsNullOrWhiteSpace(KronaGroupId) ? null : KronaGroupId,
+        KronaIncludesChildren = KronaIncludesChildren ?? false,
         DeletedAt = DateTimeOffset.TryParse(DeletedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var deletedAt)
             ? deletedAt
             : null

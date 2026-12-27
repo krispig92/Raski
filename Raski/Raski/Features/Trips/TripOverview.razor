@@ -26,10 +26,36 @@ else if (trip is not null)
         </div>
 
         <div class="row-inline">
-            <a class="btn btn-secondary" href="@($"resor/{TripId}/inkopslista")">Inköpslista</a>
-            @if (IsAdmin)
+            <a class="btn btn-icon"
+               href="@($"resor/{TripId}/inkopslista")"
+               title="Inköpslista"
+               aria-label="Inköpslista">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="21" r="1" />
+                    <circle cx="19" cy="21" r="1" />
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                </svg>
+            </a>
+            <a class="btn btn-icon"
+               href="@($"resor/{TripId}/kostnader")"
+               title="Kostnader"
+               aria-label="Kostnader">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v20" />
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+            </a>
+            @if (CanEdit)
             {
-                <a class="btn btn-secondary" href="@($"resor/{TripId}/redigera")">Redigera</a>
+                <a class="btn btn-icon"
+                   href="@($"resor/{TripId}/redigera")"
+                   title="Redigera resan"
+                   aria-label="Redigera resan">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                        <path d="m15 5 4 4" />
+                    </svg>
+                </a>
             }
         </div>
     </div>
@@ -200,6 +226,11 @@ else if (trip is not null)
     private int UnacceptedPolicyCount => policies.Count(p => !p.IsAcceptedBy(CurrentUser?.Uid));
 
     private bool IsAdmin => trip?.IsOwner(CurrentUser?.Uid) == true;
+
+    // Same rule as TripEditor, which lets global admins edit trips they are members of.
+    private bool CanEdit =>
+        IsAdmin
+        || (CurrentUser is { IsGlobalAdmin: true } user && trip?.MemberUids.Contains(user.Uid) == true);
 
     private enum Tab { Overview, Meals, Bring, Polls }
 

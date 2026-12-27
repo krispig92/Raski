@@ -30,6 +30,16 @@
     --font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
     --header-height: 3.5rem;
     --content-max: 60rem;
+
+    /* Room the fixed bottom navigation (NavMenu) takes at the bottom of the screen. */
+    --tab-bar-space: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+    :root {
+        /* The navigation floats above the content as a pill. */
+        --tab-bar-space: 6rem;
+    }
 }
 
 [data-theme="dark"] {
@@ -64,6 +74,8 @@ body {
     background: var(--bg);
     color: var(--text);
     -webkit-text-size-adjust: 100%;
+    /* Long links and words must not make the page wider than the screen. */
+    overflow-wrap: break-word;
 }
 
 body {
@@ -72,11 +84,12 @@ body {
     line-height: 1.5;
 }
 
-/* Installed app: block double-tap zoom but keep pinch-zoom for accessibility.
+/* Installed app: scrolling only, no pinch or double-tap zoom. The browser keeps zoom for
+   accessibility (B-139). The viewport is locked in index.html.
    Set on every element since touch-action does not carry into nested scroll containers. */
 @media (display-mode: standalone) {
     * {
-        touch-action: manipulation;
+        touch-action: pan-x pan-y;
     }
 }
 
@@ -172,6 +185,34 @@ main:focus {
 
 .spacer {
     flex: 1 1 auto;
+}
+
+/* Amounts in the Krona components (B-057). Only on their pages, since .amount means other things here. */
+.trip-costs .amount,
+.debt-calculation .amount {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* The Krona components' bar for adding and saving expenses (B-057). On small screens it is fixed at the very
+   bottom on top of the bottom navigation, which is about as tall, instead of stacking above it and taking twice
+   the room; the pages have a back button. On large screens it floats above the navigation pill. Doubled class to
+   beat the package's scoped style, which loads later. */
+@media (max-width: 47.99rem) {
+    .trip-costs .action-bar.action-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 25;
+        margin: 0;
+    }
+}
+
+@media (min-width: 48rem) {
+    .trip-costs .action-bar.action-bar {
+        bottom: var(--tab-bar-space);
+    }
 }
 
 /* Surfaces */
