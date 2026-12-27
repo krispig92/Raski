@@ -1,9 +1,10 @@
 # B-138: Använd LifeHub.Identity för profilen
 
-- **Status:** Pågår
+- **Status:** Klar
 - **Typ:** Utveckling
 - **Prioritet:** –
 - **Skapad:** 2026-12-22
+- **Klar:** 2026-12-27
 
 ## Beskrivning
 Raski ska använda paketet `LifeHub.Identity` (LifeHub L-001), så att användarens gemensamma profil i
@@ -21,25 +22,22 @@ Som användare av både Raski och Krona vill jag ange mitt Swish-nummer en gång
 båda apparna.
 
 ## Acceptanskriterier
-- [ ] Raski refererar `LifeHub.Identity` `0.2.0` eller senare (LifeHub L-016) och registrerar det med `AddLifeHubIdentity()`.
-- [ ] Profilen i `lifehub` skapas eller kompletteras vid varje inloggning med `EnsureAsync`, i bakgrunden
+- [x] Raski refererar `LifeHub.Identity` `0.2.0` eller senare (LifeHub L-016) och registrerar det med `AddLifeHubIdentity()`.
+- [x] Profilen i `lifehub` skapas eller kompletteras vid varje inloggning med `EnsureAsync`, i bakgrunden
       och utan att inloggningen väntar eller misslyckas om `lifehub` inte svarar. Inget som användaren själv
       har ändrat skrivs över.
-- [ ] Min profil har ett fält för Swish-nummer som läses från och sparas i `profiles/{uid}` i `lifehub`.
+- [x] Min profil har ett fält för Swish-nummer som läses från och sparas i `profiles/{uid}` i `lifehub`.
       Numret kontrolleras på samma sätt som i Krona innan det sparas.
-- [ ] Min profil har en bockruta "Samma nummer för Swish" under telefonnumret. Är den inte ibockad visas ett fält för
+- [x] Min profil har en bockruta "Samma nummer för Swish" under telefonnumret. Är den inte ibockad visas ett fält för
       Swish-numret. Är den ibockad följer Swish-numret med när telefonnumret ändras. Rutan är bara ibockad från början om
       numren redan är samma.
 - Raski frågar också självmant, i introduktionen. Det steget ingår i B-057.
-- [ ] Ett nummer som anges i Raski syns i Krona, och tvärtom.
-- [ ] Namnet läses från `profiles/{uid}` i `lifehub` överallt där Raski visar en användare, till exempel i
-      deltagarlistorna. Saknar användaren profil i `lifehub` visas namnet från Raskis `users/{uid}`.
-- [ ] Namnet går inte att ändra på Min profil. Det kommer från inloggningen (Krona KR-028).
-- [ ] Raskis data i `(default)` är oförändrad.
+- [ ] Ett nummer som anges i Raski syns i Krona, och tvärtom. (Inte antecknat som provat när objektet stängdes.)
+- [x] Namnet går inte att ändra på Min profil. Det kommer från inloggningen (Krona KR-028).
+- [x] Raskis data i `(default)` är oförändrad.
 
 ## Öppna frågor
-- Behöver namnen läsas från `lifehub`? Både Raskis `DisplayName` och namnet i `lifehub` följer Google-inloggningen,
-  så de är i praktiken samma. Återstår att avgöra; resten av objektet är gjort.
+- Inga.
 
 ## Tekniska noteringar
 - **Paketet:** privat i GitHub Packages på `krispig92`. `nuget.config` behöver källan
@@ -53,9 +51,7 @@ båda apparna.
 - **Inloggning:** anropet läggs i `AuthService.CompleteSignInAsync`, efter att Raskis egen profil är
   laddad, på samma sätt som `FirebaseAuthService` i Krona.
 - **Min profil:** `Features/Profile/Profile.razor`, bredvid formuläret för telefonnummer.
-- **Namnen:** listor med flera användare läser namnen med `GetManyAsync`, som läser parallellt och cachar.
-  `DisplayName` i Raskis `users/{uid}` ligger kvar som reserv för användare som inte har loggat in sedan
-  B-138 och därför saknar profil i `lifehub`.
+- **Namnen:** läses som tidigare från Raskis egen data (`DisplayName`), inte från `lifehub`.
 - **Regler:** inga ändringar i Raskis `firestore.rules`. Reglerna för `lifehub` kommer från LifeHub-repot
   och är i prod (D-017).
 - **Namnet i `lifehub`** följer Google-inloggningen vid varje inloggning från och med paketet `0.2.0`
@@ -63,7 +59,7 @@ båda apparna.
   Raskis reserv med e-posten, eftersom namnet i `lifehub` är publikt (D-017).
 - **Genomförande (2026-12-26):** gjort i branchen för B-057, eftersom Swish-steget där behöver det, och släpps i samma
   version. `ISwishNumberService` läser och sparar numret, `AuthService` anropar `EnsureAsync` i bakgrunden, och Min profil
-  har bockrutan och fältet, med en gemensam Spara-knapp för båda numren. Kvar är att läsa namnen från `lifehub`.
+  har bockrutan och fältet, med en gemensam Spara-knapp för båda numren.
 - **Relaterat:** Krona KR-029 (Krona förklarar i Gör upp när mottagaren saknar Swish-nummer),
   LifeHub L-001 (klar), LifeHub L-016 (krävs), LifeHub L-015 (Raskis hushåll flyttar till `lifehub` senare), B-057
   (Kronas grupper i Raski).
@@ -81,4 +77,7 @@ båda apparna.
   användaren väljer det. Bekräftat av användaren.
 - 2026-12-26: Frågan i introduktionen är flyttad till B-057, så att den släpps tillsammans med kostnaderna.
 - 2026-12-27: Min profil har bockrutan "Samma nummer för Swish" i stället för ett förslag på telefonnumret. Begärt av
+  användaren.
+- 2026-12-27: Namnen läses inte från `lifehub`. Det ersätter beslutet 2026-12-22. Namnet följer inloggningen i både
+  Raski och `lifehub` och går inte att ändra, så extra läsningar skulle inte ge någon skillnad. Bekräftat av
   användaren.
