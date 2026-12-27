@@ -25,6 +25,7 @@
 | [B-109](items/B-109-du-lagar-x-maltider-visar-mina-maltider.md) | "Du lagar X måltider" visar mina måltider | Patch | Idé | – | 2026-12-11 |
 | [B-134](items/B-134-gor-repot-privat.md) | Gör repot privat | Utveckling | Idé | – | 2026-12-20 |
 | [B-141](items/B-141-lank-till-integritetspolicyn.md) | Länk till integritetspolicyn | Patch | Idé | – | 2026-12-27 |
+| [B-142](items/B-142-lasregler-for-profiler-och-hushall.md) | Läsregler för profiler och hushåll | Utveckling | Idé | – | 2026-12-27 |
 
 ## Klara
 
