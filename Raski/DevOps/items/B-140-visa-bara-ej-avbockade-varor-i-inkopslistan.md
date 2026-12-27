@@ -19,23 +19,28 @@ som är kvar att köpa.
       filtrering öppnas.
 - [ ] Filtret är av som standard, och det syns tydligt när det är på.
 - [ ] Filtret gäller alla varor: ingredienser, dryck, fika och övrigt, både i den osorterade listan
-      och grupperat per avdelning. Rubriker utan varor kvar döljs.
+      och grupperat per avdelning. Rubriker utan varor kvar döljs, om de inte har
+      ett formulär för att lägga till varor.
 - [ ] Filtret kan kombineras med sökningen och de avancerade filtren, och nollställs med "Rensa".
-- [ ] När någon annan bockar av en vara uppdateras den filtrerade listan direkt.
+- [ ] En vara som bockas av ligger kvar en kort stund innan den försvinner, så att man hinner ångra
+      ett feltryck. Bockas den ur under tiden ligger den kvar.
+- [ ] Det går att lägga till varor när bara det här filtret är på. Är även sökningen eller ett
+      avancerat filter aktivt döljs formulären som i dag.
+- [ ] När någon annan bockar av en vara uppdateras den filtrerade listan utan omladdning.
 - [ ] Är allt avbockat visas ett meddelande om det i stället för "Inga varor matchar filtret."
 - [ ] "X av Y ihandlade" räknar fortfarande alla varor.
 - [ ] Knappen har `aria-pressed` och en tydlig etikett, och får plats på mobil.
 
 ## Öppna frågor
-- Ska en vara försvinna direkt när man bockar av den, eller ligga kvar en kort stund så att man
-  hinner ångra ett feltryck?
-- Ska det gå att lägga till varor medan filtret är på? Formulären döljs i dag när något filter är
-  aktivt.
+- Inga.
 
 ## Tekniska noteringar
 - `Features/ShoppingList/ShoppingListView.razor` (+ `.razor.css`): ett nytt fält som kontrolleras i
   `Matches` mot `item.Checked` och tas med i `IsFiltering` och `ClearFilters`. Det ska inte räknas i
   `AdvancedFilterCount`.
+- Formulären (`ExtraItemForm`) styrs i dag av `!IsFiltering` och behöver ett eget villkor som bortser
+  från det här filtret. Rubriken för en tom sektion behöver då vara kvar om den har ett formulär.
+- Fördröjningen kräver att nyss avbockade varor hålls kvar i komponenten tills tiden gått ut.
 - `item.Checked` uppdateras redan i realtid av lyssnaren och direkt i `ToggleAsync`.
 - Inga ändringar i datamodell eller Firestore-regler.
 - Relaterat: B-021 (sök och filtrera), B-082 (avancerad filtrering), B-123 (osorterad inköpslista).
@@ -43,3 +48,5 @@ som är kvar att köpa.
 ## Beslut
 - 2026-12-27: Typ bekräftad som Patch.
 - 2026-12-27: Filtret ligger synligt vid sökfältet, inte under avancerad filtrering.
+- 2026-12-27: En avbockad vara ligger kvar en kort stund innan den försvinner, så att man hinner ångra.
+- 2026-12-27: Det går att lägga till varor när bara det här filtret är på.
