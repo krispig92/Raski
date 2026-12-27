@@ -1,4 +1,20 @@
 [
+  { "version": "1.4.0", "date": "2026-12-27",
+    "highlights": [
+      "Dela kostnader på resan: lägg in utlägg och se vem som ska betala vad till vem.",
+      "Betala varandra med Swish direkt från resans kostnader.",
+      "Enklare att handla: visa bara det som är kvar på inköpslistan.",
+      "Buggfixar och små förbättringar."
+    ],
+    "notes": [
+      "Resan har en sida för kostnader, som du når från ikonen med ett dollartecken högst upp på resan. Där lägger ni in utlägg, ser saldon och gör upp. Den som skapade resan kommer igång genom att koppla den till en grupp i vår app Krona.",
+      "Ange ditt Swish-nummer på Min profil, så kan de andra swisha dig när ni gör upp. Numret gäller även i Krona.",
+      "På Om Raski™ kan du läsa hur skulderna räknas ut.",
+      "Knappen Kvar i inköpslistan visar bara det som inte är avbockat. En vara du bockar av ligger kvar en kort stund, så att du hinner ångra dig.",
+      "Inköpslista och Redigera är ikoner högst upp på resan, så att de får plats bredvid varandra på mobilen.",
+      "Det går inte längre att zooma av misstag när Raski är installerad på hemskärmen."
+    ]
+  },
   { "version": "1.3.1", "date": "2026-12-20",
     "notes": [
       "Frukosten räknas inte längre på resans första dag. När du skapar eller redigerar en resa väljer du om det blir frukost den första och den sista dagen.",

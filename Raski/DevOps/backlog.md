@@ -31,11 +31,11 @@
 
 | ID | Titel | Typ | Prioritet | Klar | Released |
 | --- | --- | --- | --- | --- | --- |
-| [B-140](items/B-140-visa-bara-ej-avbockade-varor-i-inkopslistan.md) | Visa bara ej avbockade varor i inköpslistan | Patch | – | 2026-12-27 |  |
-| [B-139](items/B-139-ingen-zoom-i-installerad-app.md) | Ingen zoom i installerad app | Patch | – | 2026-12-27 |  |
-| [B-138](items/B-138-anvand-lifehub-identity-for-profilen.md) | Använd LifeHub.Identity för profilen | Utveckling | – | 2026-12-27 |  |
-| [B-057](items/B-057-dela-kostnader-pa-resan.md) | Dela kostnader på resan | Funktion | – | 2026-12-27 |  |
-| [B-137](items/B-137-redigera-som-ikon-i-resans-sidhuvud.md) | Redigera som ikon i resans sidhuvud | Patch | – | 2026-12-21 |  |
+| [B-140](items/B-140-visa-bara-ej-avbockade-varor-i-inkopslistan.md) | Visa bara ej avbockade varor i inköpslistan | Patch | – | 2026-12-27 | 1.4.0 |
+| [B-139](items/B-139-ingen-zoom-i-installerad-app.md) | Ingen zoom i installerad app | Patch | – | 2026-12-27 | 1.4.0 |
+| [B-138](items/B-138-anvand-lifehub-identity-for-profilen.md) | Använd LifeHub.Identity för profilen | Utveckling | – | 2026-12-27 | 1.4.0 |
+| [B-057](items/B-057-dela-kostnader-pa-resan.md) | Dela kostnader på resan | Funktion | – | 2026-12-27 | 1.4.0 |
+| [B-137](items/B-137-redigera-som-ikon-i-resans-sidhuvud.md) | Redigera som ikon i resans sidhuvud | Patch | – | 2026-12-21 | 1.4.0 |
 | [B-136](items/B-136-maltidstypen-forsnacks.md) | Måltidstypen Försnacks | Patch | – | 2026-12-20 | 1.3.1 |
 | [B-135](items/B-135-bugg-frukost-raknas-pa-resans-forsta-dag.md) | Bugg: Frukost räknas på resans första dag | Bugg | – | 2026-12-20 | 1.3.1 |
 | [B-096](items/B-096-flytta-repot-till-privat-github-konto.md) | Flytta repot till privat GitHub-konto | Utveckling | – | 2026-12-20 | 1.3.1 |
