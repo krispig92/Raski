@@ -129,7 +129,7 @@ direkt i Raski, så att vi enkelt kan göra upp ekonomin efter resan.
   `.trip-costs` i `theme.css` och måste gälla även på de här sidorna. Lägg till routen i `CLAUDE.md`.
 - **Frågan om Swish-numret:**
   - Förslag på text: rubriken "Dela kostnader på resan" och "Nu kan ni lägga in era utlägg i Raski och se vem
-    som ska betala vad till vem. Det sköts av vår app Krona. Vill du att de andra ska kunna swisha dig på
+    som ska betala vad till vem. Det sköts i vår app Krona som du kommer åt direkt från Raski. Vill du att de andra ska kunna swisha dig på
     070-123 45 67?"
   - Höj `UserProfile.CurrentOnboardingVersion` från 2 till 3. `AuthGuard` skickar då alla till `/on-boarding`, och
     svaret sparas som `onboardingVersion` i `users/{uid}`. `Onboarding.razor` går i dag alltid till hushållssteget
